@@ -114,6 +114,7 @@ Rscript scripts/R/00_run_all.R --quick
 | `/learn [skill-name]` | Extract discovery into persistent skill |
 | `/context-status` | Show session health + context usage |
 | `/deep-audit` | Repository-wide consistency audit |
+| `/end-of-day` | Wrap up session: screen for open items, save handoff for next session |
 
 ---
 
