@@ -1,0 +1,648 @@
+%\RequirePackage{fix-cm}
+\documentclass[12pt]{article}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% dissertation or paper version?
+\newif\ifdissertation % Creates a new conditional macro
+%\dissertationtrue % Uncomment this line for the dissertation version
+\dissertationfalse % Uncomment this line for the paper version
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% set path for input figures and tables 
+\newcommand{\home}{G:/Meine Ablage/0_Dissertation_projekte_backup/3_NEW_PROJECTS/2_RIF_DiD/paper/}
+
+\usepackage{t1enc}
+\usepackage{longtable}
+%\usepackage[longnamesfirst, round]{natbib}  % Bindet den natbib-standard fuer das Zitieren ein
+\usepackage{epsfig}
+\usepackage{epstopdf}
+\usepackage{tabulary}
+%\usepackage{color}
+\usepackage{booktabs}
+\usepackage{graphics}
+\usepackage{cancel}
+\usepackage{setspace}
+\usepackage{subcaption}
+\usepackage[bottom]{footmisc}
+\usepackage{pdflscape}
+\usepackage{eurosym}
+\usepackage{float}
+\usepackage[]{geometry}
+\usepackage{anysize}
+\usepackage{tikz}
+\usepackage{spverbatim}
+\usepackage[hyphens]{url}
+\urlstyle{same}
+\usetikzlibrary{decorations.markings}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}        % Garantiert saubere Worttrennung bei Umlauten etc.
+\usepackage{color}              % Farbpaket
+\usepackage{amsmath,amsfonts,amssymb}   % ermoeglicht mathematische Sonderzeichen
+\usepackage[english]{babel}
+\usepackage[most]{tcolorbox}
+%\usepackage{ngerman}           % neue deutsche Rechtschreibung
+ % Ermoeglicht Sonderzeichen direkt einzugeben    %
+\usepackage{ae}                 %
+\usepackage{graphicx}           % Ermoeglicht das Einbinden von Bildern in allen Formaten
+\usepackage{longtable}         
+% zum erstellen von Tabellen ber mehrere Seiten
+\usepackage{multirow}           % zum Verbinden von Zeilen innerhalb einer Tabelle
+%\usepackage{pictexwd}           % PicTex, ein Graphikpaket
+%\usepackage{pst-all, multido}   % psTricks, ein Graphikpaket
+\usepackage{url}
+\usepackage{pdfpages}
+
+\usepackage{caption}
+\setlength{\parindent}{0cm} 
+\usepackage{lmodern}
+\usepackage{blindtext}
+\usepackage{float}
+
+%% INHALTSVERZEICHNIS
+\usepackage{natbib}
+\bibliographystyle{chicago} %aer    % legt den Stil fuer das Inhaltsverzeichnis fest
+\setcitestyle{authoryear,open={(},close={)}}
+%%%%
+\usepackage[nodayofweek]{datetime}
+\newdateformat{mydate}{\monthname[\THEMONTH] \twodigit{\THEDAY}, \THEYEAR}
+\usepackage[notlof,notlot,numbib,nottoc]{tocbibind}
+\usepackage{mathtools}
+\usepackage{makecell, tabularx}
+\renewcommand{\tabularxcolumn}[1]{>{\centering\arraybackslash}p{#1}}
+\setcellgapes{3pt}
+\usepackage{amsthm}
+\usepackage{etoolbox}
+%% For tailor-made colours: 
+\usepackage{xcolor}
+\definecolor{myred}{RGB}{165,30,55}
+\definecolor{mylightgray}{RGB}{231,230,231}
+\definecolor{myblue}{RGB}{65,90,140}
+\definecolor{mylightgreen}{RGB}{130,185,160}
+\definecolor{mygrey}{RGB}{50,65,75}
+\definecolor{mygold}{RGB}{180,160,105}
+\definecolor{mygreen}{RGB}{50,110,30}
+\usepackage{color, colortbl}
+%% to align numbers in tables %% 
+%\usepackage{siunitx}
+
+
+%% For colored heatmap
+\definecolor{lightyellow}{RGB}{255,255,153}
+\definecolor{lightorange}{RGB}{255,204,153}
+\definecolor{darkorange}{RGB}{255,128,0}
+\definecolor{lightgreen}{RGB}{229,255,204}
+\definecolor{normalgreen}{RGB}{178,255,102}
+\definecolor{darkgreen}{RGB}{0,204,0}
+\definecolor{lightred}{RGB}{255,204,204}
+\definecolor{normalred}{RGB}{255,102,102}
+\definecolor{darkred}{RGB}{204,0,0}
+
+
+%% for gray scaled heatmap: 
+\definecolor{gray0}{HTML}{FFFFFF}
+\definecolor{gray1}{HTML}{F2F2F2}
+\definecolor{gray2}{HTML}{E6E6E6}
+\definecolor{gray3}{HTML}{DADADA}
+\definecolor{gray4}{HTML}{CECECE}
+\definecolor{gray5}{HTML}{C2C2C2}
+\definecolor{gray6}{HTML}{B5B5B5}
+\definecolor{gray7}{HTML}{A9A9A9}
+\definecolor{gray8}{HTML}{9D9D9D}
+\definecolor{gray9}{HTML}{919191}
+\definecolor{gray10}{HTML}{858585}
+
+
+
+\usepackage{hyperref}
+\hypersetup{breaklinks=true,	
+			colorlinks = true,
+			citecolor = black,
+			urlcolor = myred,
+			linkcolor = black,
+			raiselinks = true, 
+			pdfstartpage = 1,
+			pdftoolbar=true,   
+    		pdfmenubar=true,       		
+    		pdffitwindow=false,     
+    		pdfstartview={FitH},     
+			}
+\usepackage{cancel}
+\usepackage{slashbox}
+\usepackage{tikz}
+\usepackage[miktex]{gnuplottex}
+\usepackage{extarrows}
+\usetikzlibrary{trees}
+\usetikzlibrary{decorations.markings}
+\usetikzlibrary{intersections}
+\usepackage{pgfplots}
+\usetikzlibrary{positioning}
+\usetikzlibrary{calc}
+\tikzset{
+  point/.style={insert path={node[circle, inner sep=1.5pt, fill]{}}}}
+
+%% for plotting cdfs
+\def\cdf(#1)(#2)(#3){0.5*(1+(erf((#1-#2)/(#3*sqrt(2)))))}%
+% to be used: \cdf(x)(mean)(variance)
+% for circles:
+\newlength\myheight
+\newcommand*\ccircled[1]{\settowidth{\myheight}{#1}%
+    \raisebox{-.1\myheight}{\tikz[baseline=(char.base)]{%
+        \node[shape=circle,draw,minimum size=\myheight*\myheight*.4,inner sep=1pt](char){#1};}}}
+
+%\renewcommand{\thefootnote}{\fnsymbol{footnote}} %FOR ALTERNATIVE FOOTNOTE STYLE WITHOUT NUMBERS	
+
+%\printbibliography[heading=bibnumbered]  
+\newtheorem{theorem}{Theorem}
+\newtheorem{acknowledgement}{Acknowledgement}
+\newtheorem{algorithm}{Algorithm}
+\newtheorem{procedure}{Procedure}
+\newtheorem{axiom}{Axiom}
+\newtheorem{case}{Case}
+\newtheorem{digression}{Digression}
+\newtheorem{claim}{Claim}
+\newtheorem{condition}{Condition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{corollary}{Corollary}
+\newtheorem{criterion}{Criterion}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{exercise}{Exercise}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{lemma*}{Lemma}
+\newtheorem*{proof*}{Proof}
+\newtheorem{notation}{Notation}
+\newtheorem{problem}{Problem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newtheorem{solution}{Solution}
+\newtheorem{summary}{Summary}
+\newtheorem{note}{Note}
+\newtheorem*{note*}{Note*}
+\newtheorem{assumption}{Assumption}
+\newtheorem{strategy}{Strategy}
+
+\def\indicator{\mbox{1\hspace{-4.25pt}\fontsize{12}{14.4}\selectfont\textrm{1}}}
+
+
+
+\DeclareMathOperator*{\plim}{\text{plim}}
+\DeclareMathOperator*{\dist}{\overset{\textit{d}}{\sim}}
+
+%% Define thick lines for tables: 
+\makeatletter
+\newcommand{\thickhline}{%
+    \noalign {\ifnum 0=`}\fi \hrule height 1pt
+    \futurelet \reserved@a \@xhline
+}
+\newcolumntype{"}{@{\hskip\tabcolsep\vrule width 1pt\hskip\tabcolsep}}
+\makeatother
+
+%% Prevent footnotes from breaking across pages
+\interfootnotelinepenalty= 1000000000
+
+
+\DeclareMathOperator{\EX}{\mathbb{E}}% expected value
+\DeclareMathOperator{\Prob}{\mathbb{P}}% probability 
+
+
+
+% ________________ EINRICHTEN DES DOKUMENTS ______________________%
+
+
+%% for plotting cdfs
+\def\cdf(#1)(#2)(#3){0.5*(1+(erf((#1-#2)/(#3*sqrt(2)))))}%
+% to be used: \cdf(x)(mean)(variance)
+
+\DeclareMathOperator{\CDF}{cdf}
+
+
+
+\pagestyle{plain}          % leere Kopfzeile, Seitennummer in der Mitte der Fusszeile
+
+\newcommand{\bs}{\boldsymbol}  % shortcut zur Erzeugung von fetten Sympolen in der Mathe-Umgebung
+
+\newcommand{\ts}{\textsuperscript}
+
+
+
+
+\newcommand{\CI}{\mathrel{\text{\scalebox{1.07}{$\perp\mkern-10mu\perp$}}}}
+
+\newcommand\givenbase[1][]{\:#1\lvert\:}
+\let\given\givenbase
+\newcommand\sgiven{\givenbase[\delimsize]}
+\DeclarePairedDelimiterX\Basics[1](){\let\given\sgiven #1}
+
+%%%% for transpose: 
+\makeatletter
+\newcommand*{\transpose}{%
+  {\mathpalette\@transpose{}}%
+}
+\newcommand*{\@transpose}[2]{%
+  % #1: math style
+  % #2: unused
+  \raisebox{\depth}{$\m@th#1\intercal$}%
+}
+\makeatother
+
+
+\usepackage{setspace}
+
+\sloppy
+\parskip12pt
+\parindent0cm
+\geometry{a4paper,left=25mm,right=25mm, top=25mm, bottom=3cm}
+
+
+
+\renewcommand{\baselinestretch}{1.1}
+
+
+
+
+
+\newcommand{\nocontentsline}[3]{}
+\newcommand{\tocless}[2]{\bgroup\let\addcontentsline=\nocontentsline#1{#2}\egroup}
+
+
+
+%\renewcommand{\labelenumi}{(\alph{enumi})} % In Auflistung (enumerate): (a), (b), ... statt (1), (2)...
+
+\pgfmathsetmacro{\nodebasesize}{1} % A node with a value of one will have this diameter
+\pgfmathsetmacro{\nodeinnersep}{0.1}
+
+\newcommand{\propnode}[5]{% position, name, options, value, label
+    \pgfmathsetmacro{\minimalwidth}{sqrt(#4*\nodebasesize)}
+    \node[#3,minimum width=\minimalwidth*1cm,inner sep=\nodeinnersep*1cm,circle,draw] (#2) at (#1) {#5};
+}	
+
+
+
+
+%%%%%%%%%%% FOR SANS SERIF FONT %%%%%%%%%%%%%%%%%
+%
+%% For sans serif font
+%\renewcommand{\familydefault}{\sfdefault}
+%
+%%% for math mode also in sans serif
+%\usepackage{sfmath}
+%
+% FOR TIMES NEW ROMAN 
+\usepackage{mathptmx}
+
+%%% Define Title and Subtitle as well as authors
+\title{%
+\textbf{Combining difference-in-differences and recentered influence functions to estimate quantile treatment effects -- pitfalls and remedies\thanks{I am grateful to Martin Biewen, Constantin Hanenberg, Gregory Veramendi, Derya Uysal, Maximilian Kasy, Michael Knaus, Daniel Gutknecht as well as participants of the IAAE annual conference 2023 (Oslo) and the joint 2023 doctoral seminar in econometrics (Friedrichshafen) for many valuable comments and suggestions. I am also grateful to Maximiliane Sick for her valuable research assistance. 
+All errors are my own.}
+\vspace{-.5cm}
+\author{
+Marian R\"ummele\thanks{School of Business and Economics. University of T\"ubingen, Mohlstr. 36, 72074 T\"ubingen, Germany. Email: \href{mailto:marian.ruemmele@uni-tuebingen.de}{\texttt{marian.ruemmele@uni-tuebingen.de}}.}
+\date{}
+}
+}
+}
+
+
+
+
+\begin{document}
+
+\begin{titlepage}
+\maketitle
+%\vspace{-1cm}
+%\begin{center}
+%{\large{\textsc{--- Preliminary. Please do not circulate. ---}}}
+%\end{center}
+\vspace{-1.2cm}
+\begin{abstract}
+This paper evaluates the potential of combining a recentered influence function (RIF) with a difference-in-differences (DiD) approach to estimate unconditional quantile treatment effects.
+As several recent contributions make use of RIF regressions in conjunction with canonical DiD techniques, this paper provides further insights into the involved conceptual limitations that occur even in the simplest $2 \times 2$ case. 
+Beyond identifying the involved pitfalls of a `pooled' RIF approach, some easily implementable and intuitive solutions to overcome these issues are presented and are linked to the underlying identifying assumptions. 
+These formal arguments are examined further within a Monte Carlo simulation study.
+An empirical application of the discussed approaches suggests that differences between the two proposed and the pooled RIF-DiD estimators for the QTTs are often non-negligible in practice.
+%Ultimately, this paper provides some practical guidelines regarding the appropriateness of RIF-based methods when aiming at estimating unconditional quantile treatment effects employing a DiD research design.
+\end{abstract}
+\vspace{.5cm}
+\noindent\textbf{This version:} \mydate \today
+\\[1ex] 
+\noindent\textbf{Keywords:} Difference-in-differences, recentered influence function, quantile treatment effects, distributional treatment effects, unconditional quantile regression \\[1ex]
+\vspace{0in}\\
+%\noindent\textbf{JEL Codes:} key1, key2, key3\\
+%\noindent\textbf{Correspondence:} Marian Rümmele, School of Business and Economics, University of T\"ubingen, Sigwartstr. 18, 72076 T\"ubingen, Germany.\href{mailto:marian.ruemmele@uni-tuebingen.de}{\texttt{marian.ruemmele@uni-tuebingen.de}}\\
+
+\bigskip
+\setcounter{page}{0}
+\thispagestyle{empty}
+\end{titlepage}
+
+\pagebreak \newpage
+
+
+\renewcommand{\baselinestretch}{1.2}
+\normalsize
+\setlength{\footnotesep}{12pt}
+
+
+
+%%%%%%%%%%%%% START OF MAIN TEXT %%%%%%%%%%%%%%%%%%
+\section{Introduction}\label{sec: RIF_intro}
+
+
+{
+\input{\home/sections/01_Introduction.tex}
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%% METHODOLOGY %%%%%%%%%%%%%%%%%%%%%%%%% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% RIF - GENERAL INTRODUCTION %%% 
+\section{Recentered influence functions}  \label{sec: RIF}
+
+{
+\input{\home/sections/02_RIF_method_intro.tex}
+}
+
+
+\section{Identifying distributional treatment effects} \label{sec: DiD intro}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+{
+\input{\home/sections/03_distr_DiD_methods.tex}
+}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{RIF approaches and distributional DiD} \label{sec: RIF approaches}
+
+{
+\input{\home/sections/04_RIF_and_distr_DiD.tex}
+}
+
+%%% SIMULATION STUDY %%% 
+\section{Monte Carlo simulation study} \label{sec: MC study}
+
+{
+\input{\home/sections/05_MC_sim.tex}
+}
+
+% APPLICATION %%
+\section{Empirical illustration}  \label{sec: application}
+
+{
+\input{\home/sections/06_emp_app.tex}
+}
+
+
+%% CONCLUSION %% 
+\section{Conclusion} \label{sec: conclusion}
+
+{
+\input{\home/sections/07_conclusion.tex} \label{sec: rif conclusion}
+}
+
+%%%%%% BIBLIOGRAPHY IS IN THE DISS FILE %%%% 
+
+
+\newpage
+
+
+%\renewcommand{\sectionmark}[1]{\markright{Appendix \thesection}}
+%\fancyhead[R]{\nouppercase{\rightmark}}
+%%\begin{appendix}
+%%%%%%%%%%%%% APPENDIX %%%%%%%%%%%%%% 
+%\renewcommand{\thesection}{\Alph{section}.\arabic{section}}
+%\setcounter{section}{0}
+
+
+
+
+\clearpage
+
+\newpage
+
+
+%%% references: 
+\renewcommand\bibname{References}
+\bibliography{literature.bib}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+			%%%% APPENDIX %%%% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\addcontentsline{toc}{section}{\protect Appendix }
+%\section*{Appendix}
+%\setcounter{table}{0}
+%\setcounter{figure}{0}
+%\setcounter{section}{0}
+%\renewcommand{\thetable}{B\arabic{table}}
+%\renewcommand{\thefigure}{B\arabic{figure}}
+%\renewcommand{\thesection}{B.\arabic{section}}
+%%% COMMENT OUT IN PAPER VERSION %%%% 
+%\fancyhead[R]{Appendix B}
+
+\newpage
+\clearpage
+
+\appendix
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% PROOFS AND DERIVATIONS 
+\section*{Appendix}
+
+\section{Graphical representation of RIF effects in the case of unconditional quantiles}
+
+
+
+%%% ILLUSTRATION OF RIF EFFECTS IN MAIN TEXT --> GRAPHICAL REPRESENTATIONS 
+
+
+
+%\section[Graphical representation of effects]{Graphical representation of RIF effects in the case of unconditional quantiles}
+
+
+\input{\home/figures/intuition_rif_general}
+
+
+
+\clearpage 
+
+\newpage 
+
+
+\input{\home/figures/intuition_ddid_rif}
+
+
+
+\clearpage 
+
+\newpage
+
+
+\input{\home/figures/intuition_qdid_rif}
+
+
+%
+\clearpage 
+
+\newpage
+
+
+
+
+%%%%%%%%% MC Simulation%%%%%%%%%%%%%
+\section{Monte Carlo simulation}
+
+\vspace*{10cm}
+\begin{center}
+--- Intentionally left blank ---
+\end{center}
+
+
+%%% TABLE WITH DESCRIPTIVES %%%% 
+
+\input{\home/tables/MC_dgp_descriptives2_N100000_500}
+
+
+
+\clearpage
+\newpage 
+
+%% DGP: figures
+
+\input{\home/figures/MC_comparison_densities}
+
+
+\input{\home/figures/MC_comparison_pooled11}
+
+
+\input{\home/figures/bias_comparison}
+
+
+\input{\home/figures/rmse_comparison}
+
+
+\input{\home/figures/coeff_truevals}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% APPLICATION RESULTS %%%%%%%%%%
+
+
+
+%
+
+\clearpage
+
+\newpage 
+
+\section{Empirical application \citep{hoynes2018}}
+
+\subsection{Figures}
+\label{sec: applic figures}
+
+
+
+\input{\home/figures/figures_eitc_application}
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+% IMPORTANT TABLES %%% 
+\subsection{Tables}
+\label{app: application tables}
+
+
+\input{\home/tables/table_eitc_application}
+
+
+
+
+
+
+\section{Additional formal derivations} \label{app: additional formal deriv}
+
+\setcounter{equation}{0}
+\renewcommand{\theequation}{A.\arabic{equation}}
+
+
+\input{\home/sections/A1_formal_appendix.tex}
+
+
+
+\newpage
+
+\section{Conditional DiD -- A reweighting approach} \label{app: cond did kim 2021}
+
+
+\input{\home/sections/A2_reweighting_appendix.tex}
+
+
+
+\section*{Supplementary Appendix}
+\section{Additional results}
+\label{app: supplementary appendix}
+
+
+
+\subsection{Monte Carlo simulation -- full results}
+\label{app: supp app MC full results}
+
+%%%% notes for additional MC tables
+\newcommand{\NotesMC}{\textit{Notes}:
+Table displays the full results of the MC simulation study based on $M=500$ MC repetitions and a sample size of 400,000.
+Coefficients are obtained by an estimate of the parameters given in \eqref{eq: rid DiD naive QTT}, \eqref{eq: rif did treatment effect havnes}, and \eqref{eq: qdid-rif gamma tau} for the pooled, DDiD-, and QDiD-RIF approach, respectively. 
+}
+
+
+\vspace{10cm}
+\begin{center}
+--- Intentionally left blank --- 
+\end{center}
+
+{
+\input{\home/tables/results_table_ct10_treat250}
+}
+
+{
+\input{\home/tables/results_table_ct10_treat750}
+}
+
+{
+\input{\home/tables/results_table_ct25_treat250}
+}
+
+{
+\input{\home/tables/results_table_ct25_treat750}
+}
+
+{
+\input{\home/tables/results_table_ct50_treat250}
+}
+
+{
+\input{\home/tables/results_table_ct50_treat750}
+}
+
+{
+\input{\home/tables/results_table_ct75_treat250}
+}
+
+{
+\input{\home/tables/results_table_ct75_treat750}
+}
+
+\subsection{Empirical application -- full results}
+
+{
+% Table already included in \ref{app: application tables} above to avoid duplicate label.
+% \input{\home/tables/table_eitc_application}
+}
+
+
+
+
+\end{document}

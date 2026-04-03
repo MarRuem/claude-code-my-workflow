@@ -1,0 +1,30 @@
+Several recent studies investigating the distributional treatment effects of policies, such as minimum wages, have combined unconditional quantile regressions in the form of RIF regressions with a linear DiD approach to estimate the quantile treatment effect on the treated.
+This paper examines the appropriateness of RIF-DiD approaches for estimating QTTs.
+%This paper examines the appropriateness of RIF-DiD approaches to determine whether the resulting QTT approximations are valid.
+Considering the simple $2\times 2$ DiD case, it is shown that issues with a `pooled RIF-DiD' approach -- which uses all four sub-populations to estimate QTTs -- stem not only from the inherent approximative shortcomings of the RIF but also from structural shortcomings.
+This makes such an approach generally ill-suited for estimating QTTs.
+The main error emerges from approximating effects around wrong quantiles which leads to biased estimates. 
+This erroneous structure becomes more aggravated as the differences between the pooled and the relevant marginal outcome distributions increase, i.e., as common trend and/or treatment intensities grow larger.
+The present paper has demonstrated this issue both formally and by means of extensive Monte Carlo simulation results.
+
+Two solutions to overcome the structural issue are proposed. 
+First, an easily implementable DDiD-RIF approach is examined in greater detail.
+The difference between this and the pooled RIF-DiD approach is that the effect is approximated around the actual quantile of interest -- specifically, the quantile of the treated group in the post-treatment period. 
+As a matter of fact, this approach locally translates the population share effect that can be modeled in terms of a distribution regression into a quantile effect. 
+Essentially, this method models and then translates population share effects, revealing that the main identifying assumption required is a common trend in \textit{population shares} rather than in \textit{quantiles}.
+The required assumptions are identical to those recently outlined in \cite{santanna2022}. 
+The Monte Carlo simulation demonstrates that this approach leads to a substantially reduced bias and RMSE compared to the QTTs estimated using a pooled RIF-DiD approach.
+Moreover, while the bias is immune to changes in the common trend intensity, the Monte Carlo simulations show that some bias persists for large treatment intensities, as the DDiD-RIF approach still relies on the RIF-inherent first-order approximation.
+
+Secondly, another alternative to the pooled RIF-DiD approach, the QDiD-RIF, is considered.
+This approach follows the DiD rationale of discretely comparing the quantiles of involved sub-populations to recover a counterfactual quantile for identifying the QTT.
+Intuitively, this is achieved by updating the RIF for each of the involved sub-populations, an approach previously considered for estimating inequality treatment effects in cross-sectional settings \citep{rios2022_fe}.
+Unlike the latter approach, the required assumption for this approach to be valid is a common trend assumption that holds for quantiles, as outlined in \cite{athey2002, athey2006}.
+Naturally, even though overcoming the issue of potentially poor approximations, it is demonstrated that once the assumptions that underlie the QDiD-RIF approach are not accommodated by the DGP, the QTT estimates are substantially biased.
+The latter is corroborated by the Monte Carlo results, where it is shown that the bias is increasing in the common trend intensity while being immune to large treatment intensities.
+In summary, while the pooled RIF-DiD approach is structurally misleading, it is shown that there are valid RIF-based alternatives that can be employed to estimate QTTs. 
+
+Finally, to examine the performance of the three approaches outside a controlled Monte Carlo simulation environment, we revisit the distributional impact of an expansion in the EITC, as studied in \cite{hoynes2018}. 
+The comparison of the pooled RIF-DiD approach with the DDiD- and QDiD-RIF approaches reveals that the application of the misleading pooled RIF-DiD approach results in non-negligible underestimations of the QTTs at middle to upper-middle quantiles, where the pooled and marginal distributions differ substantially.
+%, which correspond to higher income-to-poverty thresholds. 
+Overall, we conclude that the pooled RIF-DiD approach is structurally biased and may lead to significant biases in actual empirical applications, while the two approaches proposed in this paper are able to overcome these structural issues.

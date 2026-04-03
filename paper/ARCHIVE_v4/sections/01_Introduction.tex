@@ -1,0 +1,116 @@
+%%%% INTRODUCTION %%%% 
+The difference-in-differences (DiD) approach remains one of the most widely employed approaches when it comes to evaluating policy effects such as changes in minimum wage policies or tax regimes. 
+It is fair to say that, despite its long-standing tradition in the literature, DiD techniques have not forfeited their topicality but have in fact experienced a renaissance.
+Numerous recent contributions examine traditional DiD approaches more formally, explore distributional extensions of DiD approaches, or hint at potential shortcomings in specific research settings \citep[see the review in][]{roth2022}.
+
+Most contributions focus on the effect of policies on the mean value of an outcome by leveraging a common trend assumption for the mean.
+While focusing on the center of the distribution is often reasonable, some policies are explicitly designed to affect certain parts of the outcome distribution. 
+Therefore, employing suitable approaches to estimate such effects is of obvious interest in applied empirical work.
+Assessing distributional effects has, for example, been of interest in evaluations of minimum wage policies, as examined in \cite{biewen2022}, \cite{bossler2020}, and \cite{cengiz2019}, or in the context of tax credits targeting individuals at the bottom of the income distribution \citep[e.g.,][]{hoynes2018}.
+
+While there are numerous contributions that consider the identification and estimation of distributional or quantile treatment effects in cross-sectional settings \citep[e.g.,][]{firpo2007, rothe2010, rothe2012, melly2013, firpo2016, powell2020}, there are plenty of recent contributions that explicitly examine distributional treatment effects in a DiD setting as well \citep[e.g.,][]{kim2021, santanna2022, callaway2019, callaway2018, fan2012, bonhomme2011, athey2006}.
+There is, however, no unified methodological toolkit to estimate these distributional treatment effects. 
+If one aims at estimating distributional treatment effects using a regression approach, conditional quantile regression techniques \citep[CQR,][]{koenker1978} are a natural starting point.
+However, a CQR approach is restrictive if one is interested in unconditional quantile treatment effects and if one wants to control for a vector of covariates within a linear regression. 
+Since, in many cases, the target of interest is not the effect for a specific group but, more generally, the effect along the marginal distribution, combining a DiD rationale with \textit{unconditional} quantile regressions based on recentered influence functions \citep[RIF,][]{firpo2009} might, at first sight, come across as a compelling alternative.
+As a matter of fact, recent contributions have applied RIF approaches to estimate distributional treatment effects within a DiD framework \citep[][reviewed in greater detail below]{mogstad2015, gregory2022, caliendo2023, bossler2020, bossler2024, pusch2024}.
+As these articles focus on applying the RIF as a mere tool to estimate quantile treatment effects, a formal discussion regarding potential issues or shortcomings of the RIF in a DiD setting is either very brief or not present at all.
+
+Hence, the first aim of this paper is to extend the literature on potential shortcomings of RIF approaches that stem from `technical' issues in certain settings beyond the cross-sectional case.
+Although RIF approaches are conveniently implementable and allow for the consideration of unconditional rather than conditional quantiles, it is often overlooked that they are not inherently designed for treatment effect analyses involving discrete group comparisons.
+In fact, RIF regressions are, by construction, approximations and have proved to be particularly fruitful in the context of decomposing changes in inequality measures into composition and wage structure effects
+(\citealp{firpo2018, fortin2011}; for recent applications see, e.g., \citealp{biewen2019, felbermayr2020}).
+
+The disadvantages of RIF approaches in cross-sectional settings that involve a discrete comparison of sub-populations have already been discussed in previous contributions.
+\cite{borgen2022} discuss misconceptions underlying the use of a RIF approach to estimate quantile treatment effects in a cross-sectional setting, noting that several earlier contributions have misleadingly employed RIF approaches to estimate a quantile treatment effect of some sort.
+In the same vein, \cite{rios2022_fe} discuss the potential of using an adjusted RIF regression approach to estimate quantile treatment effects.
+Their approach is based on the notion that the RIF is merely a representation of an unconditional distributional statistic. 
+In turn, this can be used to define a compound RIF that includes `updated' RIFs for both the treated and untreated groups, which can then serve as the new dependent variable in a linear regression.
+This approach has also been briefly described in \cite{rios2020_stata} within the broader context of using RIFs to estimate `inequality treatment effects' \citep{firpo2016}.
+While these contributions discuss the potential and misuse of RIFs for treatment effect analyses in a cross-sectional setting, this paper specifically aims to contribute to this strand of literature by adding insights on the possibility of using RIF regression techniques within a DiD framework.
+
+
+To the best of our knowledge, the contribution by \cite{kottelenberg2017} is the only instance that contains an explicit critique of a RIF-DiD approach \citep[][p. 623, footnote 24]{kottelenberg2017}.
+% albeit this critique is briefly presented in a footnote
+However, they neither examine potential solutions nor provide a formal representation of the issues they identify.
+Hence, this study is the first to thoroughly examine the shortcomings of combining a RIF approach with a DiD framework, discuss ways to overcome them, and link suitable RIF approaches to the necessary identifying assumptions.
+
+In particular, it is shown that a simple combination of a RIF and a DiD approach ultimately results in a `pooled' RIF approach that suffers from structural shortcomings.
+Crucially, a pooled RIF-DiD approach does not formally allow for the estimation of the quantile treatment effect on the treated (QTT), as effects are approximated around misleading points of the outcome distribution.
+To address this issue, two approaches are proposed that utilize certain RIF `mechanics'. 
+Both approaches are connected to the identifying assumptions required by distributional DiD methods discussed in prior studies.
+The first approach leverages the principle that a RIF method is based on first-order approximations around, for example, a specific initial quantile of interest.
+It is demonstrated that a RIF approach, in which effects are approximated around the correct quantile of interest, can, in principle, approximate the true QTT, whereas approximative errors persist.
+Perhaps somewhat surprisingly, and in contrast to the formulated critique by \cite{kottelenberg2017}, it is shown that a `correct' RIF approximation for the QTT does not require a common trend in \textit{quantiles}, but rather a common trend in \textit{population shares}.
+As a second approach, it is also possible to formulate a RIF-DiD framework that is built upon a common trend in quantiles.
+This approach revolves around the insight that RIFs provide a means of expressing unconditional quantiles, thus allowing for the formulation of a compound RIF that suitably combines the four involved sub-populations in a DiD context.
+This approach mirrors the method proposed by \cite{rios2022_fe} for the cross-sectional case.
+In addition to an analytic treatment, the appropriateness of these approaches is studied in the context of a Monte Carlo simulation.
+%Moreover, it will be shown that, depending on the framework one resorts to, different assumptions are required to identify a quantile treatment effect: While the first approach requires a common trend in population shares, the second approach requires a common trend in quantiles to identify the counterfactual quantile of the treated in the post-treatment period.
+\\[2ex]
+As a second contribution, this paper more generally aims at adding to a growing strand of literature that discusses unintended estimation outcomes of well established econometric techniques, especially in the context of estimating treatment effects. 
+For example, \cite{sloczynski2022} and \cite{chaisemartin2020} both show that ignoring heterogeneity in treatment effects can be problematic as the implied weights dilute the actually estimated treatment effects when using canonical econometric techniques, i.e., OLS in the former and two way fixed effects (TWFE) in the latter contribution.
+%
+%For example, \cite{sloczynski2022} shows that if treatment effects are actually heterogeneous, using OLS to estimate the treatment effect implicitly relies on weights that can dilute the estimated treatment effect. 
+%In the context of DiD analyses, \cite{chaisemartin2020} show that the issue of implicit diluting weights can also be problematic when using a standard two way fixed effects (TWFE) to estimate treatment effects if they are actually heterogeneous.
+%
+%In the same vein, \cite{borusyak2022} show that standard regression-based event study designs only provide reliable estimates of the treatment effects under restrictive assumptions related to treatment effect homogeneity. 
+%
+\cite{goodman2021} also shows that the canonical TWFE DiD estimator potentially provides biased estimates if more than two time periods are involved and individuals are not all treated at the same point in time.
+%, thus also highlighting potential complications that could arise if more than two time periods were involved in DiD analyses.
+% since the DiD estimand, in this case, is a weighted average of all possible implied $2\times 2$ comparisons.
+%Considering settings with more than two time periods and variation in treatment timing, \cite{callaway2021} show how the relevant treatment effects of interest are identified and propose several estimation strategies for these identified objects. 
+All these contributions follow the principle of clearly distinguishing between a precise formulation of the treatment effect that is to be \textit{identified}, and an  \textit{estimation} and inference approach that is appropriate for the given case. 
+%This principle has explicitly been formulated in \cite{callaway2021} who also aim at circumventing issues of TWFE estimators in settings that go beyond the simple $2 \times 2$ case.
+By the same token, this paper aims at clearly distinguishing between the object that is to be \textit{identified} and a potential \textit{estimation} technique that could be employed to that end. 
+In particular, it is argued that the simple combination of a RIF and a DiD approach provides deceptive estimates of a distributional treatment effect since it is based upon a misleading formulation of the object that is to be estimated.
+Concretely, both the formal examination and the Monte Carlo study results highlight that the pooled RIF approach structurally fails to provide a sensible approximation for the QTT.
+%Concerning the two proposed methods, the results of the Monte Carlo study indicate that, despite persistent approximation errors, the bias is substantially diminished, provided that the identifying assumptions are met.
+%The outcomes of the Monte Carlo study illustrate two points.
+%Firstly, if the used RIF approach is based on identifying assumptions that do not align with the data generating process, the results are trivially heavily biased.
+%While the two proposed approaches overcome the structural shortcoming, it is yet shown that those approaches do not always ensure to find unbiased estimates for the QTT. 
+%This is either related to approximative shortcomings or, trivially, to not meeting the required identifying assumptions. 
+%Results of the Monte Carlo simulation study reveal that the even if approach is able to accommodate the required identifying assumptions, tfrom issues related to large approximation errors or from the fact that a given approach does not accommodate the required identifying assumption.
+%Ultimately, this paper should serve as a guideline regarding the applicable econometric toolkit when aiming at the estimation of unconditional quantile treatment effects within a DiD framework using RIF approaches, and to provide some further insights concerning the identifying assumptions upon which the presented approaches are based.
+\\[2ex]
+The remainder of the paper is structured as follows.
+Section \ref{sec: RIF} introduces the RIF and generally outlines the particularities of the approach. 
+Section \ref{sec: DiD intro} introduces the distributional DiD case in the most simplistic $2\times2$ scenario and the underlying assumptions to identify distributional treatment effects.
+Section \ref{sec: RIF approaches} formally examines different RIF approaches regarding their appropriateness for estimating the QTT within a simple DiD framework. In section \ref{sec: MC study}, a Monte Carlo simulation study is conducted to compare the RIF approaches.
+Section \ref{sec: application} reexamines a distributional DiD approach related to the expansion of the Earned Income Tax Credit (EITC) in the US, as discussed by \cite{hoynes2018}, to compare the three approaches in a 'real-world' application.
+Finally, section \ref{sec: rif conclusion} concludes.
+
+
+
+%
+%%%% LIT REVIEW %%% 
+%\section{Literature Review}
+%Structure of Lit. Review: 
+%\begin{itemize}
+%\item Contributions dealing with quantile/distributional treatment effects in general (not DiD framework) $\Rightarrow$ RIF is one out of many, with well known downsides (approximation)
+%\item Contributions that use a DiD strategy in a distributional context. 
+%\item RIF critique of recent contributions. What is the RIF made for and when does its application pose problems
+%\end{itemize}
+%
+%
+%\vspace{2cm}
+%
+%High dimensional data and RIF: \cite{sasaki2022} 
+%
+%What other approaches for identifying QTTs are there?
+%\begin{itemize}
+%\item Borgen et al 2022 $\Rightarrow$ QTEs vs UQR in the cross sectional case (Motherhood wage penalty), but no technical consideration on why the UQR is misleading there
+%\item Powell (GQR, 2020) --> also allows for covariates to identify impact of treatments on unconditional quantiles (but just cross sectional case)
+%\item Firpo (2007) 
+%\item Rothe papers 
+%\item Handbook paper Fortin etc. for motivation the traditional use cases of RIFs
+%\item Athey/Imbens (2006) + Melly (2015) as early contributions
+%\item Applications where the RIF has been used in a DiD framework: Havnes, Gregory, and Bossler (economics field)
+%\item Quantile DiD: Callaway li Oka (2018) + Callaway Li (2019)
+%\item \url{https://www.sciencedirect.com/science/article/pii/S0165176512000067}
+%\item Differences of different quantile regression approaches: 
+%\begin{itemize}
+%\item \url{https://onlinelibrary.wiley.com/doi/full/10.1002/hec.2927}
+%\item Rios Avila Papers  
+%\end{itemize}
+%\end{itemize}

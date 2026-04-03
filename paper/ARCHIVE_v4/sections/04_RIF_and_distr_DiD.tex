@@ -1,0 +1,330 @@
+As noted above, the RIF approach has recently found its way into the DiD literature. 
+Below, to serve as a starting point for the more formal discussion, three exemplary recent articles are reviewed in greater detail against the backdrop of how RIF-DiD approaches are employed therein.
+
+Evaluating the impact of a new sectoral minimum wage in Germany that affected only some occupational groups, \cite{gregory2022} used a RIF-DiD approach to examine the effect of this policy along the entire distribution of hourly wages.  
+Doing so, they find very large effects especially for lower quantiles. 
+In their main specification, they consider a $2 \times 2$ DiD framework in which they substituted the dependent variable with the RIF for various unconditional quantiles in their DiD regression formulation to identify the  ``unconditional quantile treatment effect (UQTE) of the minimum wage introduction'' \citep[][p.10]{gregory2022}. 
+In describing their RIF approach, they note that they ``define the influence function $IF(y;q^{\tau})$ of [their] wage outcome $Y$ at sample quantile $q^{\tau}$, which is then transformed (recentered) such that it aggregates back to the overall wage distribution $Y$'' \citep[][p.9]{gregory2022}, which reads as if the RIF has been generated referring to all observations in their sample. 
+
+Another example of a RIF-DiD approach can be found in \cite{bossler2020}. 
+Within their broader characterization of drivers that underlie the more recent evolution of wage inequality in Germany, they put a particular focus on the impact of the newly introduced German minimum wage in 2015. 
+For the latter, they resorted to a linear RIF-DiD regression formulation in which they additionally considered the dynamic effects of the minimum wage in the years prior to and after its introduction on various distributional statistics, including unconditional quantiles.
+To measure potential minimum wage effects, they make use of regional bite measures. 
+Similar to \cite{gregory2022}, their exposition of the RIF approach implies that they generate one RIF, such that their DiD interaction effect ultimately ``identifies the average effect of the minimum wage bite at different locations of the unconditional distribution of log monthly wages after the minimum wage was introduced'' \citep[][p.16]{bossler2020}.\footnote{For the sake of completeness, note that three more recent contributions \citep{caliendo2023, bossler2024, pusch2024} also combine a RIF-regression with a DiD approach using bite measures to identify the distributional treatment effect of the minimum wage introduction in Germany. 
+They do not provide any detailed formal outline of their approach other than that they make use of a linear DiD regression specification with the RIF of their outcome variable as the dependent variable.
+Therefore, as in \cite{gregory2022} and \cite{bossler2020}, these approaches most likely derive a single RIF from the pooled distribution encompassing all the years considered. 
+}
+
+In another contribution, \cite{mogstad2015} examine the effect of the introduction of universal child care programs in Norway on the later earnings distribution.
+Even though they formally resemble \cite{gregory2022} -- i.e., employing a $2 \times 2$ DiD regression formulation -- their outline scrutinizes the RIF mechanics to a larger extent. 
+While \cite{gregory2022} and \cite{bossler2020} explicitly framed the RIF-DiD approach as one way of directly estimating unconditional quantile treatment effects, \cite{mogstad2015} pursue a somewhat different approach in that they first define how the DiD notion leads to a counterfactual distribution that can be used to derive quantile effects in a second step. 
+Concretely, they start by showing that under a distributional common trend assumption -- similar to \cite{santanna2022} and \cite{kim2021} -- a counterfactual distribution in the post-treatment period absent treatment can be identified. 
+This distributional DiD approach ultimately boils down to first estimating an effect on population shares and then to ``divide [this population share effect] (...) by a kernel estimate of the joint density of earnings (...) to arrive at the associated QTE.'' \citep[][p. 106]{mogstad2015}.
+
+In the following, it is shown that the formal RIF-DiD outlines of these contributions, in parts, neglect certain obstacles and shortcomings of a RIF-DiD approach.
+%, and further miss a discussion regarding the parameter a given RIF-DiD approach is able to identify.
+Briefly summarized, the first two approaches follow a `pooled' RIF-DiD approach that -- as will be described below -- results in misleading approximations of quantile treatment effects. 
+On the other hand, the account by \cite{mogstad2015} provides the groundwork for the `correct' RIF-DiD approach that is proposed below.
+However, their approach makes use of a slightly different kernel density to estimate the quantile treatment effect, as the discussion below will highlight.
+
+\subsection{The pooled RIF-DiD approach and corresponding pitfalls}
+Based on the outlined examples, why would employing a pooled RIF approach be problematic?
+To see why, recall that in the simplest $2\times 2$ DiD case, the non-parametric representation of the average treatment effect on the treated can be easily obtained using regression techniques by considering a saturated linear model.
+This familiar DiD regression formulation is given by 
+\begin{align}
+\label{eq: did linear 2x2 regression formulation}
+\EX[Y \given D,T] = \alpha + \beta \; D + \delta \; T + \gamma \; (D \times T). 
+\end{align}
+The fact that a RIF procedure allows for a representation of, e.g., unconditional quantiles in terms of an expected value as in \eqref{eq def: conditional e'value of RIF for unconditional quantiles} may, at first sight, suggest that it is possible to identify the treatment effect on the treated for other distributional statistics such as unconditional quantiles by simply using the corresponding RIF instead of $Y$ in \eqref{eq: did linear 2x2 regression formulation}.
+Concretely, this rationale involves generating the RIF for the $\tau$th quantile according to \eqref{eq def: rif for quantiles}, and subsequently estimating the treatment coefficient by OLS using the RIF as the dependent variable.
+In such an approach, $\widehat{\gamma}$ would be interpreted as an estimator for the QTT.
+
+In what follows, it is demonstrated why such an approach is misleading due to the aforementioned issue of a left-hand side misspecification.
+To illustrate this, replace $Y$ with $RIF(y; q_{\tau} , F_Y)$, and note that the RIF in this particular case reads
+\begin{align}
+\label{eq: rif quantile for pooled sample}
+RIF(y; q^m_{\tau}, F_{Y^m}) = q_{\tau}^m + \frac{\tau - \indicator[y \leq q_{\tau}^m]}{f_{Y^m}(q_{\tau}^m)},
+\end{align}
+where $F_{Y^m}$ refers to the cdf and $f_{Y^m}$ refers to the pdf of the \textit{pooled} distribution comprising both the pre- and post-treatment period as well as treated and non-treated individuals.
+Additionally, $q_{\tau}^m$ refers to the unconditional $\tau$th quantile from the \textit{pooled} distribution.
+The conditional expected value of the RIF in \eqref{eq: rif quantile for pooled sample} for group $(D,T) = (d,t)$ is given by:
+\begin{align*}
+\EX[RIF(Y; q_{\tau}^m, F_{Y^m}) \given D =d , T =t] = q_{\tau}^m + \frac{\tau - \Prob[Y \leq q_{\tau}^m \given D = d, T = t]}{f_{Y^m}(q_{\tau}^m)}.
+\end{align*}
+Considering a linear DiD specification, a pooled RIF-DiD regression would therefore read
+\begin{align*}
+q_{\tau}^m +  \frac{\tau - \Prob[Y \leq q_{\tau}^m \given D = d, T = t]}{f_{Y^m}(q_{\tau}^m)}&= \alpha_{\tau}^{RIF} + \beta_{\tau}^{RIF} \;  D + \delta_{\tau}^{RIF} \; T + \gamma_{\tau}^{RIF} \; (D \times T), 
+\end{align*}
+involving a distribution regression idea in the numerator, i.e.,
+\begin{align*}
+\Prob[Y \leq q_{\tau}^m \given  D , T ] &= \alpha_{\tau}^{DR,m} + \beta_{\tau}^{DR,m} \; D + \delta_{\tau}^{DR,m} \;  T + \gamma_{\tau}^{DR,m} \; (D \times T).
+\end{align*}
+Crucially, as noted in \eqref{eq: RIF coefficients in terms of LPM coefficients}, the RIF coefficient of interest, $\gamma_{\tau}^{RIF}$, contains the `horizontal translation' idea formulated above, i.e., the RIF regression coefficients can be directly linked to the DR coefficients:
+\begin{align}
+\label{eq: naive RIF}
+\gamma_{\tau}^{RIF} &= -\frac{\gamma_{\tau}^{DR,m}}{f_{Y^m}(q_{\tau}^m)}.
+\end{align}
+It needs to be noted that the involved terms all concern a quantile that is derived from the pooled distribution. 
+Thus, the implied effect that could be estimated by $\gamma_{\tau}^{RIF}$ turns out to be \textit{technically} misleading for an estimation of the QTT.
+Formally, the involved counterfactual quantile that could be recovered using a pooled RIF-DiD approach arises as follows:
+\begin{align*}
+ &\EX[RIF(Y; q_{\tau}^m, F_{Y^m}(y)) \given D = 1, T = 1] = q_{\tau}^m + 
+\frac{\tau - \Prob[Y \leq q_{\tau}^m \given D = 1, T = 1]}{f_{Y^m}(q_{\tau}^m)}
+\\
+&\qquad = \underset{\hat{=}\widetilde{q}^{0,m}_{\tau}}{\underbrace{ q_{\tau}^m + \frac{\tau - (\alpha^{DR,m}_{\tau} + \beta^{DR,m}_{\tau} + \delta^{DR,m}_{\tau})}{f_{Y^m}( q_{\tau}^m)} }}
+-
+ \frac{\gamma^{DR,m}_{\tau}}{f_{Y^m}( q_{\tau}^m)}, 
+\end{align*} 
+where $\widetilde{q}_{\tau}^{0,m}$ denotes the RIF-based approximation of the counterfactual quantile.
+The \textit{supposed} QTT that could be approximated hence actually coincides with
+\begin{align}
+\label{eq: rid DiD naive QTT}
+ \widetilde{QTT}^{pooled}_{\tau} = 
+ - \frac{\gamma^{DR,m}_{\tau}}{f_{Y^m}( q_{\tau}^m)}  
+ = \underset{\underset{{{\text{{\footnotesize{(i)}}}}}}{= \EX[RIF(Y; q_{\tau}^m, F_{Y^m}(y)) \given D = 1, T = 1]}}{\underbrace{q_{\tau}^m + 
+\frac{\tau - \Prob[Y \leq q_{\tau}^m \given D = 1, T = 1]}{f_{Y^m}(q_{\tau}^m)}}} - \underset{\text{{\footnotesize{(ii)}}}}{\underbrace{\widetilde{q}_{\tau}^{0,m}}}.
+\end{align}
+To disentangle what the pooled RIF-DiD of \eqref{eq: rid DiD naive QTT} is ultimately able to approximate, it is useful to scrutinize the involved terms on which the supposed treatment effect approximation is based on.
+Note first that a credible estimate/approximation of the QTT requires that the implied terms of the pooled RIF approach coincide, at least approximately, with correct terms that are involved in the QTT from \eqref{eq: AI cf quantile}.
+Looking at the given terms in \eqref{eq: rid DiD naive QTT}, this is certainly not the case:
+The first term, (i), is some sort of RIF transformation around the $\tau$th quantile of the \textit{pooled} distribution.\footnote{Technically, it is the RIF transformation of the deviation of $\tau$ from the implied probability of falling below the pooled quantile for individuals in group $(D,T) = (1,1)$, using the slope around the $\tau$th quantile from the pooled distribution. }
+Crucially, this term does not refer to a valid expression for $F_{Y \given 11}^{-1}$ from \eqref{eq: did QTT}.
+That is, this RIF expression does \textit{not} return the quantile from the $(D,T) = (1,1)$ group as the RIF is not defined for this quantile.
+Moreover, the second term, (ii), is not a valid representation of the required counterfactual quantile derived from the $(D,T) = (1,1)$ group since it also revolves around the pooled quantile, not $q_{\tau \given 11}$.
+Beside the fact that the approximation of the actual effect might be poor, the point around which one approximates the apparent QTT is not meaningful in the first place, somewhat obviating a detailed discussion of the required identifying assumptions. 
+Overall, the supposed treatment effect estimate involves some peculiar RIF transformation that does not contain any reasonable statements that relate to the QTT as specified in \eqref{eq: did QTT}.
+
+\subsection{Overcoming the pooled RIF-DiD shortcomings: DDiD- and QDiD-RIF}
+The formulation in \eqref{eq: naive RIF} makes the issues with a pooled approach obvious:
+The approximation of the supposed quantile treatment effect is structurally misleading since the effect is obtained using quantiles that refer to the pooled distribution. 
+%refers to the pooled distribution, i.e., any approximated effect is \textit{structurally} misleading.
+In the following, two approaches are proposed that overcome this shortcoming.
+
+\textbf{The ``correct'' RIF-DiD approximation: DDiD-RIF}
+
+The first approach is based on the RIF mechanism of translating vertical (population share) into horizontal (quantile) shifts described above (see figure \ref{fig: rif intuition quantiles}).
+%The first approach is based on the fact that a RIF approach boils down to finding an approximation for the `horizontal' shift in quantiles derived from a `vertical' shift in population shares (see figure \ref{fig: rif intuition quantiles}).
+This reasoning can be used to approximate effects around the \textit{correct} quantile of interest, i.e., $q_{\tau \given 11}$. 
+As will be shown below, this `correct' RIF-DiD approximation idea relies on the DDiD assumptions outlined above, and thus this approach will henceforth be referred to as DDiD-RIF. 
+%To formally introduce this approach, note that all four sub-population-specific population shares can be expressed in terms of a saturated regression in the numerator of a suitably rewritten RIF. 
+
+To see how the QTT can be approximated using a RIF approach, consider the following conditional expected value of an adjusted RIF, which approximates effects around $q_{\tau \given 11}$:
+\begin{align} \label{eq: did rif correct biased havnes}
+\nonumber &\EX[RIF(Y; q_{\tau \given 11}, F_{Y \given 11}(y)) \given D = 1, T = 1] = q_{\tau \given 11} + 
+\frac{\tau - \Prob[Y \leq q_{\tau \given 11} \given D = 1, T = 1]}{f_{Y \given 11}(q_{\tau \given 11})}
+\\
+%\nonumber & \qquad = q_{\tau \given 11} + \frac{\tau - (\alpha^{DR} + \beta^{DR} + \delta^{DR} + \gamma^{DR})}{f_{Y \given 11}(q_{\tau \given 11})}
+%\\
+&\qquad = \underset{\equiv\widetilde{q}^0_{\tau \given 11}}{\underbrace{q_{\tau \given 11} + \frac{\tau - (\alpha^{DR}_{\tau} + \beta^{DR}_{\tau} + \delta^{DR}_{\tau})}{f_{Y \given 11}(q_{\tau \given 11})} }}
+-
+ \frac{\gamma^{DR}_{\tau}}{f_{Y\given 11}(q_{\tau \given 11})},
+\end{align}
+with $\widetilde{q}_{\tau \given 11}^{0}$ being the DDiD-RIF-based approximation of the $\tau$th counterfactual quantile of the treated in the post-treatment period.
+Following the QTT definition from \eqref{eq: did QTT}, it is apparent that the RIF approximation now indeed entails a valid formulation for a QTT approximation. 
+Rewriting \eqref{eq: did rif correct biased havnes} by bringing $\tilde{q}_{\tau \given 11}^0$ to the other side yields:\footnote{Note that in a saturated model as considered here, it holds that $\Prob[Y \leq q_{\tau \given 11} \given D = 1, T = 1] = \tau$ since the probability around the $\tau$th quantile in $(D,T)=(1,1)$ is considered -- not the quantile from the pooled distribution. Thus $q_{\tau \given 11} + 
+\left(\tau - \Prob[Y \leq q_{\tau \given 11} \given D = 1, T = 1]\right)/{f_{Y\given 11}(q_{\tau \given 11})} = q_{\tau \given 11}$ since the numerator of the second term becomes zero.}
+\begin{align}
+\label{eq: rif did treatment effect havnes}
+ - \frac{\gamma^{DR}_{\tau}}{f_{Y\given 11}(q_{\tau \given 11})} = q_{\tau \given 11} - \widetilde{q}^0_{\tau \given 11} =  \widetilde{QTT}^{DDiD}_{\tau}.
+% \\
+% \nonumber \text{with} \quad q_{\tau \given 11} &= \EX[RIF(Y; q_{\tau \given 11}, F_{Y\given 11}) \given D = 1, T = 1] = q_{\tau \given 11} + \frac{\tau - (\alpha^{DR} + \beta^{DR} + \delta^{DR} + \gamma^{DR})}{f_{Y \given 11}(q_{\tau \given 11})}, 
+% \\
+% \nonumber \text{and} \quad \widetilde{q}^0_{\tau \given 11} &= \EX[RIF(Y^0; q_{\tau \given 11}, F_{Y^0\given 11}) \given D = 1, T = 1] = q_{\tau \given 11} + \frac{\tau - (\alpha^{DR} + \beta^{DR} + \delta^{DR})}{f_{Y \given 11}(q_{\tau \given 11})}.
+\end{align}
+The involved rationale is reminiscent of approaches that first identify the entire counterfactual cdf to derive quantiles from the factual and the counterfactual distribution to get an estimate for the QTT. 
+The DDiD-RIF approach is based on the same notion but utilizes first-order approximations, i.e., local inversions, instead of globally inverting the counterfactually-implied cdf as proposed by \cite{biewen2022} or \cite{kim2021}.\footnote{\cite{kim2021} develop a theoretical framework to estimate QTTs by means of inverting factual and  counterfactual cumulative distribution functions, with the latter being identified by a common trend in population shares (see also appendix \ref{app: cond did kim 2021}). 
+\cite{biewen2022} study the distributional effects of a minimum wage introduction. 
+Their methodological approach involves a full model of the counterfactual cdf and the subsequent global inversion thereof to estimate, inter alia, QTTs in a DiD framework. 
+As in \cite{kim2021}, they rely on a common trend in population shares to identify the distributional treatment effects.} 
+The following reformulation of \eqref{eq: did rif correct biased havnes} makes this obvious:
+\begin{align*}
+-\frac{\gamma^{DR}_{\tau}}{f_{Y\given 11}(q_{\tau \given 11})} &= 
+-\frac{\overset{=\tau}{\overbrace{\Prob[Y \leq q_{\tau \given 11} \given D = 1, T = 1]}} - \overset{= (\alpha^{DR} + \beta^{DR} + \delta^{DR})}{\overbrace{\Prob[Y^0 \leq q_{\tau \given 11} \given D = 1, T = 1]}}}{f_{Y\given 11}(q_{\tau \given 11})},
+%-\frac{\tau - (\alpha^{DR} + \beta^{DR} + \delta^{DR})}{f_{Y\given 11}(q_{\tau \given 11})} 
+\end{align*}
+implying that the DDiD-RIF incorporates the identification of a counterfactual cdf of the treated absent treatment in the post-treatment period evaluated at $q_{\tau \given 11}$. 
+%Concretely, the counterfactual quantile is derived by adjusting the factual quantile, $q_{\tau \given 11}$, by a RIF-approximated effect. 
+%Concretely, the term $\tau - (\alpha^{DR}_{\tau} + \beta^{DR}_{\tau} + \delta^{DR}_{\tau})$ is the implied difference between the factual population share and the implied population share had the treatment not taken place. 
+The $\Delta \tau$ in this case entails the comparison between the factual ($\tau$) and the model-implied counterfactual cdf ($\alpha^{DR} + \beta^{DR} + \delta^{DR}$). 
+This population share difference is then translated into a quantile effect, as illustrated in figure \ref{fig: DDiD}.
+
+To summarize, it is evident that the DDiD-RIF approach does not require a common trend assumption in quantiles.
+Instead, it relies on the DDiD assumptions to identify the counterfactual population share in the numerator.
+The translation of the population share treatment effect into a quantile effect can be viewed as a `mechanical' step that depends not on structural identifying assumptions, but on technical ones such as smooth outcome distributions and the absence of mass points (see discussion above).
+%In other words, only the numerator in \eqref{eq: rif did treatment effect havnes} pertains to the treatment effect in population shares, while the denominator relates to its translation into a quantile effect.
+%\begin{center}
+%--- Figure \ref{fig: DDiD} around here --- 
+%\end{center}
+One remaining shortcoming of this approach is that the true QTT may be poorly approximated, which is an inherent disadvantage of RIF-based methods.
+
+
+\ifdissertation
+	
+	\vspace{1ex}
+
+	\input{\home/figures/intuition_ddid_rif}
+\else 
+	\begin{center}
+	--- Figure \ref{fig: DDiD} around here --- 
+	\end{center}
+\fi
+
+
+
+Finally, to operationalize this approach, one can follow a simple two-step procedure, using easily implementable distribution regression techniques \citep{chernozhukov2013}: 
+\begin{enumerate}
+\item[(i)] Estimate the treatment effect on the population share falling below the quantile of interest $q_{\tau \given 11}$, using the following estimation equation: 
+\begin{align*}
+\indicator[Y_i \leq q_{\tau \given 11}] = \alpha^{DR}_{\tau} + \beta^{DR}_{\tau} \; D_i + \delta_{\tau}^{DR} \; T_i + \gamma_{\tau}^{DR} \; (D_i \times T_i) + \varepsilon_i.
+\end{align*}
+Estimates can, e.g., be obtained by means of OLS.\footnote{Note that, in applications in which the common trend can only be assumed to hold conditional on some covariates, one could -- beside using additive controls in the DiD regression formulation -- also employ a reweighting approach as in \cite{kim2021}. 
+This involves the computation of weights, $\widehat{\omega}_j(x)$, in a first stage and estimate the parameters from the linear DiD regression model using WLS. 
+Appendix \ref{app: cond did kim 2021} provides an outline of their approach and how one could make use of the implied weights in a RIF-DiD approach.}
+\item[(ii)] Obtain a QTT approximation by dividing the estimate $\widehat{\gamma}_{\tau}^{DR}$ by an estimate of the density around the quantile of interest, $\widehat{f}_{Y}(\widehat{q}_{\tau \given 11})$:\footnote{
+The quantile estimate $\widehat{q}_{\tau \given 11}$ is obtained by considering only the relevant sub-population, i.e., $\widehat{q}_{\tau\given 11} = \arg \underset{u}{\min} \sum_{i \in (11)} (\tau- \indicator[Y - u \leq 0]) \cdot (Y - u)$.
+}
+%\footnote{Note that the quantile and the density estimator do not need to be estimated using a weighted sample since only the unweighted sub-population that is the base group is used, i.e. $D_{i1}$, is considered.}
+\begin{align}
+\label{eq: DDiD-RIF estimate}
+\widehat{\widetilde{QTT}}_{\tau}^{DDiD} = - \frac{\widehat{\gamma}_{\tau}^{DR}}{\widehat{f}_{Y \given 11}(\widehat{q}_{\tau \given 11})}.
+\end{align}
+%\item[(iii)] To get standard errors for the QTT, one can follow 
+\end{enumerate}
+
+
+
+
+As noted above, a similar approach has been used in \cite{mogstad2015}, however, instead of using the density estimator of the sub-population $(D,T) = (1,1)$, they make use of the ``kernel estimate of the joint density of earnings'' \citep[][p.106]{mogstad2015}.
+Their approach has been criticized by \cite{kottelenberg2017}, arguing that the RIF approach is developed for cross-sectional settings and thus does not easily extend to the case involving several time periods, which is reminiscent to the critique formulated above. 
+\cite{kottelenberg2017} further claim that the required assumptions to point identify the QTTs underlying this approach are the ones formulated in \cite{athey2006}, i.e., identical population of agents subjected to different conditions in different groups and over time. 
+While this is true for the case in which one actually compares the quantiles with one another to leverage a common trend in quantiles (see QDiD-RIF case below), this stands in contrast to the established result that such an approach actually relies on the DDiD assumptions outlined above.\footnote{Indeed, \cite{mogstad2015} argue as well that they need to invoke a common trend in population shares rather than in quantiles.}
+
+
+An additional advantage of the DDiD-RIF approach is that this principle can also be used to not only identify the QTT but also to identify the quantile treatment effect for the entire sub-population in $T=1$, i.e., the $QTE_1$.
+Intuitively, this is feasible since the identification part concerns expected values of indicator variables, allowing for the application of the law of total expectations.
+The fundamental idea for a slightly altered DDiD-RIF approach to identify the $QTE_1$ is outlined in appendix \ref{app: identifying qte with ddid-rif}.
+
+%
+%
+%
+%
+%Ultimately, this approach can be considered as locally approximating the QTT by translating the shifts in population which have been estimated using distribution regression techniques. 
+%Summarized, even though a potentially large approximation error is an issue, in principle, this RIF approximation approach \textit{structurally} relies on the DDiD assumption outlined above, since the population share shifts are modeled and then locally translated.
+
+
+
+
+
+
+
+
+%Note further that when comparing the naive and the RIF-DDiD approach, it can be seen that even in case the treatment effect estimate based on the pooled and correct quantile are identical, the fact that the density around these quantiles are also part of the picture most likely result in perhaps substantive differences. 
+%This is especially due to the fact that the density estimates enter inversely, i.e.  at values close to zero, seemingly minuscule differences can make a huge difference regarding the resulting point estimate for the QTT.
+%thus providing an alternative in scenarios in which the QDiD assumptions are unreasonable to hold. 
+%As will be shown below, the approximation error, however, makes this approximation approach a poor choice when it comes to credibly estimating QTTs.
+
+%\subparagraph{Comparison with pooled RIF approach}
+%Having established a structurally correct approach for a RIF-approximated counterfactual quantile, it is insightful to compare this approximation with the approximated value of the naive approach. 
+%Recall that the counterfactual quantile of the pooled version of \eqref{eq: did rif correct biased havnes} would read as 
+%\begin{align*}
+%&\EX[RIF(y_i, q_{\tau}^{p}, F_{y_i}(y) \given D_i= 1, T_i = 1] 
+%\\
+%&\quad  = q_{\tau}^{p} + \frac{\tau - (\alpha_{\tau}^{DR,p} + \beta_{\tau}^{DR,p} + \delta_{\tau}^{DR,p}  )}{f_y(q_{\tau}^p)},
+%\end{align*}
+%with the superscript $p$ referring to quantiles of the \textit{pooled} distribution. The coefficients in the numerator thus refer to a distribution regression modeling the probability of falling below the pooled quantile. 
+%Relating this to the correct RIF approximation from \eqref{eq: did rif correct biased havnes}, the following difference can be considered
+%\begin{align*}
+%\Delta^{p, 11} &= q_{\tau}^{p} + \frac{\tau - (\alpha_{\tau}^p + \beta_{\tau}^p + \delta_{\tau}^p )}{f_y(q_{\tau}^p)} -
+%\left( q_{\tau \given 11} + \frac{\tau - (\alpha^{DR}_{\tau} + \beta^{DR}_{\tau} + \delta^{DR}_{\tau})}{f_y(q_{\tau \given 11})} \right)
+%\\
+%& =(q_{\tau}^p - q_{\tau \given 11})  + \tau \left( \frac{1}{f_y(q_{\tau}^p)} - \frac{1}{f_y(q_{\tau\given 11})} \right) + \left( \frac{\alpha^{DR}_{\tau} + \beta^{DR}_{\tau} + \delta^{DR}_{\tau} }{f_y(q_{\tau \given 11})} - \frac{\alpha_{\tau}^p + \beta_{\tau}^p + \delta_{\tau}^p}{f_y(q_{\tau}^p)}      \right).
+%\end{align*}
+%Considering this, potential differences between the approximation of the counterfactual quantile derived from the pooled and the correct approach can be decomposed into three components. 
+%
+%The first component derives from the difference of quantiles derived from either the pooled or the post-treatment/treatment group sample, i.e. in case the location of the $\tau$th quantile differs between the marginal and the pooled sample, the difference in the derived counterfactual quantile is larger. 
+%
+%But even in case two quantiles would coincide, the second term relates to the fact that the RIF approximation involves the translation part, and thus the density around these quantiles plays a role as well. 
+%If the density around the $\tau$th quantile differs a lot between the marginal and the pooled distribution, the difference becomes large. 
+%
+%The third term refers to the respective model for the counterfactual population share absent treatment, $\tau^{cf}$, derived from a distribution regression around either the pooled or the marginal quantile. 
+%Now, even if the quantiles as well as the densities around the two quantiles 
+
+%Summarized, this approach follows the reasoning of first finding the effect on the population share (vertical shift, i.e. $(a-b)-(c-d)$ in Figure \ref{fig: DDiD}) of the treatment in the post-treatment period \textit{around the quantile of the correct sub-population} and then locally transfer this shift into an effect in quantiles (horizontal shift).
+%That is, it is not a quantile shift that is modeled directly, but rather it is a shift in population shares that is then translated using the RIF first-order approximation. 
+
+
+
+
+
+
+
+
+
+
+\textbf{The QDiD-RIF approach}
+
+
+%The latter approach maintained the basic first-order RIF approximation idea and approximated the effect around the correct quantile, thereby relying on a common trend in population shares. 
+%Dropping the approximation idea and viewing the RIF as one way to express the unconditional quantile, the second approach that is proposed to overcome the shortcomings of the pooled RIF approach now indeed relies on a common trend in quantiles. 
+The second proposed RIF-DiD approach revolves around the fact that the RIF is a way to express the unconditional quantile in terms of an expected value, as in \eqref{eq def: RIF expectation}.
+As the discussion below will highlight, this approach relies on a quantile common trend assumption. 
+Therefore, it will henceforth be referred to as QDiD-RIF.
+
+
+The QDiD-RIF is based on a compound RIF used as the new dependent variable in a linear DiD regression formulation, each capturing the respective RIF of the involved sub-populations.
+This encompasses the idea of updating the RIF to the corresponding sub-populations, which also overcomes the issue of approximating around misleading quantiles.\footnote{The notion of the necessity of `updating' the RIF to avoid the approximation error being too stark has also been made in \cite{denew2022}.}
+Hence, one could view this as constituting a bridge between a classical RIF and an inequality treatment effect \citep[ITE,][]{firpo2016} approach, as outlined in \cite{rios2022_fe} for the cross-sectional case.
+The corresponding DiD formulation then reads
+\begin{align}
+&\EX[RIF^{comp}_{\tau} \given D,T] = \alpha_{\tau} + \beta_{\tau} D + \delta_{\tau} T + \gamma_{\tau}(D \cdot T) , \label{eq: linear projection did rifs} \quad \text{with}
+\\
+\nonumber &RIF^{comp}_{\tau} = (D \cdot T) \times RIF(y; q_{\tau \given 11}, F_{Y \given 11}(y)) 
++  (D \cdot (1-T)) \times RIF(y; q_{\tau \given 10}, F_{Y \given 10}(y))
+\\
+\nonumber &\; +  ((1-D) \cdot T) \times RIF(y; q_{\tau \given 01}, F_{Y \given 01}(y)) + ((1-D) \cdot (1-T)) \times RIF(y; q_{\tau \given 00}, F_{Y \given 00}(y)) .
+\end{align}
+Since \eqref{eq: linear projection did rifs} is saturated, $\gamma_{\tau}$ refers to a double difference incorporating the discrete comparison of sub-population-specific quantiles. 
+To see this, note:
+\begin{align*}
+\EX[RIF_{\tau}^{comp} \given D = 1, T = 1] &= \EX[RIF(Y; q_{\tau \given 11}, F_{Y \given 11}(y)) \given D = 1, T = 1]  
+\\
+&\hspace{5.75cm} = \alpha_{\tau} + \beta_{\tau} + \delta_{\tau} + \gamma_{\tau},
+\\
+\EX[RIF_{\tau}^{comp} \given D = 1, T = 0] &= \EX[RIF(Y; q_{\tau \given 10}, F_{Y \given 10}(y)) \given D = 1, T = 0]  = \alpha_{\tau} + \beta_{\tau}  ,
+\\
+\EX[RIF_{\tau}^{comp} \given D = 0, T = 1] &= \EX[RIF(Y; q_{\tau \given 01}, F_{Y \given 01}(y)) \given D = 0, T = 1]  = \alpha_{\tau} + \delta_{\tau}  ,
+\\
+\EX[RIF_{\tau}^{comp} \given D = 0, T = 0] &= \EX[RIF(Y; q_{\tau \given 00}, F_{Y \given 00}(y)) \given D = 0, T = 0]  = \alpha_{\tau} ,
+\end{align*}
+with $\EX[RIF(Y; q_{\tau \given dt}, F_{Y \given dt}(y)) \given D = d, T = t] = q_{\tau \given dt}$ by virtue of \eqref{eq def: RIF expectation}, and hence 
+\begin{align}
+\label{eq: qdid-rif gamma tau}
+\widetilde{QTT}_{\tau}^{QDiD} = \gamma_{\tau} = \left(q_{\tau \given 11} - q_{\tau \given 10}\right) - \left( q_{\tau \given 01} - q_{\tau \given 00}\right).
+\end{align}
+As in the DDiD-RIF case, an estimate for $\gamma_{\tau}$ in \eqref{eq: linear projection did rifs} can be obtained using OLS.
+Taken together, it is apparent that for $\gamma_{\tau}$ to correspond to the QTT, a common trend in quantiles, as defined in \eqref{eq: AI cf quantile}, is required.
+Figure \ref{fig: QDiD} illustrates the involved rationale graphically.\footnote{See, e.g., \cite{athey2006} and \cite{mogstad2015} for comparable graphical illustrations of the QDiD rationale.}
+
+In fact, in the absence of covariates, the outlined RIF-QDiD approach in the simple $2\times 2$ case leads to results equivalent to those of a CQR approach \citep{koenker1978}, since both approaches represent a discrete comparison of sub-population-specific quantiles.
+Note, however, as mentioned in \cite{dube2019}, as soon as one would like to control for covariates in the linear regression formulation, the two approaches differ:
+While the RIF-QDiD approach allows to \textit{control} for covariates, leaving the interpretation of the quantiles as \textit{unconditional} quantiles untouched, the CQR approach alters the interpretation of the treatment effect such that the treatment effect now is contingent on the included covariates.\footnote{
+Beside the ability to linearly control for confounding covariates by means of including them in a linear regression as additional controls, one could also follow the rationale put forward in \cite{kim2021} and reweight each sub-population accordingly using the reweighting factors $\widehat{\omega}_j(x)$ as described in appendix \ref{app: cond did kim 2021} to adjust for covariates. 
+} 
+As a matter of fact, the QDiD-RIF approach has already been briefly mentioned as an ad hoc solution by \cite{rios2020_stata} but was, however, not clearly related to the underlying identifying assumptions.
+
+Note that since this approach is based on a quantile common trend assumption, it is not possible to obtain $QTE_1$ via the QDiD-RIF approach, as was possible in the DDiD-RIF case, since the law of total expectations does not apply to quantiles.
+Furthermore, estimating QTTs in settings with multi-level treatment and/or multiple time periods is not always feasible, as RIFs for each implied sub-population would need to be formed.
+
+\ifdissertation
+
+\vspace{1ex}
+
+	\input{\home/figures/intuition_qdid_rif}
+\else 
+	\begin{center}
+	--- Figure \ref{fig: QDiD} around here --- 
+	\end{center}
+\fi
+
+
+

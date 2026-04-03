@@ -1,0 +1,279 @@
+
+%To further examine the proposed RIF approaches, the distributional impact of the Earned Income Tax Credit (EITC) on the distribution of single mothers' income-to-poverty distribution as evaluated in \cite{hoynes2018} is examined using a RIF approach.
+%Since \cite{hoynes2018} consider the distributional effects of a change in the EITC as well, it is possible to use their results as a benchmark to contrast the RIF-based results against. 
+
+To illustrate the performance of all three RIF-based approaches, we examine the distributional impact of the EITC on income-to-poverty thresholds for low-income single mothers, following the approach of \cite{hoynes2018}.
+
+%\paragraph{The EITC.}
+The literature on the effect of the EITC or expansions thereof is substantial, including contributions that examine the effect on, e.g., labor force participation and earnings.\footnote{See, for example, \cite{nichols2016} for an in-depth examination of the EITC.}
+In short, the EITC is an important transfer program in the United States that targets low-income families with children. 
+Taxpayers are eligible for the EITC if they earned income in a given tax year and had no more than a specified amount of `adjusted gross income and earned income', with steeply increasing credits per dollar earned at low income levels \citep[cf.,][pp. 862/863]{hoynes2018}.
+Moreover, the EITC is designed such that low-income families with children are the main beneficiaries of the policy, constituting a comparatively successful redistributional tool in the US \citep{hoynes2016}. 
+
+
+
+\ifdissertation
+
+\vspace{1ex}
+
+\input{\home/figures/eitc_maximum_credit.tex}
+\else 
+\begin{center}
+--- Figure \ref{fig: application eitc schedule} around here --- 
+\end{center}
+\fi
+
+To examine the distributional effect of one of the largest extension of the EITC in 1993 (`OBRA93', cf., figure \ref{fig: application eitc schedule}), \cite{hoynes2018} consider the distribution of multiples of official poverty thresholds as their outcome variable.
+%\footnote{Similarly, \cite{dube2019} examines the effect of changes in the US minimum wage on the distribution of family incomes by considering multiples of the federal poverty thresholds.}
+This expansion, and the fact that the benefits disproportionately accrued to families with children, constitutes the quasi-experimental setting exploited within a DiD framework by \cite{hoynes2018}. 
+In this study, single women aged 24 to 48 with some college education were used as the relevant sample.
+
+
+%\begin{center}
+%--- Figure \ref{fig: application eitc schedule} around here --- 
+%\end{center}
+The approach by \cite{hoynes2018} involves a distributional DiD analysis examining the policy's effect on the propensity to fall above multiples of their dependent variable. 
+Alternatively, instead of considering the effects on these propensities, an approach that allows to examine quantile effects would have also been a viable option.   
+Since the actual value of the outcome variable is of interest here, this procedure implies the necessity to backwardly infer the value of the outcome variable from an estimated quantile treatment effect to properly interpret the findings at a given position of the unconditional outcome distribution. 
+Note that this procedure of `backwardly inferring' the effect around given values of the outcome variable's support has been used in previous contributions as well, highlighting the importance of a sound understanding around which value the effect is actually estimated.\footnote{
+The following two examples `backwardly infer' results from RIF-DiD results. 
+On the one hand, the RIF-DiD approach used in the study by \citet[][see detailed review above]{bossler2020} entails a `backward inference' of effects. 
+When interpreting their effect sizes against the background of a special form of employment in the German system, \citet[][p.\ 833]{bossler2020} note that ``[T]his is because the 10th percentile is located right at the minijob threshold (...)'', with the minijob threshold amounting to 450 euros. 
+On the other hand, \citet[][p.\ 18]{bossler2024} also backwardly infer the effect of the German minimum wage introduction on a specific hours value from their RIF-regression specification: ``The negative hours effect at the 16th percentile is observed at a point of the hours distribution where employees are working just above 50 hours per month.''
+}
+
+In the subsequent analysis, each of the three aforementioned RIF approaches is employed, allowing for a comparison of the estimated effects.
+Moreover, the results are compared with the findings in \cite{hoynes2018} to assess the plausibility of the RIF-based approaches.
+Unlike the unconditional case discussed earlier, a comprehensive set of control variables is considered, as recommended in \cite{hoynes2018}, when estimating the QTTs.
+To that end, the edited and cleaned data provided by \cite{hoynes2018_replication} are used.\footnote{The corresponding replication do files for the data preparation/cleaning/analyses, as well as the raw and edited data sets were made available by \cite{hoynes2018_replication} for replication and can be accessed online: \href{https://doi.org/10.7910/DVN/TCUGHY}{\texttt{https://doi.org/10.7910/DVN/TCUGHY}}.}
+
+%\subparagraph{Evaluating the OBRA93 expansion's effect in a $2\times2$ DiD framework.}
+In the following, the $2 \times 2$ DiD specification considered by \cite{hoynes2018} to evaluate the OBRA93 expansion on the distribution of income-to-poverty thresholds is reexamined, with the treatment being defined as `having one or more children'.
+As in \cite{hoynes2018}, the pre-treatment period comprises the years 1992 and 1993, whereas the post-treatment period involves the years from 1994 to 1999. 
+The empirical specification specified by \cite{hoynes2018} reads
+\begin{align}
+\label{eq: hoynes patel: obra93 expansion evaluation}
+\indicator[Y_{it} > k] = \alpha + \beta (post_t \times treat_c) + \eta_{st} + \gamma_c + X_{it} \Phi + \varepsilon_{it},
+\end{align}
+with $i$ referring to individual taxpayers, $t$ being the tax year, $\eta_{st}$ capturing a set of state by year fixed effects, $\gamma_c$ are dummy variables indicating the actual number of children (0,1,2,3+), and $k$ referring to various income-to-poverty thresholds.
+The vector $X_{it}$ comprises additional socioeconomic characteristics as described in detail in \cite{hoynes2018}.
+The treatment effect, $\beta$, hence corresponds to the effect of the OBRA93 expansion on the propensity to fall above the $k$th income-to-poverty thresholds for families with at least 1 child ($treat_c = 1$) in the years after the expansion ($post_t = 1$). 
+
+Instead of constructing several indicator variables for values falling above or below certain thresholds, the outlined RIF-based approaches are employed. 
+Firstly, this involves forming the RIF according to \eqref{eq: rif quantile for pooled sample} and running the regression as in \eqref{eq: hoynes patel: obra93 expansion evaluation} for the \textit{pooled RIF} approach. 
+As a second approach, QTTs are estimated employing the \textit{DDiD-RIF} approach as in \eqref{eq: DDiD-RIF estimate}.
+Lastly, QTTs are estimated by means of running the regression as in \eqref{eq: hoynes patel: obra93 expansion evaluation} with the compound RIF according to \eqref{eq: linear projection did rifs} as the dependent variable for the \textit{QDiD-RIF} approach.\footnote{
+Note that the DiD analysis by \cite{hoynes2018} imply an assumed common trend assumption in population shares (the DDiD assumptions from above), and hence the appropriate RIF approach would in fact be the DDiD-RIF approach. 
+However, as another goal of the application is to single out the differences between the two proposed approaches vis-\`a-vis the pooled RIF approach, the QDiD-RIF approach is considered here as well.}
+
+
+Before comparing the estimates of the three approaches, consider figure \ref{fig: application comparison of sub-populations marginal distr} displaying the distribution of all four involved sub-populations. 
+The two groups are markedly different, with the control group being characterized by more distributional mass at upper income-to-poverty thresholds, while the treatment group distribution (single mothers with at least one children) is concentrated around the threshold of 100. 
+Moreover, it appears that the OBRA93 expansion had an effect on the treated group but not on the control group, with virtually no shifts being observable from the pre- to the post-treatment period for the control group and non-negligible shifts for the treatment group.
+Furthermore, figure \ref{fig: application comparison of pooled vs marginal distr} illustrates the disparity between the marginal distribution for the treated group in the post-treatment period and the pooled distribution, comprising all four sub-populations.
+
+
+
+
+
+\ifdissertation
+
+\else 
+
+
+\begin{center}
+--- Figures \ref{fig: application comparison of sub-population/pooled distribution} and \ref{fig: application comparison of quantile functions} around here --- 
+\end{center}
+\fi
+
+
+
+
+\ifdissertation
+
+\vspace{1ex}
+
+
+\input{\home/figures/emp_app_comparison_outcomes.tex}
+\else 
+
+\fi
+
+
+
+The most noticeable distinction is that the pooled distribution has more mass at higher thresholds and less at lower-middle thresholds compared to the marginal $(D,T) = (1,1)$ outcome distribution.
+To further emphasize the differences between the pooled and marginal distributions, figure \ref{fig: application comparison of quantile functions} depicts the quantile functions derived from both distributions.
+As an illustrative example, consider the 65th percentile of income-to-poverty thresholds derived from the \textit{pooled} distribution. 
+Compare this with the corresponding values derived from the \textit{marginal} distribution of the post-treatment/treated sub-population.
+This 65th percentile corresponds to an income-to-poverty threshold value of 177 when considering the \textit{pooled} distribution, whereas the corresponding value for this percentile in the \textit{marginal} treated/post-treatment sub-population is 156. 
+This difference is important for interpreting the RIF-based estimates due to the need to subsequently infer the values around which approximations were made.
+
+
+
+
+
+\ifdissertation
+
+\vspace{1ex}
+
+\input{\home/figures/comparison_quantile_functions.tex}
+
+\vspace{-1ex}
+
+\else 
+
+\fi
+
+Given these disparities, it becomes apparent that acknowledging the underlying values around which the effects are to be approximated is crucial.
+This is further demonstrated by the illustration of the extended results in \citet[][Figure 6, p. 879]{hoynes2018} in figure \ref{fig: rerun hoynes figure 6}, which both replicates and augments their findings by means of additional estimates of the effects for the thresholds in-between their 25\%-point increments.
+To collect some results that can be used to compare the results from the RIF approaches, first consider the effect for the threshold closest to the value 156 -- the 65th percentile of the \textit{marginal} distribution.
+The distribution regression results for this value indicate a statistically significant treatment effect on the treated, corresponding to an increase in the propensity to exceed this threshold by approximately 4 percentage points.
+
+
+\ifdissertation
+
+\vspace{1ex}
+
+
+\input{\home/figures/replication_hoynes_fig6.tex}
+
+\vspace{-.5cm}
+
+\else 
+\begin{center}
+--- Figure \ref{fig: rerun hoynes figure 6} around here ---
+\end{center}
+\fi
+
+\vspace{-.5cm}
+
+
+On the other hand, results around the threshold closest to 177 (the 65th percentile of the \textit{pooled} distribution) suggest an insignificant effect that is also much smaller in magnitude.
+Based on these distribution regression findings, a valid RIF approach (i.e., DDiD- or QDiD-RIF) should indicate non-negligible shifts around the 65th percentile.
+Contrarily, the pooled RIF approach is expected to underestimate the QTT for the 65th percentile. 
+This is because the effect would be approximated around a misleadingly large -- i.e., too large -- income-to-poverty threshold value around which only a small and insignificant shift in distributional masses, as implied by the treatment, was estimated.
+
+
+
+%
+%Instead of considering the population share effects, the RIF approaches allow for a comparison of estimated QTTs.
+%Figure \ref{fig: comparison qtt hoynes patel rif estimates for thresholds} displays the QTT estimates of the pooled RIF vis-\`a-vis both the DDiD-RIF and QDiD-RIF approach. 
+%Figure \ref{fig: comparison qtt hoynes patel rif estimates for thresholds} depicts the QTTs along income-to-poverty thresholds and indicates to which nearest integer quantile this threshold corresponds to. 
+%Take, for example, the threshold of 150. 
+%The QTT estimates for all three approaches roughly point to a statistically significant QTT of 10. 
+%The crucial question now is to which quantile these QTT estimates actually refer to. 
+%As the pooled RIF approach approximates effects around quantiles of the \textit{pooled} distribution, the QTT corresponds to the 56th percentile, whereas the DDiD-RIF and the QDiD-RIF QTT estimates -- approximated around the correct marginal distribution -- correspond to the 63rd percentile. 
+%Obviously, the discrepancy between the pooled and the marginal outcome distribution implies that QTTs around a given threshold must refer to different percentiles, leading to large differences between the misleading pooled RIF approach and the proposed DDiD- and QDiD-RIF approaches for a given quantile. 
+%\begin{center}
+%--- Figure \ref{fig: comparison qtt hoynes patel rif estimates} around here ---
+%\end{center}
+
+\ifdissertation
+\else 
+\begin{center}
+--- Figure \ref{fig: comparison qtt hoynes patel rif estimates} around here ---
+\end{center}
+\fi
+
+%\vspace{-.5cm}
+
+\textbf{Estimation results: RIF-DiD approaches}
+
+Figure \ref{fig: comparison qtt hoynes patel rif estimates} shows QTT estimates obtained using the pooled, DDiD-, and QDiD-RIF approaches.
+To examine how the use of the pooled distribution contributes to the over- or underestimation of QTTs when employing a pooled RIF-DiD approach, the presentation in figure \ref{fig: comparison qtt hoynes patel rif estimates} explicitly contrasts the pooled RIF-DiD findings with those of the other two approaches.
+Furthermore, to ascertain which values of the outcome distribution the respective QTT estimates correspond to, the percentiles and the underlying thresholds from both the pooled and marginal outcome distributions are indicated.
+
+
+%The estimates from all three approaches display a consistent pattern of increasing QTT estimates across quantiles, up to approximately the 30th to 50th percentiles, with more pronounced differences observed above the 50th percentile.
+Following the example from above, the QTT estimate for the 65th percentile is examined in greater detail to highlight the differences between the approaches.
+Using the pooled RIF-DiD approach, the corresponding QTT estimate suggests an increase of approximately 5 in the income-to-poverty threshold, with the effect approximated around a value of 177. 
+However, this effect is not statistically significant at the 5\% level.
+Recall that RIF-based approaches necessitate inferring the values of the outcome distribution from the QTTs retrospectively to interpret the quantile-based effects, as previously described. 
+This indicates that the pooled RIF-DiD estimate is misleading because it does not correspond to the actual quantile of interest -- the relevant value for the 65th percentile of the income-to-poverty threshold should be 156, not 177. 
+
+Using either the DDiD- or QDiD-RIF approach, which ensures an approximation around the correct threshold, reveals substantially larger effects that are statistically significant. 
+Specifically, the QTT estimates obtained by means of the DDiD- (QDiD-)RIF approach indicate a statistically significant increase of 7.8 (8.6) in the income-to-poverty threshold, with effects being approximated around the 65th percentile of the marginal $(D,T) = (1,1)$ outcome distribution.
+Put differently, the QTT estimate for the 65th percentile using the misleading pooled RIF-DiD approach underestimates the QTT by a magnitude of 2.3 (3.1) or 30\% (36\%) when compared with the DDiD- (QDiD-) RIF approach.\footnote{For full results, see table \ref{tab: application: full results comparison of approaches}.}
+
+
+
+
+
+Overall, there are limited differences between the pooled RIF-DiD and the DDiD- and QDiD-RIF approaches up to the 50th percentile, but effects are smaller and tend to be statistically insignificant beyond that point, standing in contrast to the DDiD- and QDiD-RIF approaches.
+Reconsidering the quantile functions depicted in figure \ref{fig: application comparison of quantile functions}, finding similar values for the lower percentiles is not surprising, given that the pooled and the marginal $(D,T) = (1,1)$ distribution appear quite similar up to roughly the 40th percentile and only start to diverge significantly from the median onward.
+
+
+\ifdissertation
+\input{\home/figures/comparison_qtt_estimates.tex}
+\fi
+
+
+
+
+%
+%
+%
+%As the pooled RIF approach is derived from the pooled outcome distribution, the effects consequently refer to a misleading income-to-poverty threshold at the illustrative 65th percentile. 
+%To honestly compare the QTT estimates of the pooled with the estimates of the other two approaches, one needs to consider the corresponding percentile of the \textit{marginal} $(d,t) = (1,1)$ distribution that corresponds to the value of 198.192 -- the \textit{pooled distribution's 60th percentile}.
+%%-- the 60th percentile of the \textit{pooled} distribution. 
+%As illustrated in Figure \ref{fig: application comparison of quantile functions}, this value refers to the 72nd percentile. 
+%Ultimately, an honest comparison of the results should hence consist of a comparison between the QTT estimates for the \textit{60th percentile of the pooled RIF-DiD approach} with the findings for the \textit{72nd percentile of the other two approaches}.
+%%Figure \ref{fig: rerun hoynes figure 6} indicates the replicated distribution regression results for the nearest thresholds of these two values.
+%%The results highlight the importance of the discussed distinction between the pooled and the marginal distribution with the effects being markedly different both in magnitude and with respect to their statistical significance.
+%%Considering the nearest thresholds to the indicated 60th quantiles of the poole and marginal $(D=1,T=1)$ distribution, the distribution regression results imply an increase in the propensity to fall above the 165th income-to-poverty threshold, whereas the effect at the 
+%%\begin{center}
+%%--- Figure \ref{fig: comparison qtt hoynes patel rif estimates} around here --- 
+%%\end{center}
+%\\[2ex]
+
+%A closer look, however, reveals crucial differences. 
+%As outlined above, even though following the same pattern, it is crucial to acknowledge to which thresholds the respective quantiles actually refer to. 
+%Following the illustrative example from above, consider the effects for the 60th percentile across all three specifications. 
+%The pooled RIF-DiD approach implies a statistically significant QTT of 7.353. 
+%Similarly, the estimates resulting from employing the DDiD-RIF and the QDiD-RIF approach point to statistically significant estimates of 10.519 for the former, and 12.290 for the latter.\footnote{See Table \ref{tab: application: full results comparison of approaches} for further results including findings without any control variables.}
+%As described above, an honest comparison of the pooled RIF and the other two approaches should take into account to \textit{which thresholds the respective quantiles actually refer to}. 
+%The notion of `honestly' comparing results is illustrated in Figure \ref{fig: comparison qtt hoynes patel rif estimates} by the second vertical lines in Figures \ref{fig: comparison qtt hoynes patel rif estimates naive vs ddid} and \ref{fig: comparison qtt hoynes patel rif estimates naive vs qdid} which indicate the QTT estimates for the 72nd percentile -- the integer percentile that is closest to 198.192 (the 60th percentile of the \textit{pooled} distribution). 
+
+%\begin{center}
+%--- Table \ref{tab: application: full results comparison of approaches} around here --- 
+%\end{center}
+
+%Considering the corresponding DDiD-RIF and QDiD-RIF estimates for the 72nd percentile, Figure \ref{fig: comparison qtt hoynes patel rif estimates} shows that QTT estimates are indeed smaller and insignificant on a 5\% significance level. 
+%Magnitude-wise, there are non-negligible differences between the pooled and the other two approaches as well, with QTT estimates for the 72nd percentile amounting to 4.432 for the DDiD-RIF and 5.520 for the QDiD-RIF, respectively.
+%Put differently, the pooled RIF approach seems to overestimate effects around this particular threshold.
+
+%Overall, comparing these results with the benchmark findings of \cite{hoynes2018} as illustrated in Figure \ref{fig: rerun hoynes figure 6}, it becomes clear that the pooled RIF-DiD findings are difficult to bring together with the distribution regression findings: 
+%While the pooled RIF-DiD approach points at sizable QTT effects around the 60th percentile, the findings from Figure \ref{fig: rerun hoynes figure 6} reveals that effects around the corresponding threshold of 198.912 threshold are small and statistically insignificant. 
+%On the contrary, both the DDiD-RIF and the QDiD-RIF seem reasonable when being compared with the distribution regression results of their underlying thresholds. 
+
+
+%This illustrative example highlights the importance of a clear outline of the actual parameter of interest as well as a thorough discussion regarding the applicability of a given econometric technique when estimating this parameter. 
+%As shown for the case at hand, this is certainly not the case for the pooled RIF approach as the quantile one approximations around is misleading.
+
+%Overall, comparing the results with the benchmark results by \citet[][Figure 6]{hoynes2018}, the results from the DDiD-RIF and QDiD-RIF approach for thresholds around 200 (i.e. insignificant QTT estimates for the 72nd percentile as shown in Figure \ref{fig: comparison qtt hoynes patel rif estimates}) are rather in line with the findings in \cite{hoynes2018}. 
+%%They find somewhat small and insignificant effects around thresholds of 200, which is consistent with the findings from the DDiD-RIF and QDiD-RIF results. 
+%On the contrary, the pooled RIF approach points to fairly large statistically significant results which is difficult to bring together with the benchmark findings by \cite{hoynes2018}.
+
+
+%Since the level of the outcome variable in the case at hand is meaningful in its own respect, the approximation around correct quantiles is particularly important here.
+%Intuitively speaking, it does make a difference whether the QTT for, say, the 50th percentile actually refers to an income-to-povert threshold of 150 or 175 or whether the threshold 100 refers to the 40th or the 50th percentile. 
+%
+%Considering Figure \ref{fig: application comparison of quantile functions}, this confusion in fact takes place when employing a naive RIF approach. 
+%As displayed there as an example, the 150 income-to-poverty threshold concides with the 51st percentile of the actual $(D,T) = (1,1)$ outcome distribution, while it refers to the significantly smaller 43rd percentile in the pooled distribution.
+
+
+
+%
+%\begin{itemize}
+%\item To do:
+%\begin{itemize}
+%\item Spin: It's not a huge shift that is implied by treatment, thus the results do not differ drastically 
+%\item Often, shaky results
+%\item Trend adjustment is possible in both cases (and it is sensible, it is not sensible in the naive RIF case)
+%\end{itemize}
+%\end{itemize}
+%
+%XXX COMMENT ON THE PRE TREND ANALYSIS XXX 
+%In fact, \citet[][Online Appendix, Fig. 5]{hoynes2018} shows this pre-trend stemming from previous expansions that is visible for the treatment definition of `having one or more children' -- with the control group being single mothers without children --, but not for the treatment definition of `having more than 2 children' -- with the control group being single mothers with 1 children. 
+%
+%

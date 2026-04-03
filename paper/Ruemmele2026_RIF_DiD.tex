@@ -1,0 +1,299 @@
+%\RequirePackage{fix-cm}
+\documentclass[12pt]{article}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% dissertation or paper version?
+\newif\ifdissertation
+%\dissertationtrue
+\dissertationfalse
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Paths: \home = repo root (relative to paper/); figures in Figures/, tables in Tables/
+\newcommand{\home}{../}
+\usepackage{graphicx}
+\graphicspath{{\home Figures/}}
+
+\usepackage{t1enc}
+\usepackage{longtable}
+\usepackage{epsfig}
+\usepackage{epstopdf}
+\usepackage{tabulary}
+\usepackage{booktabs}
+\usepackage{graphics}
+\usepackage{cancel}
+\usepackage{setspace}
+\usepackage{subcaption}
+\usepackage[bottom]{footmisc}
+\usepackage{pdflscape}
+\usepackage{eurosym}
+\usepackage{float}
+\usepackage[]{geometry}
+\usepackage{anysize}
+\usepackage{tikz}
+\usepackage{spverbatim}
+\usepackage[hyphens]{url}
+\urlstyle{same}
+\usetikzlibrary{decorations.markings}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{color}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[english]{babel}
+\usepackage[most]{tcolorbox}
+\usepackage{ae}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{pdfpages}
+\usepackage{caption}
+\setlength{\parindent}{0cm}
+\usepackage{lmodern}
+\usepackage{float}
+
+%% Bibliography
+\usepackage{natbib}
+\bibliographystyle{chicago}
+\setcitestyle{authoryear,open={(},close={)}}
+
+\usepackage[nodayofweek]{datetime}
+\newdateformat{mydate}{\monthname[\THEMONTH] \twodigit{\THEDAY}, \THEYEAR}
+\usepackage[notlof,notlot,numbib,nottoc]{tocbibind}
+\usepackage{mathtools}
+\usepackage{makecell, tabularx}
+\renewcommand{\tabularxcolumn}[1]{>{\centering\arraybackslash}p{#1}}
+\setcellgapes{3pt}
+\usepackage{amsthm}
+\usepackage{etoolbox}
+
+%% Colours
+\usepackage{xcolor}
+\definecolor{myred}{RGB}{165,30,55}
+\definecolor{mylightgray}{RGB}{231,230,231}
+\definecolor{myblue}{RGB}{65,90,140}
+\definecolor{mylightgreen}{RGB}{130,185,160}
+\definecolor{mygrey}{RGB}{50,65,75}
+\definecolor{mygold}{RGB}{180,160,105}
+\definecolor{mygreen}{RGB}{50,110,30}
+\usepackage{color, colortbl}
+
+%% Heatmap colours
+\definecolor{lightyellow}{RGB}{255,255,153}
+\definecolor{lightorange}{RGB}{255,204,153}
+\definecolor{darkorange}{RGB}{255,128,0}
+\definecolor{lightgreen}{RGB}{229,255,204}
+\definecolor{normalgreen}{RGB}{178,255,102}
+\definecolor{darkgreen}{RGB}{0,204,0}
+\definecolor{lightred}{RGB}{255,204,204}
+\definecolor{normalred}{RGB}{255,102,102}
+\definecolor{darkred}{RGB}{204,0,0}
+
+%% Grayscale heatmap
+\definecolor{gray0}{HTML}{FFFFFF}
+\definecolor{gray1}{HTML}{F2F2F2}
+\definecolor{gray2}{HTML}{E6E6E6}
+\definecolor{gray3}{HTML}{DADADA}
+\definecolor{gray4}{HTML}{CECECE}
+\definecolor{gray5}{HTML}{C2C2C2}
+\definecolor{gray6}{HTML}{B5B5B5}
+\definecolor{gray7}{HTML}{A9A9A9}
+\definecolor{gray8}{HTML}{9D9D9D}
+\definecolor{gray9}{HTML}{919191}
+\definecolor{gray10}{HTML}{858585}
+
+\usepackage{hyperref}
+\hypersetup{breaklinks=true,
+            colorlinks=true,
+            citecolor=black,
+            urlcolor=myred,
+            linkcolor=black,
+            raiselinks=true,
+            pdfstartpage=1,
+            pdftoolbar=true,
+            pdfmenubar=true,
+            pdffitwindow=false,
+            pdfstartview={FitH}}
+\usepackage{slashbox}
+\usepackage{tikz}
+\usepackage[miktex]{gnuplottex}
+\usepackage{extarrows}
+\usetikzlibrary{trees}
+\usetikzlibrary{decorations.markings}
+\usetikzlibrary{intersections}
+\usepackage{pgfplots}
+\usetikzlibrary{positioning}
+\usetikzlibrary{calc}
+\tikzset{point/.style={insert path={node[circle, inner sep=1.5pt, fill]{}}}}
+
+%% for plotting cdfs (requires gnuplot + -shell-escape)
+\def\cdf(#1)(#2)(#3){0.5*(1+(erf((#1-#2)/(#3*sqrt(2)))))}%
+% to be used: \cdf(x)(mean)(variance)
+
+%% for circles in figures:
+\newlength\myheight
+\newcommand*\ccircled[1]{\settowidth{\myheight}{#1}%
+    \raisebox{-.1\myheight}{\tikz[baseline=(char.base)]{%
+        \node[shape=circle,draw,minimum size=\myheight*\myheight*.4,inner sep=1pt](char){#1};}}}
+
+%% Theorem environments
+\newtheorem{theorem}{Theorem}
+\newtheorem{acknowledgement}{Acknowledgement}
+\newtheorem{algorithm}{Algorithm}
+\newtheorem{procedure}{Procedure}
+\newtheorem{axiom}{Axiom}
+\newtheorem{case}{Case}
+\newtheorem{claim}{Claim}
+\newtheorem{condition}{Condition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{corollary}{Corollary}
+\newtheorem{criterion}{Criterion}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{lemma*}{Lemma}
+\newtheorem{notation}{Notation}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newtheorem{assumption}{Assumption}
+
+\def\indicator{\mbox{1\hspace{-4.25pt}\fontsize{12}{14.4}\selectfont\textrm{1}}}
+
+\DeclareMathOperator*{\plim}{\text{plim}}
+\DeclareMathOperator*{\dist}{\overset{\textit{d}}{\sim}}
+\DeclareMathOperator{\EX}{\mathbb{E}}
+\DeclareMathOperator{\Prob}{\mathbb{P}}
+\DeclareMathOperator{\CDF}{cdf}
+
+%% Thick table lines
+\makeatletter
+\newcommand{\thickhline}{%
+    \noalign {\ifnum 0=`}\fi \hrule height 1pt
+    \futurelet \reserved@a \@xhline}
+\newcolumntype{"}{@{\hskip\tabcolsep\vrule width 1pt\hskip\tabcolsep}}
+\makeatother
+
+\interfootnotelinepenalty=1000000000
+
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\ts}{\textsuperscript}
+\newcommand{\CI}{\mathrel{\text{\scalebox{1.07}{$\perp\mkern-10mu\perp$}}}}
+\newcommand\givenbase[1][]{\:#1\lvert\:}
+\let\given\givenbase
+\newcommand\sgiven{\givenbase[\delimsize]}
+\DeclarePairedDelimiterX\Basics[1](){\let\given\sgiven #1}
+
+\makeatletter
+\newcommand*{\transpose}{{\mathpalette\@transpose{}}}
+\newcommand*{\@transpose}[2]{\raisebox{\depth}{$\m@th#1\intercal$}}
+\makeatother
+
+\newcommand{\nocontentsline}[3]{}
+\newcommand{\tocless}[2]{\bgroup\let\addcontentsline=\nocontentsline#1{#2}\egroup}
+
+\pgfmathsetmacro{\nodebasesize}{1}
+\pgfmathsetmacro{\nodeinnersep}{0.1}
+\newcommand{\propnode}[5]{%
+    \pgfmathsetmacro{\minimalwidth}{sqrt(#4*\nodebasesize)}
+    \node[#3,minimum width=\minimalwidth*1cm,inner sep=\nodeinnersep*1cm,circle,draw] (#2) at (#1) {#5};}
+
+\usepackage{mathptmx}
+
+\sloppy
+\parskip12pt
+\parindent0cm
+\geometry{a4paper,left=25mm,right=25mm,top=25mm,bottom=3cm}
+\renewcommand{\baselinestretch}{1.1}
+
+%% ============================================================
+%%  TITLE
+%% ============================================================
+\title{%
+\textbf{Combining difference-in-differences and recentered influence functions
+to estimate quantile treatment effects -- pitfalls and remedies%
+\thanks{I am grateful to Martin Biewen, Constantin Hanenberg, Gregory Veramendi,
+Derya Uysal, Maximilian Kasy, Michael Knaus, Daniel Gutknecht as well as
+participants of the IAAE annual conference 2023 (Oslo) and the joint 2023
+doctoral seminar in econometrics (Friedrichshafen) for many valuable comments
+and suggestions. I am also grateful to Maximiliane Sick for her valuable
+research assistance. All errors are my own.}
+\vspace{-.5cm}
+\author{
+Marian R\"ummele\thanks{School of Business and Economics. University of
+T\"ubingen, Mohlstr.\ 36, 72074 T\"ubingen, Germany.
+Email: \href{mailto:marian.ruemmele@uni-tuebingen.de}{\texttt{marian.ruemmele@uni-tuebingen.de}}.}
+\date{}
+}
+}
+}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+\begin{titlepage}
+\maketitle
+\vspace{-1.2cm}
+\begin{abstract}
+% TODO: fill abstract
+\end{abstract}
+\vspace{.5cm}
+\noindent\textbf{This version:} \mydate\today \\[1ex]
+\noindent\textbf{Keywords:} Difference-in-differences, recentered influence
+function, quantile treatment effects, distributional treatment effects,
+unconditional quantile regression \\[1ex]
+\bigskip
+\setcounter{page}{0}
+\thispagestyle{empty}
+\end{titlepage}
+
+\pagebreak\newpage
+\renewcommand{\baselinestretch}{1.2}
+\normalsize
+\setlength{\footnotesep}{12pt}
+
+% ============================================================
+%  MAIN TEXT — sections developed step by step
+%  Reference: paper/LEGACY_v4.md for v4 content summary
+%  Archive:   paper/ARCHIVE_v4/RIF_DiD_v4_PaperVersion.tex
+% ============================================================
+
+\section{Introduction}\label{sec: RIF_intro}
+% TODO
+
+\section{RIF Methodology}\label{sec: RIF_method}
+% TODO
+
+\section{Distributional DiD Methods}\label{sec: DiD_methods}
+% TODO
+
+\section{RIF and Distributional DiD}\label{sec: RIF_DiD}
+% TODO
+
+\section{Monte Carlo Simulations}\label{sec: MC}
+% TODO
+
+\section{Empirical Application: EITC}\label{sec: emp_app}
+% TODO
+
+\section{Conclusion}\label{sec: conclusion}
+% TODO
+
+% ============================================================
+%  APPENDICES
+% ============================================================
+\appendix
+
+\section{Formal Appendix}\label{app: formal}
+% TODO
+
+\section{Conditional DiD and Reweighting}\label{app: reweighting}
+% TODO
+
+% \section{Detailed Inference Derivation}\label{app: inference}
+% Placeholder for Exploration 001 (inference_derivation)
+% See explorations/001_inference_derivation/
+
+% ============================================================
+\bibliography{literature}
+% ============================================================
+
+\end{document}

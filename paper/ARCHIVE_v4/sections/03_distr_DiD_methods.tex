@@ -1,0 +1,148 @@
+In the following, two different concepts for characterizing distributional treatment effects are presented. 
+Moreover, the respective identifying assumptions are outlined.
+In doing so, we focus on the simplest $2\times 2$ form of DiD analyses.
+That being said, issues such as treatment effect heterogeneity, as discussed in \cite{chaisemartin2020} and \cite{goodman2021}, are deliberately abstracted from to concentrate on the RIF-inherent components involved in the RIF-DiD approaches examined below.
+
+%\paragraph{The $\bf{2 \times 2}$ DiD case.}
+The identifying assumptions for the $2\times 2$ DiD case are best understood in terms of a potential outcome framework.
+%\footnote{Note that, as shown in \cite{knaus2022}, discussing the underlying assumption in terms of the potential outcome is not a subtle point but actually crucial to be distinguished from mere stochastic considerations, e.g. when discussing restrictions on the unobserved term in regression analyses.} 
+In what follows, the identification of distributional treatment effects will be established such that repeated cross-sectional sampling is accommodated as well.\footnote{Other approaches such as \cite{callaway2018} and \cite{callaway2019} require panel data and achieve identification by suitably restricting the joint distribution of the pooled distribution.}
+Denote treatment group membership by $D_i = d \in \lbrace 0,1 \rbrace$, with 0 indicating membership of the control and 1 indicating membership of the treatment group, respectively. 
+By the same token, denote the pre- and post-treatment period by $T_i = t \in \lbrace 0,1 \rbrace$.  
+Suppose further that one can obtain iid draws from the distributions $(Y_i, D_i) \given T_i = 0$ and $(Y_i, D_i) \given T_i = 1$. 
+Henceforth, these iid draws from group $D_i = d$ at point in time $T_i = t$ will be referred to as $Y_i(d,t)$.
+
+Ultimately, the treatment effect is defined by comparing a factual with a counterfactual (potential) outcome absent treatment in the post-treatment period. 
+Denote potential outcomes in the absence of treatment for a given individual $i$ in group $D_i = d$ at point in time $T_i = t$ as $Y_i^0(d,t)$.
+Under the assumption of no anticipatory effects in the pre-treatment period, all potential outcomes in the pre-treatment period are observable since treatment occurs only in $t=1$, i.e., $Y_i^0(d,0) = Y_i(d,0)$ for $d \in \lbrace 0 , 1 \rbrace$.
+In the post-treatment period, however, only one state of the world for either group is observable, encompassing the stable unit treatment value assumption (SUTVA), i.e., the treatment status of one individual must not depend on the treatment status of another individual. 
+%\begin{align*}
+%Y_i(d,1) = \indicator[D_i = d] \; Y_i(1,1) + (1-\indicator[D_i = d]) \; Y_i(0,1).
+%\end{align*}
+Consequently, while $Y_i^0(0,1) = Y_i(0,1)$ is observable, the potential outcome for treated individuals in the post-treatment period, $Y_i^0(1,1)$, is unobservable and therefore only identifiable under additional assumptions.
+These assumptions differ depending on the statistic of interest. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%% ATT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\subsection{Identifying the ATT within a DiD framework}
+%As outlined above, the appealing feature of a RIF approach is that distributional statistics beyond the mean, such as unconditional quantiles, can be represented in terms of expected values. 
+%Related to that, when combining a RIF and a DiD approach, the `mechanics' that are involved to identify the ATT will be referred to.
+%
+%Thus, to fix ideas, start by considering the \textit{average treatment effect on the treated (ATT)}.
+%The necessary assumption to identify the ATT is a common trend assumption in \textit{mean potential outcomes}, i.e. 
+%\begin{align}
+%\label{eq: did common trend means}
+%\nonumber &\EX[Y_i^0 \given D_i = 1, T_i = 1] - \EX[Y_i^0 \given D_i = 1, T_i = 0]
+%\\
+%\quad &= \EX[Y_i^0 \given D_i = 0, T_i = 1] - \EX[Y_i^0 \given D_i = 0, T_i = 0].
+%\end{align}
+%This common trend in mean potential outcomes, in principle, allows to identify the ATT since all but $\EX[Y_i^0 \given D_i = 1, T_i = 1]$ are estimable from observable data. 
+%Hence, it is possible to recover the unobserved potential outcome for the treated in the post-treatment period using the control group as a time trend donor in mean outcomes:
+%\begin{align}
+%\label{eq: did cf mean outcome}
+%\nonumber \EX[Y_i^0 \given D_i = 1, T_i = 1] &= \EX[Y_i \given D_i = 1, T_i = 0]
+%\\
+%&\quad+ \left(\EX[Y_i \given D_i = 0, T_i = 1] - \EX[Y_i \given D_i = 0, T_i = 0]\right) .
+%\end{align}
+%Comparing the factual with the counterfactual outcome using \eqref{eq: did cf mean outcome}, the ATT arises as
+%\begin{align}
+%\label{eq: did ATT}
+%ATT = \EX[Y_i \given D_i = 1, T_i = 1] - \EX[Y_i^0 \given D_i = 1, T_i = 1], 
+%\end{align}
+%which, under the common trend assumption formulated above, can be estimated either non-parametrically or using a saturated regression formulation.
+%\\[2ex]
+%% and involves the well-known double difference formulation.
+%% once inserting the formulation from \eqref{eq: did cf mean outcome} for the mean potential outcome.
+%%Beyond, in many cases, the common trend assumption might be more reasonable to hold within a cell of covariates, $x$, in case treated and non-treated individuals differ systematically along observable characteristics and these observable characteristics also impact the dynamic of the outcome variable \citep{abadie2005}.
+%%Accordingly, the conditional version of the common trend assumption reads as
+%%\begin{align}
+%%\label{eq: did - common trend assumption (conditional)}
+%%\nonumber &\EX[y_{i}^0 \given D_i = 1, T_i = 1, x_i] - \EX[y_{i}^0 \given D_i = 1, T_i = 0, x_i] 
+%%\\
+%%\quad &=  \EX[y_{i}^0 \given D_i = 0, T_i = 1, x_i] - \EX[y_{i}^0 \given D_i = 0,T_i = 0, x_i] ,
+%%\end{align}
+%%with $x_i \in \mathcal{X} \subset \mathbb{R}^K$ being a vector of observable covariates.
+%%Analogously to \eqref{eq: did ATT}, \eqref{eq: did - common trend assumption (conditional)} identifies the conditional average treatment effect on the treated, $ATT(x)$.
+%The element that is crucial to highlight at this point is that any DiD approach does exploit relations between sub-populations to identify the unobservable counterfactual. 
+%The ATT `mechanics' made this apparent, with the counterfactual outcome of the treated in the post-treatment period being dependent on the remaining three sub-populations. 
+%
+%Note already from the general RIF outline above that, in contrast, any RIF approach predetermines the population of interest before any DiD rationale could be applied. 
+%It will become clear below that this is the fundamental issue of the `pooled RIF-DiD' approach.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\textbf{Identifying distributional treatment effects within a DiD framework}
+
+Essentially, there are two ways of defining treatment effects along the entire support of the outcome variable, the \textit{distributional treatment effect on the treated (DTT)} as well as the \textit{quantile treatment effect on the treated (QTT)}. 
+Below, a formal definition as well as the required identifying assumptions are briefly outlined.
+To ease the burden of notation, the following shorthand notation will henceforth be used: 
+$F_{Y_i \given D_i = d, T_i = t}(y) := F_{Y_i \given dt}(y)$, $F_{Y_i^0 \given D_i = d, T_i = t}(y) := F_{Y_i^0 \given dt}(y)$.
+Further, the $\tau$th quantile derived from an outcome distribution $F_{Y_i}(y)$ is interchangeably referred to as either $q_{\tau \given dt}$ or $F^{-1}_{Y_i \given dt}(\tau)$, with the potential quantile absent treatment arising analogously. 
+
+The QTT in the DiD context is generally defined as the discrete comparison of the factual and the counterfactually implied quantile for the treated in the post-treatment period absent treatment:
+\begin{align}
+\label{eq: did QTT}
+QTT(\tau) = F^{-1}_{Y_i \given 11}(\tau) - F^{-1}_{Y_i^0 \given 11}(\tau), \quad \tau \in (0,1).
+\end{align}
+By the same token, the DTT can be defined by comparing the factual with the potential outcome distribution along the support of the outcome variable $y \in \mathcal{Y} \subset{\mathbb{R}}$:
+\begin{align}
+\label{eq: did DTT}
+DTT(y) = F_{Y_i \given 11}(y) - F_{Y_i^0 \given 11}(y).
+\end{align}
+In the following, DiD approaches that discuss the identifying assumptions -- i.e., suitable common trend assumptions -- for both \eqref{eq: did QTT} and \eqref{eq: did DTT} will be introduced.
+%The focus will here be put on two approaches that allow for repeated cross-sectional sampling.
+
+
+\textbf{The QDiD approach}
+
+Within any distributional DiD approach, the trend in potential outcomes does not only need to hold in mean outcomes but needs to hold more generally. 
+Generally speaking, under a common trend assumption in quantiles, the counterfactual quantile for the treated in the post-treatment period can be expressed in terms of observable quantiles:
+\begin{align}
+\label{eq: AI cf quantile}
+\nonumber &F^{-1}_{Y_i^0 \given 11}(\tau) - F^{-1}_{Y_i^0 \given 10}(\tau) = F^{-1}_{Y_i^0 \given 01}(\tau) - F^{-1}_{Y_i^0 \given 00}(\tau)
+\\
+&\implies F^{-1}_{Y_i^0 \given 11}(\tau) = F^{-1}_{Y_i\given 10}(\tau) + \left(F^{-1}_{Y_i \given 01}(\tau) - F^{-1}_{Y_i \given 00}(\tau)\right), \quad \tau \in (0,1)
+\end{align}
+Intuitively, what needs to be comparable for a \textit{common trend in quantiles} to hold is that the trend in ranks must be the same across groups, while the level of the corresponding outcome is not restricted.
+Using a more structural view that involves the mapping from unobservables to the potential outcome space, \cite{athey2002, athey2006} show which conditions concerning the involved sub-populations are required for a common trend in quantiles to hold.
+As noted in \citet[][p.16]{athey2002}, the QDiD approach is only sensible if it is reasonable to assume that individuals are randomly assigned to a given group $(d,t)$, i.e., one needs to face ``identical populations of agents, subjected to different conditions in different groups and time periods''.\footnote{
+Appendix \ref{app: diff QDiD DDiD} provides a more formal in-depth consideration of the identifying assumptions using their structural setting.}
+
+\pagebreak
+
+\textbf{From DTT to QTT: The DDiD approach}
+
+Another approach refers to \cite{santanna2022} and \cite{kim2021}, which can be viewed as a more general distributional approach.
+There, the starting point is the identification of the entire counterfactual distribution of the treated population absent treatment, implying identification of the DTT.
+Thus, the approach can be referred to as a \textit{distributional DiD (DDiD)} approach.
+In turn, this approach allows one to subsequently obtain distributional statistics, such as quantiles, from both the factual and the implied potential outcome distribution, allowing for the identification of the QTT.
+While \cite{santanna2022} provide a general outline of the required assumptions for a distributional common trend to hold, \cite{kim2021} explicitly consider the possibility to identify QTTs from counterfactual distributions within a DiD framework in which the distributional common trend can only be assumed to hold conditionally.
+
+Akin to \eqref{eq: AI cf quantile}, a common trend assumption that holds along the entire support of the outcome variable, $y \in \mathcal{Y} \subset \mathbb{R}$, arises as
+\begin{align}
+\label{eq: did common trend dtt}
+\nonumber &F_{Y_i^0 \given 11}(y) - F_{Y_i^0 \given 10}(y) =  F_{Y_i^0 \given 01}(y) - F_{Y_i^0 \given 00}(y) 
+\\
+&\implies F_{Y_i^0 \given 11}(y) = F_{Y_i \given 10}(y) + \left( F_{Y_i \given 01}(y) - F_{Y_i \given 00}(y) \right).
+\end{align}
+As formally shown in \citet[][Proposition 3.2]{santanna2022}, for a common trend to hold in population shares, it suffices to assume that the potential outcome for each group can be represented as follows:
+\begin{align}
+\label{eq: mixture distribution roth santanna}
+F_{Y_i^0 \given dt}(y) = \theta \cdot G_t(y) + (1-\theta) \cdot H_d(y), \quad \text{for} \;y \in \mathcal{Y} \subset \mathbb{R}, \; \theta \in [0,1], \; \text{and} \; d,t \in \lbrace 0,1 \rbrace.
+\end{align}
+This implies that the common trend in population shares holds if the potential outcome for each group can be written as a combination of some fraction, $\theta \cdot G_t(y)$, for which treatment is essentially randomly assigned, and another fraction, $(1-\theta) \cdot H_d(y)$, being characterized by a stationary outcome.\footnote{
+The recent study by \cite{kim2021} provides a milder interpretation under which a common trend in population shares holds. 
+Particularly, they show that the condition requires that the distributional change (the ``net flow of density'', i.e., the time effect) is similar across groups absent treatment. 
+This implies that for a common trend in population shares, it is \textit{not} required that a fixed fraction of the population is characterized by stationarity/unconfoundedness.
+}
+That is, unlike in the QDiD case, it does not need to be the case that the sub-populations' agents are all identical and randomly subjected to a given $(d,t)$ combination. 
+
+Once the counterfactual cdf in the post-treatment period is identified, taking the inverse of both the factual and the counterfactual cdf in \eqref{eq: did DTT} constitutes another way to derive the QTT.\footnote{See \cite{kim2021} for a more formal derivation.}
+One obvious advantage of this `counterfactual cdf first' approach is the possibility to derive treatment effects for all sorts of distributional statistics beyond quantiles.
+This reasoning resembles the approaches put forward in, e.g., \cite{rothe2010} and \cite{firpo2016}, who both consider the identification of distributional effects of policies in the cross-sectional case. 
+The DiD approach to identify QTTs proposed in \cite{kim2021} is based upon the same rationale.
+It is crucial to note that the validity of the DDiD assumption does not imply the validity of the QDiD assumption. 
+Intuitively, this is because of the non-applicability of the law of iterated expectations in the case of quantiles.
+% making it infeasible to reformulate the expression in \eqref{eq: did common trend dtt} to arrive at the expression in \eqref{eq: AI cf quantile}.
+%Put differently, the quantile of a sum is generally not equal to the sum of quantiles, 
+This is shown more formally in appendix \ref{app: diff QDiD DDiD}.

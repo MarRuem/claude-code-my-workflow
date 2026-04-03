@@ -1,0 +1,275 @@
+%\subsection{Additional information regarding the identification in distributional DiD models}\label{app: qdid and ddid more information}
+%
+%\subsubsection{QDiD \citep{athey2002, athey2006}}
+%Paraphrasing \citet[][Theorem 3.2]{athey2002}, suppose that in the absence of treatment, the potential outcome arises by means of $Y^0(D,T) = h(U,D,T)$, which corresponds to a mapping of individual-specific elements, $u$, of individuals from group $D_i = d$ at $T_i=t$ to the potential outcome space. 
+%Since a given $U=u$ needs to refer to the same rank in each of the four subgroups, it must not matter with which $(D,T)$ combination this $u$ corresponds to in terms of the implied rank. 
+%Put differently, it must hold that $U$ is \textit{jointly} independent of both $D$ and $T$, i.e. $U \CI (D,T)$.
+%
+%Assume, without loss of generality, that $U \sim Uniform[0,1]$, as well as that $h(\cdot)$ is strictly increasing in $U$. Then one can write 
+%\begin{align}
+%\label{eq: QDiD subpopulation additivty}
+%F_{Y^0 \given dt}(y) = \Prob[h(U,d,t) \leq y] = \Prob[h^{-1}(Y^0,d,t) \leq u] = F_U(h^{-1}(Y^0,d,t)) = h^{-1}(Y^0,d,t),
+%\end{align}
+%with the last equality arising due to 1:1 mapping implied by the cdf of the uniform distribution.
+%Crucially, since $U \CI (D,T)$, this holds for all required combinations of $(D,T) = (d,t)$ to identify the counterfactual quantile from \eqref{eq: AI cf quantile}.
+%Put differently, the $u$th quantile of the distribution of potential outcomes in a given group $(d,t)$ can be expressed in terms of the mapping $h(\cdot)$: 
+%\begin{align*}
+%F^{-1}_{Y^0 \given dt}(u) = h(u,d,t).
+%\end{align*}
+%To ultimately employ a differencing strategy, one needs to add more structure such that the mapping is actually \textit{additively separable} along the group- and time-dimension, i.e. $h(U,D,T) = h^D(U,D) + h^T(U,T)$, 
+%which allows to write the within-group difference over time of quantile $U=u$ as
+%\begin{align*}
+%h(u,d,1) - h(u,d,0) &= h^D(u,d) + h^T(u,1) - h^D(u,d) - h^T(u,0) = h^T(u,1) - h^T(u,0).
+%\end{align*}
+%Since this holds for both $d = \lbrace 0,1 \rbrace$, one can write 
+%\begin{align*}
+%h(u,1,1) - h(u,1,0) =  h(u,0,1) - h(u,0,0),
+%\end{align*}
+%ultimately implying the expression in \eqref{eq: AI cf quantile} since $F^{-1}_{Y^0 \given dt}(u) = h(u,d,t)$ and 
+%\begin{align*}
+%h(u,1,1) =  h(u,1,0) + \left(h(u,0,1) - h(u,0,0)\right).
+%\end{align*}
+%
+%
+%
+%\subsubsection{DDiD \citep{santanna2022}}
+%To compare the identifying assumption for the DTT as in \eqref{eq: did DTT} with the identifying assumptions required for the QTT, the same framework of mapping unobservables to potential outcomes will be used here as well. 
+%Start by recalling that using the mapping $h(\cdot)$ defined above, the potential outcome can in general be written as $y_i^0 \given d,t = h(u,d,t)$.
+%Further, as described above, the entire distribution of potential outcomes is defined by the mapping $h(\cdot)$ as $F_{y^0 \given dt}(y) = \Prob[h(u,d,t) \leq y]$.
+%
+%The most crucial result that makes the identifying assumptions for the DTT slightly less restrictive than in the QTT case is outlined in \citet[][Proposition 3.2]{santanna2022}. 
+%
+%
+%
+%As described in the main text, what suffices for the common trend to hold along the entire cdf is that both conditional statiationarity as well as conditional unconfoundedness holds for some fraction of the population separately. 
+%To see how these two assumptions allow for a double difference strategy to identify \eqref{eq: did DTT}, note that \textit{conditional unconfoundedness} can be expressed in terms of the mapping introduced above as
+%\begin{align*}
+%Y^0(d,t) = h^T(U,t) \implies U \CI D \given T=t,
+%\end{align*}
+%while \textit{conditional stationarity} can be formalized as
+%\begin{align*}
+%Y^0(d,t) = h^D(U,d) \implies U \CI T \given D=d.
+%\end{align*}
+%
+%Using these two assumptions, the mixture distribution defined in \citet[][Proposition 3.2]{santanna2022} can be stated in terms of the mapping $h(\cdot)$, i.e. 
+%\begin{align}
+%\label{eq: DDiD identificatino result}
+%\nonumber F_{Y^0 \given dt}(y) &= \theta \cdot \Prob[ h^T(U_{\theta},t) \leq y] + (1-\theta) \cdot \Prob[h^D(U_{1-\theta},d) \leq y] 
+%\\
+%&= \theta \cdot G_t(y) + (1-\theta) \cdot H_d(y), \quad \text{for} \; y \in \mathbb{R} \; \text{and} \; d,t \in \lbrace 0,1 \rbrace,
+%\end{align}
+%where the last line is equivalent to \citet[][Eq. (4), Proposition 3.2]{santanna2022}.
+%It is crucial to acknowledge that the mappings $h^T(\cdot)$ and $h^D(\cdot)$ now affect only the respective fraction-specific individuals of the sub-populations, i.e. $U_{\theta}$ and $U_{(1-\theta)}$, respectively.
+%Note how this structure allows to identify the DTT \eqref{eq: did DTT} by means of a double difference, implying that the control group can be used as a time trend donor along the entire distribution, i.e. 
+%\begin{align*}
+%&F_{Y^0 \given 11}(y) - F_{Y^0 \given 10}(y) = \theta \cdot (G_1(y) - G_0(y)) = F_{Y^0 \given 01}(y) - F_{Y^0 \given 00}(y) 
+%\end{align*}
+%which makes it clear that the distributional common trend assumption in \eqref{eq: did common trend dtt} is implied by the requirements formulated in \citet[][Proposition 3.2]{santanna2022}.
+%%Alternatively one could also consider the difference across groups and use the pre-treatment groups as a donor for the 'group-specific component':
+%%\begin{align*}
+%%&F_{y_i^0 \given 10}(y) - F_{y_i^0 \given 00}(y) = F_{y_i^0 \given 11}(y) - F_{y_i^0 \given 01}(y) = (1-\theta) \cdot (H_1(y) - H_0(y))
+%%\\
+%%&\implies F_{y_i^0 \given 11}(y) = F_{y_i \given 01}(y) + \left(F_{y_i \given 10}(y) - F_{y_i \given 00}(y) \right).
+%%\end{align*}
+%%This makes it clear that a double difference gets rid off all elements that are either group- or time-specific, ultimately allowing to distill the remaining treatment effect as in \eqref{eq: did DTT}.
+
+
+\subsection{Difference between QDiD and DDiD assumptions} 
+\label{app: diff QDiD DDiD}
+
+In the following section, we outline why a DGP that accommodates the DDiD assumption, as formulated in \eqref{eq: mixture distribution roth santanna} and \citet[][Proposition 3.2]{santanna2022}, does not imply that the QTT is identified by approaches relying on a common trend in quantiles, i.e., the QDiD framework, as formulated in \cite{athey2002, athey2006}.
+Put differently, we answer the question of why the DGP outlined in the main text (equation \eqref{eq: dgp DDiD}) prevents the QDiD-RIF approach from producing unbiased QTT estimates, even though approximation errors are mitigated by updating the RIFs for the respective sub-population.
+
+Under the QDiD assumptions outlined in \cite{athey2002, athey2006}, the potential outcome is generated by the mapping $Y^0(d,t) = h(U,d,t)$, with $U$ referring to unobservables that are unrelated to both $D$ and $T$. 
+Assume, without loss of generality, that unobservables follow a standard uniform distribution. 
+As noted in \cite{kim2021}, this is equivalent to a structural assumption that maps unobservables to the potential outcome space by means of the structural function $h(\cdot)$. 
+Using this, the cdf of potential outcomes for the sub-population $(D,T) = (d,t)$ is given by\footnote{Note that, since the setting by \cite{athey2002, athey2006} implies $U \CI (D,T)$, it holds that $F_{U \given dt}(u) = F_U(u)$.}
+\begin{align*}
+F_{Y^0 \given dt}(y) &= \Prob[h(U,d,t) \leq y] 
+\\
+&= \int \indicator[h(u,d,t) \leq y] \; f_{U}(u) \; du.
+\end{align*}
+Assuming that the mapping function is invertible, one can rewrite the argument of the indicator function as $h(u,d,t) \leq y \Leftrightarrow u \leq h^{-1}(y,d,t)$, and hence
+\begin{align*}
+F_{Y^0 \given dt}(y) = \int \indicator[u \leq h^{-1}(y,d,t)] \; f_{U}(u) \; du.
+\end{align*}
+Recalling that $U$ follows a standard uniform distribution, this can be reformulated to show that the cdf of potential outcomes in terms of the mapping function $h(\cdot)$ can be written as
+\begin{align*}
+F_{Y_0\given dt}(y) &= \int_0^1 \indicator[u \leq h^{-1}(y,d,t)]\; f_{U}(u) \; du = \int_0^{h^{-1}(y,d,t)} \; du = h^{-1}(y,d,t),
+\end{align*}
+with the second equality arising due to $f_{U}(u) = 1$ for $u \in [0,1]$ and 0 otherwise.
+This shows that the entire distribution of potential outcomes can be described by means of $h^{-1}(Y,d,t)$, or equivalently, that the entire quantile function can be described by means of $h(U,d,t)$, i.e., $F^{-1}_{Y^0\given dt}(u) = h(u,d,t)$.
+
+The QDiD assumption essentially revolves around the assumed additivity of $h(U,d,t)$, as described in \cite{athey2002, athey2006}.
+Under this assumption, the quantile function can be expressed as:
+\begin{align*}
+F_{Y^0 \given dt}^{-1}(y) &= h(u,d,t) = h^T(u,t) + h^D(u,d)
+\end{align*}
+which holds for all $(d,t)$ combinations if $U \CI (D,T)$.
+Hence, assuming that quantiles are additively separable and $U \CI (D,T)$ allows invoking a common trend in quantiles to obtain a counterfactual quantile for the $(D,T) = (1,1)$ sub-population, i.e., 
+\begin{align}
+\nonumber h(u,0,1) - h(u,0,0) &= h^T(u,1) - h^T(u,0) = h(u,1,1) - h(u,1,0)  
+\\
+\label{eq: QDiD counterfactual quantile}
+\implies F_{Y^0\given 11}^{-1}(y) &= h(u,1,1) = F_{Y^0\given 10}^{-1}(y) + \left( F_{Y^0\given 01}^{-1}(y) + F_{Y^0\given 00}^{-1}(y)  \right),
+\end{align}
+where the terms on the RHS of \eqref{eq: QDiD counterfactual quantile} are all observable and can, therefore, be estimated.
+
+Based on the QDiD framework, the following reexamines the DDiD framework in terms of the mapping function. 
+Note first that the DDiD assumption as formalized in \eqref{eq: mixture distribution roth santanna} does not imply that $U \CI (D,T)$ but only that $U \CI D \given T=t$ for a fraction $\theta$ and $U \CI T \given D=d$ for a fraction $(1-\theta)$.
+This is another way of stating that the distribution of all possible potential outcomes $(D,T) = (d,t)$ can be represented as a mixture distribution comprising a stationary and an unconfounded sub-population.
+Using the notion that potential outcomes result from a mapping of unobservables, it is important to recognize that there are essentially two sub-populations for a given $(d,t)$ combination to be considered, a $\theta$ as well as a $(1-\theta)$ part. 
+That is, framing the mixture distribution in terms of the mapping function $h(\cdot)$, the different mappings apply for each of the involved sub-population.
+This incorporates the assumption that $U \CI D \given T=t$ holds for a fraction $\theta$ and $U \CI T \given D=d$ holds for a fraction $(1-\theta)$. 
+The potential outcome for the $\theta$ part of the mixture distribution thus reads
+\begin{align*}
+Y_{\theta}^0(d,t) = h^T(U_{\theta},t). 
+\end{align*} 
+Analogously, the $(1-\theta)$ part arises as
+\begin{align*}
+Y_{(1-\theta)}^0(d,t) = h^D(U_{(1-\theta)},d).
+\end{align*}
+Using this, the mixture distribution in \eqref{eq: mixture distribution roth santanna} can be expressed as\footnote{Note that under the DDiD assumption involving that $U \CI  D \given T=t$ for the $\theta$ part and $U \CI T \given D = d$ for the $(1-\theta)$ part, this implies that $f_{U\given dt}(u) = f_{U \given T}(u)$ for the $\theta$ part, and $f_{U\given dt}(u) = f_{U \given D}(u)$ for the $(1-\theta)$ part.}
+\begin{align}
+\nonumber F_{Y^0\given dt}&(y) = \theta \; G_t(y) + (1-\theta) \; H_d(y)
+\\
+\nonumber &= \theta \int \indicator[h^T(u_{\theta},t) \leq y] \; dF_{U_\theta \given t}(u) + (1-\theta) \int \indicator[h^D(u_{(1-\theta)},t) \leq y] \; dF_{U_{(1-\theta)} \given d}(u)
+\\
+\nonumber &= \theta \int \indicator[u_{\theta} \leq \left(h^T(y_{\theta}, t) \right)^{-1}] \; dF_{U_\theta \given t}(u) 
+\\
+&\hspace{4cm} + (1-\theta) \int \indicator[u_{1-\theta} \leq \left(h^D(y_{1-\theta}, d) \right)^{-1}] \; dF_{U_{(1-\theta)} \given d}(u) \label{eq: mixture distribution roth santanna mapping function}
+\end{align}
+In principle, one could attempt to follow the QDiD rationale to recover the potential quantile for the treated in the post-treatment period. 
+This is instructive in demonstrating that the DDiD assumption will not permit such recovery. 
+%Intuitively, what is needed is a valid formulation for the potential quantile of the treated in the post-treatment period using the temporal change of control group quantiles, incorporating the notion that it would be possible to transform the common trend in population shares into a common trend in quantiles. 
+To formally assess this, assume that unobservables follow a standard uniform distribution (similar to above).
+In this framework, one could consider quantiles of the two isolated fractions of the sub-population:
+\begin{align}
+\label{eq: potential quantiles under DDiD}
+F_{Y_{\theta}^0 \given dt}^{-1}(u) = h^T(u_\theta , t), \quad
+F_{Y_{(1-\theta)}^0 \given dt}^{-1}(u) = h^D(u_{1-\theta},d).
+\end{align}
+While this allows for the recovery of the quantiles of both the $\theta$ and $(1-\theta)$ parts of a given $(d,t)$ sub-population individually, it does \textit{not} imply that the quantile for the entire $(d,t)$ sub-population is obtainable.
+This is because the law of total expectations is not applicable to quantiles.
+
+To assess this more formally, start by noting how the setup \eqref{eq: mixture distribution roth santanna mapping function} implies a common trend in potential population shares: 
+\begin{align*}
+F_{Y^0\given 01}(y) - F_{Y^0 \given 00}(y) &= \theta \left[ \int \indicator[u_{\theta} \leq \left(h^T(y_{\theta}, 1) \right)^{-1}] \; dF_{U_\theta \given T=1}(u) \right.
+\\
+&\hspace{1cm}- \left. \int \indicator[u_{\theta} \leq \left(h^T(y_{\theta}, 0) \right)^{-1}] \; dF_{U_\theta \given T=0}(u) \right] 
+\\
+&= F_{Y^0\given 11}(y) - F_{Y^0 \given 10}(y). 
+\end{align*}
+Under the DDiD setup, one could now consider the temporal difference in potential outcomes for both groups and examine whether the DDiD setting implies a common trend in quantiles as well: 
+\begin{align*}
+&F_{Y^0 \given 01}^{-1}(u) - F_{Y^0 \given 00}^{-1}(u) 
+\\
+&\; = \left[ \theta \int \indicator[u_{\theta} \leq \left(h^T(y_{\theta}, 1) \right)^{-1}] \; dF_{U_\theta \given T = 1}(u) \right. 
+\\
+&\hspace{4cm} + \left. (1-\theta) \int \indicator[u_{1-\theta} \leq \left(h^D(y_{1-\theta}, 0) \right)^{-1}] \; dF_{U_{1-\theta} \given D = 0}(u) \right]^{-1}
+\\
+&\quad -\left[ \theta \int \indicator[u_{\theta} \leq \left(h^T(y_{\theta}, 0) \right)^{-1}] \; dF_{U_\theta \given T=0}(u) \right.
+\\
+&\hspace{4cm} + \left. (1-\theta) \int \indicator[u_{1-\theta} \leq \left(h^D(y_{1-\theta}, 0) \right)^{-1}] \; dF_{U_{1-\theta} \given D=0}(u) \right]^{-1}
+\\
+&\neq F_{Y^0 \given 11}^{-1}(u) - F_{Y^0 \given 10}^{-1}(u).
+\end{align*}
+The last inequality arises since the group indicator does not easily drop out as in the population share consideration, given that the inverse of the entire term is unequal to the inverse applied individually to the two summands.
+In other words, the law of total expectations does not apply in terms of quantiles.
+
+To make sense of the finding that for small common trend intensities, approaches that rely on a common trend in quantiles (i.e., the QDiD-RIF approach considered in the main text), it is insightful to consider the cases in which $\theta=0$ or $\theta=1$.
+In these cases, the DGP would be characterized by stationarity or unconfoundedness for the entire population. 
+Consider the case for $\theta = 1$ (i.e., unconfoundedness):
+\begin{align*}
+F_{Y^0\given 01}^{-1}&(u) - F_{Y^0 \given 00}^{-1}(u) 
+\\
+&= \left[ \int \indicator[h^T(u_{\theta},1) \leq y] \; dF_{U_\theta \given T=1}(u) \right]^{-1} - \left[ \int \indicator[h^T(u_{\theta},0) \leq y] \; dF_{U_\theta \given T=0}(u) \right]^{-1}
+\\
+&= F_{Y^0\given 11}^{-1}(u) - F_{Y^0 \given 10}^{-1}(u),
+\end{align*}
+which arises from \eqref{eq: potential quantiles under DDiD} for $\theta = 1$. 
+All this holds vice versa for the case of $\theta=0$.
+In sum, if shifts over time and/or across groups are very small -- i.e., if the case is somewhat close to either of the border cases -- then the performance of approaches that rely on the QDiD assumptions still performs reasonably well.
+These border cases, in fact, are supported by a QDiD assumption which requires random assignment to a given $(d,t)$ combination, for which the considered cases of population-wide unconfoundedness or stationarity are special cases.
+
+
+%Concretely: 
+%\begin{align*}
+%F_{Y^0 \given dt}^{-1}(u) \neq \theta F_{Y_{\theta}^0 \given dt}^{-1}(u) + (1- \theta) F_{Y_{1-\theta}^0 \given dt}^{-1}(u), 
+%\end{align*}
+%or, put differently, the potential quantile of the $(D,T) = (d,t)$ subpopulation is only obtainable by taking the inverse of the entire term in \eqref{eq: mixture distribution roth santanna mapping function}. 
+%That is to say that the inverse of the entire term is unequal to the inverse applied individually to the two summands.
+%This, of course, is just another way of stating that the law of total expectations does not apply in the case of quantiles. 
+%Ultimately, this shows that a DGP that follows the DDiD assumptions does not imply that the counterfactual quantiles are identified additively using the quantiles of the sub-populations. 
+%Considering the time trend in quantiles of the control group that is used to additively identify the counterfactual quantile in the QDiD setting, the following can be noted:
+%\begin{align}
+%\label{eq: QDiD vs DDiD}
+%\nonumber F_{Y^0 \given 11}^{-1}(u) - F_{Y^0 \given 10}^{-1}(u) &\neq \theta \left( F_{Y_{\theta}^0 \given 11}^{-1}(u) - F_{Y_{\theta}^0 \given 10}^{-1}(u) \right) 
+%\\
+%&\quad + (1- \theta) \left( F_{Y_{1-\theta}^0 \given 11}^{-1}(u) - F_{Y_{1-\theta}^0 \given 10}^{-1}(u) \right).
+%\end{align}
+%That is, while it would be required to write the left hand side of 
+%Ultimately, since the QDiD-RIF revolves around the idea that counterfactual quantiles can be recovered additively by exploiting a common trend in quantiles, this approach fails to identify the correct counterfactual quantile if the DGP is built on the DDiD assumptions and the changes over time in the $\theta$ and $(1-\theta)$ fractions of the sub-population are sufficiently different from each other.
+%Therefore, one can expect the QDiD-RIF approach to be biased whenever the changes in the sub-populations' potential outcomes are comparatively large -- a pattern that has been verified in the Monte Carlo simulation above.
+%
+%Conversely, if the time trend in the two groups' potential outcome distributions resemble each other, i.e., $ F_{Y_{\theta}^0 \given 01}^{-1}(u) - F_{Y_{\theta}^0 \given 00}^{-1}(u) \approx F_{Y_{1-\theta}^0 \given 01}^{-1}(u) - F_{Y_{1-\theta}^0 \given 00}^{-1}(u)$, then the additive identification of counterfactual quantiles underlying the QDiD-RIF approach is expected to work reasonably well.
+%In the borderline case where the temporal change in quantiles of the $\theta$ and the $(1-\theta)$ part of the control population are identical, \eqref{eq: QDiD vs DDiD} becomes a tautology.
+%Note further that since the temporal \textit{changes} are of interest, any level differences in the $\theta$ and $(1-\theta)$ fractions of the sub-population at a given point in time do not matter.
+
+
+%Put differently, in a situation in which the data is generated such that the DGP accommodates the DDiD assumptions, one could still identify the counterfactual quantile in either the $\theta$ or the $(1-\theta)$ part of a given sub-population $(d,t)$, but no longer the counterfactual quantile for the entire sub-population.\footnote{Note that the additivity assumption made in the QDiD case is different from the non-applicability of the LIE:
+%Additivity is an assumption that defines how the `production functions' relate a given value of unobservable $U = u$ to potential outcomes, but has nothing to do with arithmetic rules for expectations/cdf's. 
+%It just defines how the impact of group membership and time is assumed to affect a given quantile.}
+
+
+
+
+
+%
+%
+%While the QDiD assumption essentially required the entire sub-populations to be independent of both $D$ and $T$, the DDiD assumptions requires that only a fraction of either sub-population is either conditionally independent of $D$ or $T$. 
+%While one could split up the sub-population into a fraction $\theta$ and $(1-\theta)$ as in \eqref{eq: DDiD identificatino result}, this splitting up of sub-populations is not possible in the case of quantiles.
+%Under the QDiD assumption, one would, in principle, be able to write 
+%\begin{align*}
+%F_{y_i^0 \given dt}^{-1}(u_\theta) = h^D(u_{\theta},d) + h^T(u_\theta,t).
+%\end{align*}
+%Note, however, that this only applies for the $\theta$ part of the $(d,t)$ sub-population. 
+%Crucially, one can not express the quantile of the sub-population involving both sub-groups using this additive structure underlying the QDiD assumptions. 
+%
+
+
+
+\subsection{Recovering the QTE using a DDiD-RIF approach}
+\label{app: identifying qte with ddid-rif}
+In principle, it is possible to use the two-step approach outlined for the DDiD-RIF case above to approximate effects around the $\tau$th quantile of the post-treatment period, $q_{\tau\given 1}$, instead of $q_{\tau\given 11}$.
+Put differently, the new target parameter of interest becomes the quantile treatment effect in the post-treatment period, $QTE_1$, instead of the QTT for $(D,T) = (1,1)$. 
+To estimate the $QTE_1$, one can adjust the two-step procedure for the $QTT$ outlined in the main text as follows: 
+\begin{enumerate}
+\item[(i)] Estimate the distributional treatment effect on the treated (`vertical' treatment effect in figure \ref{fig: DDiD}).
+Employing a linear DiD regression formulation, this requires to find suitable parameter estimates for the coefficients involved in the following LPM:
+\begin{align*}
+\Prob[Y_i \leq q_{\tau \given 1} \given D_i, T_i] &= \alpha + \beta\; D_i + \delta \; T_i + \gamma \; (D_i \times T_i).
+\end{align*}
+Crucially, the threshold in this LPM is $q_{\tau \given 1}$ instead of $q_{\tau \given 11}$. 
+Using this model, the factual population share in $T = 1$ arises as
+\begin{align*}
+\Prob[Y_i \leq q_{\tau \given 1} \given D_i, T_i = 1] = \alpha + \beta \; D_i  + \delta + \gamma \; D_i, 
+\end{align*}
+implying that 
+\begin{align*}
+\Prob[Y_i \leq q_{\tau \given 1} \given T_i = 1] = \EX_D[\Prob[Y_i \leq q_{\tau \given 1} \given D_i, T_i = 1]] = \alpha + \beta \; \EX[D_i] + \delta + \gamma \; \EX[D_i].
+\end{align*}
+\begin{enumerate}
+\item[(i.1)] Using the latter, the treatment effect on the entire population in $T=1$ reads
+\begin{align*}
+\Prob[Y_i \leq q_{\tau \given 1} \given T_i = 1] - \Prob[Y_i^0 \leq q_{\tau \given 1} \given T_i = 1] = \gamma \;  \EX[D_i].
+\end{align*}
+\end{enumerate}
+\item[(ii)] This aggregated treatment effect in $T=1$ can be translated into a quantile effect using the RIF rationale, i.e., dividing it by the slope of the cdf of the overall post-treatment cdf, $F_{Y \given 1}(y)$, as in \eqref{eq: rif did treatment effect havnes}:
+\begin{align*}
+QTE_1 = - \frac{\gamma \, \EX[D_i] }{f_{Y_i \given 1}(q_{\tau \given 1})}.
+\end{align*}
+\end{enumerate}
+As in \eqref{eq: DDiD-RIF estimate}, the $QTE_1$ can be estimated by obtaining suitable estimates for $\gamma$, $f_{Y_i \given 1}(q_{\tau \given 1})$, and $\EX[D_i]$.
+Similarly to the remarks in the main text regarding the QTT approximation, it is straightforward to demonstrate that by using the correctly adjusted terms for the RIF approximation, it is possible to find a valid representation of the $QTE_1$ and the implied counterfactual quantile as in the case of the QTT from \eqref{eq: did rif correct biased havnes}.
+By using $q_{\tau \given 1}$ as the new quantile around which the effect is approximated, this procedure yields a valid representation of both the factual and the counterfactual $\tau$th quantile of the entire post-treatment population.

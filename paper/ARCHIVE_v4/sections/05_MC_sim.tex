@@ -1,0 +1,246 @@
+In the following, the results of a Monte Carlo (MC) simulation study are examined to compare the performance of the methods discussed above.
+To focus on shortcomings that are inherent to the respective RIF approach, no covariates are considered in the data generating process (DGP).
+%As mentioned earlier, we further abstract from issues such as treatment effect heterogeneity to isolate the issues that are uniquely RIF related.
+Moreover, before considering the actual simulation results, sources of potential biases arising from mere formal considerations are briefly described to assess the simulation results against this background.
+
+%\paragraph{Sources of bias.}
+Abstracting from the described RIF-inherent shortcomings, such as potentially substantial approximation errors, the primary driver of bias in DiD frameworks boils down to a given approach's ability to accurately model a counterfactual outcome absent treatment.
+To illustrate this, the bias of the non-parametric double-difference DiD estimator for some statistic, $\varphi(\cdot)$, is examined in greater detail. 
+The non-parametric DiD estimator for $\varphi(\cdot)$ reads
+\begin{align}
+\label{eq: non-parametric DiD}
+\widehat{\psi}_{DiD}(\varphi) = \left[ \widehat{\varphi}(Y_{11}) - \widehat{\varphi}(Y_{10}) \right] - \left[ \widehat{\varphi}(Y_{01}) - \widehat{\varphi}(Y_{00}) \right],
+\end{align}
+with $\widehat{\varphi}(\cdot)$ being an unbiased estimator for $\varphi(\cdot)$, and $\varphi(\cdot)$ being the statistic for which a common trend in potential outcomes is assumed, e.g., the mean, quantiles, or the population share.
+The true, oracle, treatment effect is given by 
+\begin{align}
+\label{eq: oracle treatment effect}
+\psi_{0}(\varphi) = \varphi(Y_{11}) - \varphi(Y_{11}^0).
+\end{align} 
+Therefore, the bias of this DiD estimator arises as 
+\begin{align}
+\label{eq: did bias}
+\EX\left[ \widehat{\psi}_{DiD}(\varphi) - \psi_{0}(\varphi) \right] = \left[ \varphi(Y_{11}^0) - \varphi(Y_{10}) \right] - \left[ \varphi(Y_{01}) - \varphi(Y_{00}) \right].
+\end{align}
+This formalizes the insight that any approach failing to accommodate the required common trend assumption will inevitably lead to biased results.
+Another, more subtle insight is that the bias increases with the magnitude of the common trend violation.
+Put differently, the larger the deviation in the temporal differences of potential outcomes, the greater the bias will be if the common trend assumption is not met.
+On the other hand, the bias of the DiD estimator is immune to variations in the intensity of the treatment effect.   
+
+The data generating process described below is constructed in such a way that it accommodates the DDiD, but not the QDiD assumptions that were outlined previously.
+Following the formal reasoning above, one would thus expect the QDiD-RIF approach to produce biased QTT estimates under the given DGP, increasingly so with higher common trend intensities, while no effect on the bias from higher treatment intensities is anticipated.
+Notably, approximation errors are irrelevant for the QDiD-RIF approach, as the RIFs are `updated'.
+Conversely, regarding the bias of results produced by the DDiD-RIF approach -- which adheres to the underlying common trend assumption implied by the DGP -- it is expected that any bias solely arises from the inherent approximative issues of the RIF.
+Put differently, the only source of bias in the DDiD-RIF approach is the treatment effect intensity, while this approach remains unaffected by large common trend deviations.
+Finally, the discussion above has highlighted that the bias associated with estimates obtained using the pooled RIF approach needs to be rationalized from a somewhat `mechanical' perspective: The greater the difference between the pooled outcome distribution and the marginal $(D,T)=(1,1)$ subpopulation distribution, the greater the bias.
+This can be ascribed to the discrepancy between the quantiles around which a pooled RIF approach approximates the effects and the actual quantiles of interest for the QTT.
+In turn, this renders the pooled RIF's bias susceptible to both common trend and treatment intensity.\footnote{Also compare the discussion of the RIF employed by \cite{dube2019} regarding the appropriateness of the RIF approach applied therein when facing multi-period data.} 
+
+%\paragraph{Data Generating Process.}
+
+To be able to carve out the extent of the bias in cases in which a common trend in population shares but not in quantiles is supported, 
+the aforementioned mixture distribution given in \eqref{eq: mixture distribution roth santanna} and described in \citet[][Example 3, p.741]{santanna2022} is used to formulate the DGP. 
+In contrast to \cite{santanna2022}, the potential outcome distribution for individuals in group $D_i = d$ at time $T_i = t$ in this study additionally incorporates varying common trend intensities:
+%\begin{subequations}
+\begin{align} 
+F_{Y_i^0 \given dt} &= \theta \times G_{it} + (1-\theta) \times H_{id}, 
+\label{eq: dgp DDiD}
+\\
+\nonumber \text{with} \quad G_{it}  &\sim \text{lognormal}(2+ c \cdot \indicator[T_i = t],1),
+%\label{eq: dgp DDiD MC G_t}
+\\
+\nonumber \text{and} \quad H_{id}  &\sim \text{lognormal}(3+ c \cdot \indicator[D_i = d],1),
+%\label{eq: dgp DDiD MC H_d}
+\end{align}
+%\end{subequations}
+where $c \in \lbrace 0.1, 0.25, 0.5, 0.75 \rbrace$ refers to the extent to which potential distributions change in the absence of treatment.
+Below, the balanced case with $\theta = 0.5$ is considered. 
+As to the sample size, $N = 50{,}000$ observations are sampled according to \eqref{eq: dgp DDiD}, equally split across the four groups ($n_{dt} = 12{,}500$ per cell), resulting in an equal share of control/treated as well as pre-/post-period observations. 
+This setup creates a difference in levels among the four involved sub-populations, but it ensures that the potential outcome distributions for both the treatment and control groups follow the same trend over time in terms of potential population shares.
+
+
+\ifdissertation
+	\input{\home/figures/MC_comparison_densities}
+\else 
+	\begin{center}
+	--- Figure \ref{fig: dgp - illustrative example} around here --- 
+	\end{center}
+\fi
+
+
+Treatment is modeled as rank-dependent and non-linear, implying a varying treatment effect across different regions of the distribution and, crucially, not merely a location shift but also a change in the shape of the resulting outcome distribution.\footnote{The idea for the rank dependence of treatment effects is taken from \cite{borgen2022}.} 
+The outcome for the treated group in the treatment period, $Y_{i}(1,1)$, is given by
+\begin{align}
+\label{eq: dgp DDiD MC treatment}
+Y_i(1,1) &= Y_i^0(1,1) + \left( r \times \left[ R_i + (1/2) \cdot R_i^2 + (1/3) \cdot R_i^3 \right] \right), 
+\end{align}
+with $R_i \in [0,1]$ describing the rank of individual $i$ in the potential outcome distribution absent treatment for the treated in the post-treatment period, $F_{Y_i^0 \given 11}$.
+For example, individuals around the 50th percentile of the potential outcome distribution get assigned a value of $R_i \approx 0.5$.
+The distribution of both actual and potential outcomes, as well as the temporal differences in potential outcomes, are illustrated in figure \ref{fig: dgp - illustrative example}, highlighting that the DGP implies a common trend in population shares.
+
+
+This setup implies that the oracle treatment effect for the $\tau$th quantile can be computed exactly as it only depends on the known parameters $\tau$ (the rank in the population) and the treatment intensity $r$.\footnote{To see this, rewrite \eqref{eq: dgp DDiD MC treatment} for the $\tau$th quantile of the outcome distribution $Y_i$, with $R_i$ in this case being equal to $\tau$ (corresponding to a population perspective):
+$QTT_{\tau} \equiv q_{\tau \given 11} - q^0_{\tau \given 11}  =   r \times \left[\tau + (1/2) \cdot \tau^2 + (1/3) \cdot \tau^3 \right], \; \tau \in [0,1].$}
+Similar to the common trend intensity, the treatment intensity is governed by means of the scalar $r \in \lbrace 2.5, 5, 7.5 \rbrace$. 
+Given this flexible specification involving various common trend and treatment intensities, it is possible to examine the considered RIF methods regarding their sensitivity to smaller or larger differences over time or across group, making it possible to validate the ex ante assertions from above.
+
+
+\textbf{Simulation results: Implications of the DGP}
+
+To generally appraise the implications of the DGP specified in \eqref{eq: dgp DDiD} and \eqref{eq: dgp DDiD MC treatment} for estimates of distributional treatment effects, table \ref{tab: table for dgp and did effects varying ct and treat} presents baseline findings on non-parametric DiD estimates for both quantiles and population share treatment effects.
+Furthermore, table \ref{tab: table for dgp and did effects varying ct and treat} provides a summary of sub-population-specific quantiles and population shares, group-specific time trends in potential outcomes, and the oracle treatment effects on the treated.
+Using the oracle treatment effect, the table also displays the bias and the RMSE of the non-parametric DiD estimator for quantile and population share effects (see table notes for further technical details).
+
+
+
+
+\ifdissertation
+%
+\else
+	\begin{center}
+	--- Table \ref{tab: table for dgp and did effects varying ct and treat} around here --- 
+	\end{center}
+\fi
+
+
+
+\ifdissertation
+	%
+\else 
+	\begin{center}
+	--- Figure \ref{fig: comp pooled marginal 11} around here --- 
+	\end{center}
+\fi
+
+
+
+\ifdissertation
+	\input{\home/tables/MC_dgp_descriptives2_N100000_500}
+	
+	\input{\home/figures/MC_comparison_pooled11}
+\else 
+	%
+\fi
+
+Since the DGP implies a common trend in population shares but not in quantiles, the bias and the RMSE increase with $c$ but not with $r$ for DiD estimators that concern quantiles.
+Crucially, no bias and a RMSE close to zero are detectable for population share DiD estimates along either $c$ or $r$.
+
+What does these results imply for the RIF-based methods?
+First and foremost, observable differences between the DDiD- and the QDiD-RIF approach are expected to be shaped by the different identifying assumptions upon which they are based.
+The more general findings obtained for the non-parametric double-difference DiD estimator in table \ref{tab: table for dgp and did effects varying ct and treat} will thus help rationalize the differences between these two RIF-DiD methods.
+
+However, these results are not informative regarding the bias of a pooled RIF approach, as biased estimates arise from the misleading underlying distribution used in the QTT approximation.
+Hence, to gain a better understanding of the sources of bias in that case, figure \ref{fig: comp pooled marginal 11} depicts the outcome distributions of both the pooled sample and the marginal $(D,T) = (1,1)$ sub-population.
+The two distributions appear similar for small values of $c$ and $r$, but the differences become substantial as $c$ and/or $r$ increase. 
+Since the increasing disparity between the pooled and marginal distributions leads to biased results when using the pooled RIF approach, both the bias and RMSE of the pooled RIF-DiD estimator are expected to increase with $c$ and $r$.
+
+
+\textbf{Simulation results: RIF-based estimation of QTTs}
+
+In the following, the performance of the pooled RIF, the DDiD-RIF, and the QDiD-RIF approach are examined. 
+Since both $F_{Y_i \given 11}$ and $F_{Y_i^0 \given 11}$ are known, it is possible to determine the true oracle QTTs and compare them with the estimated QTTs obtained from all three approaches.
+Figure \ref{fig: bias comparison} and figure \ref{fig: rmse comparison} illustrate the bias and the RMSE, respectively, across various $c$/$r$ combinations.
+Moreover, figure \ref{fig: coeff comparison} displays the comparison between the estimated QTTs and the true target values.\footnote{For the full MC simulation results see appendix \ref{app: supp app MC full results}.} 
+\ifdissertation
+	%
+\else 
+	\begin{center}
+	--- Figures \ref{fig: bias comparison}, \ref{fig: rmse comparison}, and \ref{fig: coeff comparison} around here --- 
+	\end{center}
+\fi
+
+The first column of figure \ref{fig: bias comparison} confirms the ex ante conjectures regarding the pooled RIF approach's responsiveness of the bias that becomes more pronounced as both common trend and treatment intensity increases. 
+Noticeably, the bias follows a U-shaped pattern, implying a negative bias that is largest around the 45th/50th percentile and increases beyond this point.
+%To explain this pattern, note that it holds per construction that both the common trend as well as the treatment imply rightward shifts of the distribution, implying that $q_{\tau}^m < q_{\tau \given 11}$.
+%Since the treatment effect is designed such that the QTT increases in $\tau$, a `lagging behind' of the pooled RIF approach's approximations is to be expected.
+%Formally speaking, $\gamma_{\tau}^{DR, m}$ in \eqref{eq: naive RIF} is too small in absolute terms. 
+This pattern arises due to the misleading approximation inherent in the pooled RIF-DiD approach, which is manifested in the division by the slope of the cdf in equation \eqref{eq: naive RIF}. Specifically, the DGP design imposes a rightward shift in the distribution due to both the common trend and the treatment effect.
+Considering figure \ref{fig: comp pooled marginal 11}, this implies that -- in comparison to the marginal $(D,T) = (1,1)$ outcome distribution -- the slopes of the pooled sample cdf are excessively steep for lower values and overly flat for upper values of the outcome distribution. 
+Consequently, the pooled RIF-DiD approximation in equation \eqref{eq: naive RIF} employs a slope for the first-order approximation that is ``too large'' for values up to about 20 and ``too small'' for values beyond 20, with values around 20 roughly coinciding with the 45th/50th percentiles of the $(D,T) = (1,1)$ marginal outcome.
+While this induces a downward bias for quantiles below the 45th/50th percentile, the differences in the slopes reverse sign above this point (cf., figure \ref{fig: comp pooled marginal 11}), i.e., the slope of the pooled cdf becomes ``too flat''. 
+This, in turn, explains the upward bias at higher quantiles.
+
+
+Moreover, because the pooled distribution is used instead of the marginal $(D,T) = (1,1)$ distribution, the quantiles around which the approximations are made are misleading.
+Specifically, the difference between the pooled and the marginal $(D,T) = (1,1)$ distribution implies that $q_{\tau}^m < q_{\tau \given 11}$, or equivalently, $q_{\tau}^m = q_{\check{\tau} \given 11}$ with $\check{\tau} < \tau$. 
+As the treatment effect is defined such that the $QTT_{\tau}$ increases with $\tau$ (cf., equation \eqref{eq: dgp DDiD MC treatment}), this indicates that the measured treatment effect in the numerator of \eqref{eq: naive RIF} must lag behind the true treatment effect (which, at $q_{\tau}^m$, is determined by $\check{\tau}$).
+Overall, the findings in figure \ref{fig: bias comparison} show that this lag contributes to the downward bias at lower quantiles, which is overshadowed by the upward bias caused by the too-flat slope at higher quantiles.
+%As for the large upward bias at higher quantiles, note that since $f_{Y^m}(q_{\tau}^m)$ enters \eqref{eq: naive RIF} inversely, the effect of the downwardly biased slopes of the cdf dominates the effect of `lagging behind' at higher quantiles as the slope becomes ever smaller, resulting in exploding biases even for seemingly small differences in the slopes of the pooled and the marginal $(1,1)$ cdf (cf., figure \ref{fig: comp pooled marginal 11}).
+
+
+%This `mechanical' angle further enters the bias via misleading cdf slopes that are used to translate effects, i.e., $f_{Y^m}(q_{\tau}^m)$ in \eqref{eq: naive RIF}.
+%Considering figure \ref{fig: comp pooled marginal 11}, the slopes of the cdf are `too large' for values up to values around 20 and `too small' for values beyond 20 -- with values around 20 roughly coinciding with the 45th/50th percentile of the marginal $(1,1)$ outcome. 
+
+
+The bias of the DDiD-RIF estimates is presented in the second column of figure \ref{fig: bias comparison}. 
+As previously hypothesized, the common trend intensity impacts the bias virtually imperceptibly, resulting in a nearly negligible implied bias for small and medium treatment intensities.
+Not surprisingly, the approximation of the actual effect is still associated with a non-negligible bias for larger treatment intensities, mirroring the approximative shortcoming inherent to a RIF approach.
+Formally, the only source of bias that can explain the reverse U-shape pattern for large treatment intensities is the cdf's slope in \eqref{eq: rif did treatment effect havnes}, $f_{Y \given 11}(q_{\tau \given 11})$, reflecting the approximation procedure. 
+On the contrary, the population share effect, represented by $\gamma_{\tau}^{DR}$, is unbiased, as shown by the results in table \ref{tab: table for dgp and did effects varying ct and treat} for the DGP considered herein.
+
+
+\ifdissertation
+	\input{\home/figures/bias_comparison}
+	
+	\input{\home/figures/rmse_comparison}
+	
+
+\else 
+%
+\fi
+
+
+
+
+
+
+The implied bias of the QTT estimate, obtained by means of the DDiD-RIF approach, suggests an overly large approximation at lower to middle quantiles, decreasing towards the 60th percentile, after which the bias turns negative.
+This pattern can be explained by the RIF being a \textit{linear} approximation.
+Considering figure \ref{fig: coeff comparison}, the pattern of the DDiD-RIF estimates is nearly perfectly linear across quantiles, underscoring the capability of any RIF approach to accurately approximate location shifts.
+
+
+\ifdissertation
+
+	\vspace{1ex}
+	
+	\input{\home/figures/coeff_truevals}
+
+\vspace{-.5cm}
+
+\else 
+%
+\fi
+
+On the other hand, the true target effect follows a convex pattern due to the non-linear setting of the treatment effect in \eqref{eq: dgp DDiD MC treatment} that implies a different shape of the cdf as well.
+Taken together, this `secant-behavior' that is apparent for the DDiD-RIF QTT approximations in figure \ref{fig: coeff comparison} explains the over-/under-estimation of QTTs below/above the 60th percentile.
+As to the increasing bias at higher quantiles, recall that the treatment effect in \eqref{eq: dgp DDiD MC treatment} is modeled as rank-dependent, i.e., the non-linear elements ($R_i^2$ and $R_i^3$) are larger at those upper quantiles.
+%Lastly, since the treatment effect in \eqref{eq: dgp DDiD MC treatment} is rank dependent, the non-linear elements, i.e., $R_i^2$ and $R_i^3$ in \eqref{eq: dgp DDiD MC treatment}, become larger for upper quantiles.
+%Hence, the bias must naturally be larger for higher quantiles in the given case.
+This, in turn, explains the comparatively large bias for upper quantiles.
+
+
+
+
+
+
+Lastly, the third column of figure \ref{fig: bias comparison} shows the bias of estimates obtained using the QDiD-RIF approach. 
+As shown in table \ref{tab: table for dgp and did effects varying ct and treat}, the bias in quantile DiD estimates, which rely on the QDiD assumptions, is entirely driven by the intensity of the common trend if this assumption is not met.
+Consequently, as shown in figure \ref{fig: bias comparison}, the bias remains unchanged across different treatment intensities but increases only with the common trend intensity. 
+%The reversed U-shape pattern arises from the implied relationship between the control group's time trend and the time trend of potential outcomes for the treatment group.
+%Specifically, the simulation results indicate that the DGP suggests a temporal trend in potential outcomes for the treated group that exceeds that of the control group up to the 75th percentile, resulting in a positive bias.
+Specifically, the simulation results indicate that the QDiD-RIF estimates imply counterfactual quantiles that fall short of the true value up to the 75th percentile, leading to an overestimation of the effect. 
+Beyond this point, the relationship reverses, indicating a negative bias for percentiles above the 75th percentile.
+This pattern naturally becomes more pronounced with higher common trend intensities.
+%, since the DGP, as defined above, is such that the temporal trend in quantiles of the control group increases faster than the trend in potential outcomes for the treated observations from the 45th percentile onward. larger for higher quantiles, and ever more so for higher common trend intensities, $c$
+%Consequently, it leads to the pattern that, around the 75th percentile, the bias switches signs, resulting in a reverse U-shaped pattern that is more pronounced for larger common trend intensities.
+%???
+Moreover, the fact that the bias is quite small for low common trend intensities is due to the fact that for these cases the DDiD and QDiD assumptions become similar, as formally outlined in appendix \ref{app: diff QDiD DDiD}.
+
+
+
+Finally, the comparison of the RMSEs in figure \ref{fig: rmse comparison} reflects the findings from figure \ref{fig: bias comparison}, indicating that for the given DGP, the DDiD-RIF approach is best suited for estimating the QTT when there is a non-negligible common trend. 
+In contrast, the QDiD-RIF approach provides reliable results only for small common trend intensities. 
+Moreover, it is crucial to note that for the DGP considered, the pooled RIF approach is consistently outperformed by the DDiD-RIF approach in terms of RMSE, even when the distributions of sub-populations differ only moderately.
+%It must be noted that the pooled RIF approach is always outperformed in a RMSE sense by either of the two proposed approaches, underlining the structural shortcomings that have been formally outlined above. 
+Furthermore, the slightly higher RMSE of the DDiD-RIF approach at larger treatment intensities is due to its reliance solely on the $(D,T) = (1,1)$ sub-population to estimate the cdf's slope, leading to greater variance in the effects compared to the pooled RIF approach. 
+The pooled RIF approach, on the other hand, utilizes the entire pooled distribution, which in this case, is three times larger.

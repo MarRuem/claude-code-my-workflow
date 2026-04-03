@@ -1,0 +1,266 @@
+\renewcommand{\theequation}{B.\arabic{equation}}
+
+%As described in the latter section, the underlying assumptions can be framed in terms of unobservables that define the population of agents in a given group. 
+%While the QDiD approach required the population of agents to be the same in all subpopulations, the DDiD approach somewhat relaxed these assumptions such that some fraction of the population was allowed to differ either along over time or across groups.
+%
+%This notion of agents referring to the unobserved component in a potential outcome framework relates to the idea that conditional statements might actually make these assumptions more plausible in applied work. 
+%Ultimately, the framework introduced below will allow the common trend to be different for narrowly defined covariate cells.
+%Put differently, the claim of similar agents in sub-populations more becomes more credible, given that a potentially large set of covariates can be considered. 
+
+The outline in the main text focuses on the unconditional DiD case to concentrate on the RIF-inherent components that jeopardize a valid approximation of the QTT.
+Of course, in many applications, the common trend assumption can only be assumed to hold conditionally.
+In the following, the necessary assumptions for the DTT, as defined in \eqref{eq: did DTT}, to hold conditionally on a vector of covariates $X=x$ is detailed, as outlined in \cite{kim2021}.
+Moreover, a suitable reweighting technique is described that can be utilized in the DDiD- and QDiD-RIF approaches.
+Against the backdrop that RIF approaches have been combined with reweighting techniques in prior contributions in the context of detailed distributional decomposition techniques \citep{firpo2018}, employing a reweighting technique is straightforward when studying RIF-based DiD approaches.
+
+In the following, the formal results described in \cite{kim2021} are essentially paraphrased, replicated, and at points reformulated to suit the RIF approaches outlined in the main text.
+
+\textbf{Potential distributions under a conditional common trend assumption.}
+
+The proposed approach by \cite{kim2021} essentially extends the reweighting idea formulated in \cite{abadie2005}.
+The approach revolves around the notion of aligning the involved sub-populations in terms of observable covariates.
+To start with, consider the \textit{conditional} version of \eqref{eq: did common trend dtt}:
+\begin{align}
+\label{eq: kim2021 did cond DDiD}
+F_{Y_i^0 \given x, 11}(y) - F_{Y_i^0 \given x, 10}(y) = F_{Y_i^0 \given x, 01}(y) - F_{Y_i^0 \given x, 00}(y), \; y \in \mathcal{Y} \subset \mathbb{R}, \; x \in \mathcal{X} \subset \mathbb{R}^K.
+\end{align}
+Note that this conditional formulation allows for non-parallel potential outcome dynamics of different sub-populations in terms of $X=x$. 
+
+%As \cite{kim2021} state, if \eqref{eq: did cond DDiD kim2021} holds, then the common trend assumption must hold for all monotone transformations of the outcome variable, a result that has also been established in \cite{santanna2022}.
+%Beyond, as formally outlined in \cite{santanna2022}, the distributional DiD assumption implies its mean counterpart \eqref{eq: did - common trend assumption (conditional)} in a strengthened form with all monotone transformations of $y$ being allowed under Assumption \ref{ass: kim common trend DiD assumption}. 
+
+The second assumption required for identification is an overlapping support assumption, i.e., there must exist a $c > 0$ such that
+\begin{align}
+\label{eq: kim2021 did overlap support}
+c < \Prob[D_i = d, T_i = t \given X_i = x] < 1 - c, \; \forall x \in \mathcal{X} \subset \mathbb{R}^K,
+\end{align}
+ensuring that within each of the four sub-populations involved, there is a non-zero probability of finding observationally equivalent observations.
+Ultimately, this enables the reweighting of individuals.
+In the following, to simplify the notation, shorthand notation for the involved probability terms is introduced:
+\begin{align*}
+p_{dt}(x) &\equiv \Prob[D_i = d, T_i = t \given X_i = x], \quad 
+p_{dt} \equiv \Prob[D_i=d, T_i = t] .
+\end{align*}
+Given that four sub-populations are involved, it is necessary to be explicit about the sampling distribution.
+%In the contribution by \cite{abadie2005}, only time is allowed to affect the outcome variable, $y$, implying fixed covariates and a fixed share of treated/untreated individuals over time \citep[cf.,][Assumption 3.3]{abadie2005}.
+%Put differently, sub-populations in $T_i=0$ and $T_i=1$ must be equivalent in terms of the covariate endowments.
+%This assumption, however, is easily relaxed to allow for compositional changes over time as noted by \cite{kim2021}. 
+Regarding the sampling procedure, the conditional DiD framework formulated below requires repeated cross-sectional sampling \citep[cf.,][]{kim2021}.
+Specifically, conditional on $T_i= t$, with $t \in \lbrace 0, 1 \rbrace$, draws from the joint distribution $(Y_i, D_i, X_i)$ are assumed to be iid. 
+Ultimately, individuals are assumed to be drawn from the following mixture distribution: 
+\begin{align}
+\label{eq: kim2021 did sampling distribution}
+\hspace{-0.5cm}\nonumber P_M(Y_i \leq y, X_i \leq x, D_i = d, T_i = t) &= \lambda \cdot t \cdot \Prob[Y_i \leq y, X_i\leq x, D_i = d \given T_i = 1]
+\\
+\quad &+ (1-\lambda) (1-t) \Prob[Y_i \leq y, X_i\leq x, D_i = d \given T_i = 0],
+\end{align}
+with $\lambda \equiv \Prob[T_i = 1]$. 
+%In contrast to \cite{abadie2005}, it is not only the different observed outcome variable which is allowed to depend on time but all involved element (note that the condition $D_t=s, \; s \in \lbrace 0,1 \rbrace$, is maintained). 
+
+As shown in \cite{kim2021}, given \eqref{eq: kim2021 did cond DDiD}, \eqref{eq: kim2021 did overlap support}, and \eqref{eq: kim2021 did sampling distribution}, the counterfactual distribution of the treated in the absence of treatment can be recovered in terms of observable, and hence estimable, elements as follows (extensive proof below):
+\begin{align}
+\label{eq: kim - counterfactual distribution}
+F_{Y_i^0 \given 11}(y) = \EX \left[ \frac{p_{11}(x)}{p_{11}} \left( F_{Y_i \given x, 10}(y) + F_{Y_i \given x, 01}(y) - F_{Y_i \given x, 00}(y) \right) \right].
+\end{align}
+
+
+
+
+%Beside accommodating  identification, there might be situations in which one is genuinely interested in the treatment effect for certain socio-economic groups defined by $X_k$. 
+%The approach presented in \cite{abadie2005} allows to combine controlling for a potentially high-dimensional set of controls $X$ to accommodate the conditional common trend assumption with heterogeneous treatment effects by considering a suitable parametric model involving the distinct considerations of the treatment effect within covariate cells $X_k$.
+%Moreover, often one has no clear guidelines regarding which functional form of the involved covariates actually are useful for achieving identification -- something which is considered in a doubly robust machine learning approach in \cite{chang2020}.
+%The original approach by \cite{abadie2005} aims at overcoming the issue of the curse of dimensionality in the first stage by using a two-step weighting approach which is described in detail below. 
+
+%As suggested in \cite{kim2021}, one way to estimate the involved elements in \eqref{eq: kim - counterfactual distribution} is to use distribution regression techniques \citep{chernozhukov2013} which, however, would involve a model for the entire counterfactual distribution, which is unnecessary in case the interest lies in the treatment effect on specific distributional statistics like unconditional quantiles.
+%Thus, in principle, using the reweighted sub-populations in conjunction with a suitable RIF approach potentially circumvents the necessity to globally model the entire counterfactual cdf.
+
+%The proposed approaches below, however, do solely require the comparison of distributional statistics derived from suitably reweighted marginal distributions but will not require the explicit identification of the entire counterfactual cdf.
+%\footnote{For a graphical representation of the effect to be identified by a RIF-DiD approach, consider the graphical representation of the QDiD scenario examined in \citet[][Figure 4b, p.106]{mogstad2015}.}
+%Thus, exploiting the locality of the RIF approach, a two-stage procedure involving an inverse probabiltiy weighting approach is considered. 
+
+
+%In the second step, as wthe RIF approach can be used to identify 
+%Making use of a RIF approach, however, it is not necessary to globally identify the entire cdf. 
+%Rather, the fact that distributional statistics derived from a reweighted distribution can be easily identified by means of applying the RIF for $v(\cdot)$ to the reweighted sample is exploited. 
+%Ultimately, this procedure ensures identification of a distributional DiD effect under a conditional common trend assumption. 
+
+This result and the implied idea of reweighting sub-populations (see below) can be utilized in a RIF application, similar to the distributional decomposition approaches formulated in \cite{firpo2016} and \cite{firpo2018}. 
+Like a hybrid RIF decomposition, the proposed approach involves the isolated consideration of sub-populations and the corresponding reweighting of these groups. 
+Establishing this correspondence highlights that the proposed reweighting approach in the context of the DDiD- and QDiD-RIF approaches is readily implementable using well-established reweighting techniques.
+
+%To see how this approach involves a reweighting idea that is akin to approaches formulated in \cite{firpo2016} or \cite{firpo2018}, the following reformulation of the counterfactual cdf from \eqref{eq: kim - counterfactual distribution} is considered.
+% \footnote{Compare, for example, the reweighting factor in \citet[][equation (12)]{firpo2016}. The weighting factor stated there is defined to identify the cdf conditional on being treated by reweighting non-treated observations.}
+
+
+In the following, to facilitate readability, the simplified notation of \cite{kim2021} is used, i.e., define $D_{i1} \equiv (1-D_i) (1-T_i)$, $D_{i2} \equiv (1-D_i) T_i$, $D_{i3} \equiv D_i (1-T_i)$, and $D_{i0} \equiv D_i T_i$.
+Further, denote the conditional and unconditional propensities of belonging to group $j$ as $p_j(x) \equiv \Prob[D_{ij} = 1 \given X_i = x]$ and $p_j \equiv \Prob[D_{ij} = 1]$, respectively.
+Furthermore, denote the reweighted sub-population from group $D_{ij}$ to the treated group in the post-treatment period, $D_{i0}$, as $F_{Y_i^{11}\given D_{j}}(y)$.
+Using this notation, as noted in \cite{kim2021} and outlined explicitly below, the sub-populations in \eqref{eq: kim - counterfactual distribution} can be rewritten as follows:
+\begin{align}
+\label{eq: reweighted cdf for identifying cf alternative formulation}
+F_{Y_i^{11}\given D_{j}}(y) &= \int_{i\in j} F_{Y_i \given D_{j}, x} \; \omega_j(x) \; dF_{X_i \given D_{j}}, \quad \text{with} \quad \omega_j(x) \equiv \frac{p_0(x)}{p_j(x)} \; \frac{p_j}{p_0}.
+\end{align}
+Crucially, the resulting reweighting factors, $\omega_j(x)$, are structurally identical to those derived in \cite{dinardo1996}. Intuitively, the reweighting factors assign more weight to observations from the respective group $j$ that are similar, in terms of their covariate endowment, to observations in group 0 (large $p_0(x)$) and, at the same time, have a small probability of being observed in group $j$ (small $p_j(x)$). 
+The weights can be estimated using, for example, a multinomial logit model with $D_{i1}$ as the base group.\footnote{This is described in detail in \cite{kim2021}. See also below.}
+%This also implies that the `reweighted' cdf of group 0 is the actually observed cdf of this group. 
+%Note that the formulation in \eqref{eq: reweighted cdf for identifying cf alternative formulation} implies that instead of taking the expected value with respect to the mixture (pooled) distribution over all groups, the conditional statements imply only considering individuals $i \in j$.\footnote{
+%Note further that the slightly adjustment weighting factors $\omega_j(x_i)$ are of the same form as the reweighting factors described by, e.g., \citet[][$\Psi(X)$ on p.64/65]{fortin2011} in the context of decomposition techniques. 
+%Using these reweighted sub-populations, an alternative expression for \eqref{eq: kim - counterfactual distribution} ultimately reads as
+%\begin{align}
+%\label{eq: counterfactual distribution in terms of reweighted marginal distributions}
+%F_{y_i^0 \given 11}(y) = F_{y_i^{11} \given D_{i3}}(y) + \left( F_{y_i^{11} \given D_{i2}}(y) - F_{y_i^{11} \given D_{i1}}(y) \right).
+%\end{align}
+In summary, the advantage of this approach is its ability to align agents within a separate reweighting exercise, ensuring that agents are observationally similar. 
+%Ultimately, this enables a distributional DiD analysis if the common trend assumption holds only conditional on covariates, as in \eqref{eq: kim2021 did cond DDiD}.
+%Thus, in applications where covariates are available, it might become more credible to actually meet the assumptions of the respective approaches formulated in the latter section.
+
+
+
+%In cases where identification is achieved under an unconditional common trend assumption, the conditional statements for the weighting factors in \eqref{eq: reweighted cdf for identifying cf alternative formulation} actually nest the proposed weighting factors, resulting in the consideration of unweighted subpopulation specific cdf's in \eqref{eq: kim counterfactual distribution with reweighting idea}. 
+%This can easily be seen by recognizing that $p_0(x_i) = p_0$ and $p_j(x_i) = p_j$ such that $\omega_j = 1$ for all $j$ in \eqref{eq: reweighted cdf for identifying cf alternative formulation}, i.e. the involved elements \eqref{eq: reweighted cdf for identifying cf alternative formulation} cancel out such that one ends up comparing the actually observed subpopulation specific cdfs. 
+
+%The advantage of this sub-population specific formulation of the involved weighting factors is related to the fact that the approach proposed below in concerned with expected values of the respective RIF values. 
+%With the derived subpopulation specific formulation, estimates of the reweighted distributional statistics can be recovered in terms of a separate weighted average of the respective subpopulations.
+
+
+
+\textbf{Counterfactual distribution under a common trend assumption}
+
+The following is an extensive replication of the proof for identifying the counterfactual distribution as in \eqref{eq: kim - counterfactual distribution} suggested by \cite{kim2021}.
+
+\begin{proof}[Proof -- Identification of counterfactual distribution in post-treatment period.]
+In the following, all population quantities are with respect to the mixture distribution defined in \eqref{eq: kim2021 did sampling distribution}.
+Start by writing the unconditional distribution of the counterfactual potential outcome of treated individuals in the post-treatment period if they had not been treated as 
+\begin{align}
+\nonumber F_{Y_i^0 \given 11}(y) &= \Prob[Y_i^0 \leq y \given D_i =1, T_i = 1] = \Prob[Y_i^0 \leq y, D_i = 1, T_i = 1] \cdot \frac{1}{\Prob[D_i= 1 , T_i = 1]}
+\\
+\label{eq: proof distr did result} &=  \frac{1}{p_{11}} \cdot \EX \left[  \Prob[Y_i^0 \leq y, D_i = 1, T_i = 1  \given X_i=x] \right].
+\end{align}
+The inner probability can further be written as
+\begin{align*}
+\Prob[Y_i^0 \leq y, D_i = 1, T_i = 1  \given X_i = x] = \EX[ D_i \cdot T_i \cdot \indicator [Y_i^0 \leq y] \given X_i = x].
+\end{align*}
+Using this notation and using $\Prob[A \; \cap \; B \given X_i = x] = \Prob[A \given B, X_i = x] \cdot \Prob[ B \given X_i = x]$ one can write $\Prob[Y_i^0 \leq y, D_i = 1, T_i = 1  \given X_i = x]$ as
+\begin{align*}
+\EX[ D_i \cdot T_i \cdot \indicator [Y_i^0 \leq y] \given X_i = x] &=  \EX[ D_i \cdot T_i \cdot \indicator [Y_i^0 \leq y] \given X_i = x, D_i = 1, T_i = 1] 
+\\
+&\hspace{4cm} \cdot \Prob[D_i = 1, T_i = 1 \given X_i = x],
+\end{align*}
+or written in terms of probability operators: 
+\begin{align*}
+ \Prob[Y_i^0 \leq y, D_i = 1,T_i = 1  \given X_i = x] &= p_{11}(x) \cdot \Prob[Y_i^0 \leq y \given X_i = x, D_i = 1, T_i = 1] 
+\\
+&= p_{11}(x) \cdot F_{Y^0 \given x, 11}(y).
+\end{align*}
+Inserting this result into \eqref{eq: proof distr did result} yields
+\begin{align}
+\label{proof: potential outcome distr}
+ F_{Y_i^0 \given 11}(y) &= \EX \left[  \frac{p_{11}(x)}{p_{11}} \cdot F_{Y_i^0 \given x, 11}(y) \right].
+\end{align}
+Given \eqref{eq: kim2021 did overlap support}, the conditional propensity $p_{11}(x)$ is well defined. 
+Further, under the conditional common trend assumption from \eqref{eq: kim2021 did cond DDiD}, it follows that the RHS of \eqref{proof: potential outcome distr} can be written in terms of observable elements, i.e.
+\begin{align*}
+\nonumber F_{Y_i^0 \given 11}(y) &= \EX {\Bigg \lbrace} \frac{p_{11}(x)}{p_{11}} \underset{=F_{Y_i^0 \given x, 11}(y), \text{ by \eqref{eq: kim2021 did cond DDiD}}}{\underbrace{\left[ F_{Y_i \given x, 10}(y) + F_{Y_i \given x, 01}(y) - F_{Y_i \given x, 00}(y) \right]}} {\Bigg \rbrace},
+\end{align*}
+which completes the proof.
+\end{proof}
+
+
+\textbf{Reweighting by sub-populations}
+
+As described below, using the reweighting factors in the context of the DDiD- and QDiD-RIF approaches can be achieved by formulating sub-population-specific reweighting factors, $\omega_j(x)$, and running the unconditional analyses on the reweighted sample. 
+It is therefore particularly convenient to derive these sub-population-specific reweighting factors with which the entire sample can be adjusted \citep[compare procedures in][]{dinardo1996, firpo2018}.
+To reweight all individuals from the involved sub-populations separately, note that the sampling distribution, as in \eqref{eq: kim2021 did sampling distribution}, allows for changing compositions of groups over time.
+Thus, each of the four sub-populations needs to be reweighted such that the covariate endowment is similar to that of the treated observations in the post-treatment period.\footnote{Of course, the change in the covariate endowment over time must not be related to the treatment assignment, which would essentially make them `bad controls'.}
+
+To derive the sub-population specific reweighting factors, start by noting that each of the involved conditional distributions in \eqref{eq: kim - counterfactual distribution} can be written as
+\begin{align*}
+F_{Y_i \given x, D_{ij} = 1}(y) &= \EX[\indicator[Y_{i} \leq y] \given X_i = x, D_{ij} = 1] = \EX[D_{ij} \cdot \indicator[Y_{i} \leq y] \given X_i = x, D_{ij} = 1] 
+\\[2ex]
+&= \frac{\EX[D_{ij} \cdot \indicator[Y_{i} \leq y \given X_i = x]}{p_j(x)} ,
+\end{align*}
+where the second line is a consequence of $\EX[Z \cdot D_j \given X_i = x] = p_j(x) \cdot \EX[Z \cdot D_j \given D_j = 1, X_i = x]  + (1-p_j(x)) \cdot \EX[Z \cdot D_j \given D_j = 0, X_i = x]$, and since $\EX[Z \cdot D_j \given D_j = 0, X_i = x] = 0$ it follows that $(1/p_j(x)) \cdot\EX[Z \cdot D_j \given X_i = x] =  \EX[Z \cdot D_j \given D_j = 1,X_i = x] $, with $Z$ being some random variable.
+
+Using this, the counterfactual distribution from \eqref{eq: kim - counterfactual distribution} can be expressed as
+\begin{align}
+&\nonumber F_{Y_i^0\given 11}(y) = 
+\\
+\nonumber &\hspace{0.5cm}\EX {\Bigg\lbrace} \frac{p_0(x)}{p_0} \left( \frac{\EX[D_{i3} \cdot \indicator[Y_i \leq y] \given X_i = x]}{p_3(x)} + \frac{\EX[D_{i2} \cdot \indicator[Y_i \leq y] \given X_i = x]}{p_2(x)} \right. 
+\\
+\nonumber &\hspace{7.47cm}- \left. \frac{\EX[D_{i1} \cdot \indicator[Y_i \leq y] \given X_i = x]}{p_1(x)} \right) {\Bigg\rbrace}
+\\
+\nonumber &= \frac{1}{p_0} \left( \EX{\Bigg\lbrace} \EX \left[\frac{p_0(x)}{p_3(x)} \cdot D_{i3} \indicator[Y_i \leq y] \given X_i = x \right] + \EX \left[\frac{p_0(x)}{p_2(x)} \cdot D_{i2} \indicator[Y_i \leq y] \given X_i = x \right] \right.
+\\
+\nonumber &\hspace{7.47cm}- \left. \EX \left[\frac{p_0(x)}{p_1(x)} \cdot D_{i1} \indicator[Y_i \leq y] \given X_i = x \right]{\Bigg\rbrace}\right)
+\\
+ &=\frac{1}{p_0} \left( \EX \left[\frac{p_0(x)}{p_3(x)} \cdot D_{i3} \indicator[Y_i \leq y] \right] + \EX \left[\frac{p_0(x)}{p_2(x)} \cdot D_{i2} \indicator[Y_i \leq y] \right] - \EX \left[\frac{p_0(x)}{p_1(x)} \cdot D_{i1} \indicator[Y_i \leq y] \right] \right). \label{eq: kim counterfactual distribution with reweighting idea}
+\end{align}
+%Note that all population quantities are calcuated with respect to the mixture distribution defined in \eqref{eq: kim2021 did sampling distribution}.
+%It is often more convenient to express the counterfactual distribution separately in terms of the involved marginal distributions of the involved sub-populations.
+
+\pagebreak
+
+To ultimately express the counterfactual cdf in terms of a reweighting exercise that utilizes sub-population-specific weights, reconsider the $j$th reweighted cdf from \eqref{eq: kim counterfactual distribution with reweighting idea} separately:
+\begin{align}
+\nonumber F_{Y_i^{11}\given D_{j}}(y) &= \EX {\Bigg \lbrace} \frac{p_0(x)}{p_0} \frac{1}{p_j(x)} \cdot D_{ij} \indicator[Y_i \leq y] {\Bigg \rbrace} 
+\\
+\nonumber &= \EX {\Bigg \lbrace}  \frac{p_0(x)}{p_0} \frac{1}{p_j(x)} \cdot D_{ij} \indicator[Y_i \leq y] \given D_{j}  {\Bigg \rbrace} \cdot p_j
+\\
+\nonumber &= \EX{\Bigg \lbrace} \EX\left[ \frac{p_0(x)}{p_0} \frac{p_j}{p_j(x)}  \indicator[Y_i \leq y]  \given D_{j}, X_i = x \right] {\Bigg \rbrace} 
+\\
+\nonumber &= \EX{\Bigg \lbrace} \frac{p_0(x)}{p_0} \frac{p_j}{p_j(x)}  \EX\left[  \indicator[Y_i \leq y]  \given D_{j}, X_i = x \right] {\Bigg \rbrace}
+\\
+\nonumber &= \EX{\Bigg \lbrace} F_{Y \given D_{j}, x} \; \omega_j(x) {\Bigg \rbrace},
+\\
+\label{eq app: unconditional cdfs and reweighting factors}
+\implies F_{Y_i^{11}\given D_{j}}(y) &= \int_{i\in j} F_{Y_i \given D_{j}, x} \; \omega_j(x) \; dF_{X_i \given D_{j}}, \quad \text{with} \quad \omega_j(x) \equiv \frac{p_0(x)}{p_j(x)} \; \frac{p_j}{p_0},
+\end{align}
+where the second line is a consequence of $\EX[Z \cdot D_j] = p_j \cdot \EX[Z \cdot D_j \given D_j = 1]  + (1-p_j) \cdot \EX[Z \cdot D_j \given D_j = 0]$, and since $\EX[Z \cdot D_j \given D_j = 0] = 0$ it follows that $\EX[Z \cdot D_j] = p_j \cdot \EX[Z \cdot D_j \given D_j = 1] $, with $Z$ being some random variable.
+This makes it apparent that, given an appropriate model for the involved conditional cdf, $F_{Y \given D_{j}, x}$, the unconditional reweighted cdf could, for example, be obtained by means of distribution regression techniques involving the corresponding weights $\omega_j(x)$.\footnote{For example, in the case of a linear model for $F_{Y \given D_{j}, x}$ one would use a weighted least squares approach.}
+Regarding the estimation of the reweights, discrete choice models can be used \citep[][see below for a detailed description]{dinardo1996, cattaneo2010, kim2021}.
+This notation further facilitates the expression of reweighted distributional statistics using the corresponding RIF: 
+\begin{align}
+\label{eq: reweighted RIFs}
+v(F_{Y_i^{11}} \given D_{j}) = \int_{i\in j} \EX[RIF(Y_i; v, F_{Y_i^{11} \given D_{j}}(y)) \given X_i = x ] \; \omega_j(x) \; dF_{X_i\given D_{j}}.
+\end{align}
+This shows that the distributional statistic $v(\cdot)$ can be expressed by means of a simple weighted average using only observations from the respective sub-population.
+%
+%Using this notation for the involved sub-population specific reweighted marginal distributions, the implied counterfactual distribution for the treated absent treatment can be expressed as
+%\begin{align*}
+%F_{y_i^0 \given 11}(y) = F_{y_i^{11} \given D_{i3}}(y) + \left( F_{y_i^{11} \given D_{i2}}(y) - F_{y_i^{11} \given D_{i1}}(y) \right) .
+%\end{align*}
+
+
+\textbf{Estimation of involved elements}
+
+The reweighting factors can be easily estimated using multinomial logistic regression techniques \citep{dinardo1996, cattaneo2010, kim2021}. 
+Concretely, the weighting factors arise as 
+\begin{align*}
+\widehat{\omega_j}(x) = 
+\begin{cases}
+\frac{1}{\widehat{p_0}} &\quad \text{if} \; j=0
+\\
+\frac{\widehat{p_0}(x)}{\widehat{p_1}(x)} \cdot \frac{1}{\widehat{p_0}} &\quad \text{if} \; j=1
+\\
+\frac{\widehat{p_0}(x)}{\widehat{p_2}(x)} \cdot \frac{1}{\widehat{p_0}} &\quad \text{if} \; j=2
+\\
+\frac{\widehat{p_0}(x)}{\widehat{p_3}(x)} \cdot \frac{1}{\widehat{p_0}} &\quad \text{if} \; j=3,
+\end{cases}
+\end{align*}
+with the involved propensities being estimable via
+\begin{align*}
+\log \left( \frac{p_j(X_i)}{p_0(X_i)}\right) = R_K(X_i)' \gamma_{K,j} + error_i,
+\end{align*}
+with $R_K(X_i)$ being a vector of $K$ basis terms such as polynomials \citep[cf.,][]{kim2021}.
+
+
+\textbf{RIF-DiD and reweighting}
+
+In the case of the DDiD-RIF approach discussed above, the underlying reweighting idea corresponds to the one formulated in \eqref{eq: kim counterfactual distribution with reweighting idea}.
+While the formulation in \eqref{eq: kim counterfactual distribution with reweighting idea} implies a non-parametric construction of the cdf, estimating parameters from the saturated regression formulation, as implied by \eqref{eq: DDiD-RIF estimate}, using weighted least squares (WLS) with $\widehat{\omega}_j(x)$ as weights in the implied first-stage distribution regression, is a viable option.
+Note that the kernel density in the denominator of \eqref{eq: DDiD-RIF estimate} does not need to be adjusted since it exclusively concerns the distribution of the treated in the post-treatment period, which does not require reweighting.
+
+Regarding the corresponding reweighting scheme for the QDiD-RIF approach, note that \eqref{eq: reweighted RIFs} represents the suitably reweighted unconditional distributional statistic, $v(F_{Y_i^{11}} \given D_{j})$.
+Hence, using the reweighted compound RIFs as in \eqref{eq: linear projection did rifs} renders the reweighting approach feasible and easily implementable in the context of the QDiD-RIF approach as well.
+
+%In summary, the reweighting idea formulated in \cite{kim2021} involves suitably reweighting the sample so that all sub-populations are aligned with the treated group in the post-treatment period and running the unconditional DDiD-RIF and QDiD-RIF analyses using the reweighted sample.

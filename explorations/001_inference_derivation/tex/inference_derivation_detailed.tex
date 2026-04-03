@@ -1,0 +1,1175 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ─────────────────────────────────────────────────────────────────
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+\usepackage{natbib}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,shapes.geometric}
+\pgfplotsset{compat=1.18}
+
+\onehalfspacing
+
+% ── Custom commands (matching chapter3_complete.tex) ─────────────────────────
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\plim}{plim}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\QTT}{\mathrm{QTT}}
+\newcommand{\QTE}{\mathrm{QTE}}
+\newcommand{\DDiD}{\mathrm{DDiD}}
+\newcommand{\QDiD}{\mathrm{QDiD}}
+\newcommand{\DR}{\mathrm{DR}}
+\newcommand{\RIF}{\mathrm{RIF}}
+\newcommand{\IF}{\mathrm{IF}}
+\newcommand{\dlim}{\xrightarrow{d}}
+\newcommand{\plimconv}{\xrightarrow{p}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\given}{|}
+
+% ── Theorem environments ────────────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}[section]
+\newtheorem{definition}{Definition}[section]
+
+\numberwithin{equation}{section}
+
+\bibliographystyle{apalike}
+
+% ── Title ────────────────────────────────────────────────────────────────────
+% ── EXPLORATION 001 ─────────────────────────────────────────────────────────
+% Status:  First thoughts
+% Target:  Appendix in paper/Ruemmele2026_RIF_DiD.tex
+% Primary: explorations/001_inference_derivation/inference_derivation.md
+% Note:    "the main paper" = Ruemmele2026_RIF_DiD.tex (not "Chapter 3")
+% ─────────────────────────────────────────────────────────────────────────────
+
+\title{\textbf{Asymptotic Inference for the DDiD-RIF Estimator}\\[0.5em]
+\Large Exploration 001 — Candidate Appendix for Ruemmele (2026)}
+\author{}
+\date{}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\begin{document}
+% ═════════════════════════════════════════════════════════════════════════════
+\maketitle
+
+\begin{abstract}
+\noindent This document provides a detailed, self-contained derivation of the asymptotic theory for the Distribution Difference-in-Differences Recentered Influence Function (DDiD-RIF) estimator developed in the main paper (Ruemmele 2026). It is an \emph{exploration document} (Exploration 001) — the candidate content for a new appendix of the main paper. Every intermediate step of the proof of Theorem~3.1 is presented with full mathematical detail and intuitive commentary. The three building blocks---influence functions and the RIF, the Bahadur representation of sample quantiles, and Donsker-class empirical process theory---are developed from first principles before being assembled into the main result. Variance estimation (Corollary~3.1), cluster-robust inference (Lemma~3.1), and the approximation error characterization (Proposition~3.4) are derived step by step. The exposition is aimed at an econometrician audience familiar with asymptotic theory at the graduate level; concepts from empirical process theory that go beyond a standard curriculum are explained with intuition and examples.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}\label{sec:intro}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The DDiD-RIF estimator of the quantile treatment effect on the treated (QTT) is defined as
+\begin{equation}\label{eq:ddid_def}
+    \widehat{\widetilde{\QTT}}_\tau^{\DDiD}
+    = -\frac{\hat{\gamma}_\tau^{\DR}}{\hat{f}_{Y|11}(\hat{q}_{\tau|11})},
+\end{equation}
+where $\hat{\gamma}_\tau^{\DR}$ is the interaction coefficient from an OLS regression of the indicator $\ind[Y_i \leq \hat{q}_{\tau|11}]$ on a saturated $2 \times 2$ difference-in-differences (DiD) model, and $\hat{f}_{Y|11}(\hat{q}_{\tau|11})$ is a kernel density estimate evaluated at the sample quantile $\hat{q}_{\tau|11}$ of the treated post-treatment subpopulation.
+
+Deriving the asymptotic distribution of this estimator---and obtaining valid standard errors---requires navigating three technical complications:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Generated regressor.} The distribution regression uses the \emph{estimated} quantile $\hat{q}_{\tau|11}$ as a plug-in threshold. Since $\hat{q}_{\tau|11}$ is itself a random variable, replacing the true $q_{\tau|11}$ by its estimate introduces additional estimation uncertainty. Standard OLS standard errors, which treat $q_{\tau|11}$ as known, are generally incorrect. We need to derive a correction term.
+
+    \item \textbf{Non-standard density convergence.} The denominator $\hat{f}_{Y|11}(\hat{q}_{\tau|11})$ is a kernel density estimator, which converges at rate $(n_{11}h_n)^{1/2}$---slower than the $\sqrt{n}$ rate of $\hat{\gamma}_\tau^{\DR}$. A na\"ive multivariate delta method treating $\hat{\gamma}$ and $\hat{f}$ as jointly $\sqrt{n}$-normal would be incorrect.
+
+    \item \textbf{Non-differentiable indicator.} The indicator function $\ind[Y_i \leq q]$ is a step function---not differentiable in~$q$. This prevents a direct Taylor expansion for the generated regressor correction and requires tools from empirical process theory.
+\end{enumerate}
+
+The purpose of this document is to lay out every step of the derivation transparently, providing the intermediate calculations and intuition that are necessarily compressed in the parent paper. We develop each building block from first principles before assembling them into the main result.
+
+\paragraph{Roadmap.} Section~\ref{sec:setup} fixes notation. Section~\ref{sec:influence_functions} develops influence functions and the RIF. Section~\ref{sec:bahadur} derives the Bahadur representation. Section~\ref{sec:donsker} introduces Donsker classes. Section~\ref{sec:main_proof} presents the full proof of Theorem~3.1. Section~\ref{sec:variance} derives the variance estimator. Section~\ref{sec:cluster} extends to cluster-robust inference. Section~\ref{sec:approx} derives the approximation error bound.
+
+\paragraph{Key references.} The unconditional quantile regression framework is due to \citet{firpo2009unconditional}. The identifying assumption of common trends in population shares follows \citet{roth2023parallel}. The empirical process tools draw on \citet{vandervaart1998asymptotic}. Cluster-robust inference follows the recommendations of \citet{cameron2015practitioner}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Setup and notation}\label{sec:setup}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{The 2$\times$2 DiD setting}
+
+We observe $n$ independent draws $\{(Y_i, D_i, T_i)\}_{i=1}^n$, where $D_i \in \{0,1\}$ indicates treatment group membership, $T_i \in \{0,1\}$ indicates the time period, and $Y_i$ is the outcome. This creates four cells $(d,t)$ with subpopulation shares $p_{dt} = P(D_i = d, T_i = t) > 0$ and cell sizes $n_{dt} = \sum_{i=1}^n \ind[D_i = d, T_i = t]$, satisfying $n_{dt}/n \plimconv p_{dt}$.
+
+\subsection{Distribution regression}
+
+Define the design vector $W_i = (1, D_i, T_i, D_iT_i)'$ and the distribution regression parameter vector $\theta_\tau^{\DR} = (\alpha_\tau^{\DR}, \beta_\tau^{\DR}, \delta_\tau^{\DR}, \gamma_\tau^{\DR})'$ from
+\begin{equation}\label{eq:dist_reg}
+    \E\bigl[\ind[Y_i \leq q_{\tau|11}] \,\big|\, W_i\bigr] = W_i'\theta_\tau^{\DR}.
+\end{equation}
+The selector vector $e_4 = (0,0,0,1)'$ extracts $\gamma_\tau^{\DR} = e_4'\theta_\tau^{\DR}$, the interaction (DiD) coefficient. Define $\Sigma_W = \E[W_iW_i']$ and $\mu_{dt} = \E[W_i \mid D_i = d, T_i = t]$.
+
+In the saturated $2 \times 2$ model, $\gamma_\tau^{\DR}$ equals the cell-mean DiD:
+\begin{equation}\label{eq:gamma_cell_mean}
+    \gamma_\tau^{\DR}
+    = \bigl[F_{Y|11}(q_{\tau|11}) - F_{Y|10}(q_{\tau|11})\bigr]
+    - \bigl[F_{Y|01}(q_{\tau|11}) - F_{Y|00}(q_{\tau|11})\bigr].
+\end{equation}
+This is the treatment effect on the probability of falling below $q_{\tau|11}$---a ``population share'' effect.
+
+\subsection{The DDiD-RIF estimand}
+
+The DDiD-RIF estimand translates the population share effect into a quantile effect via the tangent-line mechanism:
+\begin{equation}\label{eq:ddid_estimand}
+    \widetilde{\QTT}_\tau^{\DDiD}
+    = -\frac{\gamma_\tau^{\DR}}{f_{Y|11}(q_{\tau|11})},
+\end{equation}
+where $f_{Y|11}(q_{\tau|11})$ is the density of $Y$ in the $(1,1)$ cell evaluated at $q_{\tau|11}$.
+
+\subsection{Two-step estimation}
+
+The estimator $\widehat{\widetilde{\QTT}}_\tau^{\DDiD}$ is computed via:
+\begin{enumerate}[label=(\roman*)]
+    \item \textbf{Step 1:} Compute $\hat{q}_{\tau|11}$ (sample $\tau$th quantile of the $(1,1)$ subsample). Run OLS of $\ind[Y_i \leq \hat{q}_{\tau|11}]$ on $W_i$ to obtain $\hat{\gamma}_\tau^{\DR}$.
+    \item \textbf{Step 2:} Estimate $\hat{f}_{Y|11}(\hat{q}_{\tau|11})$ via kernel density estimation on the $(1,1)$ subsample. Compute $\widehat{\widetilde{\QTT}}_\tau^{\DDiD} = -\hat{\gamma}_\tau^{\DR}/\hat{f}_{Y|11}(\hat{q}_{\tau|11})$.
+\end{enumerate}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Building Block 1: Influence functions and the RIF}\label{sec:influence_functions}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{The influence function: measuring sensitivity to a single observation}
+
+Let $v(F)$ be a statistical functional---a quantity that depends on the entire distribution $F$ of a random variable $Y$. Examples include the mean ($v(F) = \int y\, dF(y)$), the variance, and quantiles. The influence function measures how sensitive $v(F)$ is to the addition of a single observation at a particular value $y$.
+
+Formally, consider the \emph{contaminated distribution}
+\begin{equation}\label{eq:contamination}
+    F_\varepsilon(z) = (1 - \varepsilon)\, F(z) + \varepsilon\, \delta_y(z),
+\end{equation}
+where $\delta_y$ is a point mass at $y$ and $\varepsilon > 0$ is the contamination fraction. The influence function is the directional derivative of $v$ at $F$ in the direction $\delta_y - F$:
+\begin{equation}\label{eq:if_def}
+    \IF(y;\, v,\, F)
+    = \lim_{\varepsilon \downarrow 0}
+      \frac{v(F_\varepsilon) - v(F)}{\varepsilon}.
+\end{equation}
+
+\paragraph{Example: the mean.} For $v(F) = \mu = \int z\, dF(z)$, we have $v(F_\varepsilon) = (1-\varepsilon)\mu + \varepsilon y$, so $\IF(y; \mu, F) = y - \mu$. The influence function for the mean is simply the deviation from the mean---each observation contributes proportionally to its distance from $\mu$.
+
+\paragraph{Key property.} By construction, $\E[\IF(Y; v, F)] = 0$. This follows because the integral of the directional derivative against the base distribution vanishes.
+
+\subsection{The influence function for quantiles: a step-by-step derivation}\label{sec:if_quantile}
+
+For the $\tau$th quantile $q_\tau = \inf\{y : F(y) \geq \tau\}$, deriving the influence function requires more care because the quantile functional is defined implicitly via $F(q_\tau) = \tau$.
+
+\paragraph{Step 1: Contaminated CDF at a shifted quantile.} Under the contaminated distribution~\eqref{eq:contamination}, the $\tau$th quantile becomes $q_\tau(\varepsilon) = Q_\tau(F_\varepsilon)$. By definition, $F_\varepsilon(q_\tau(\varepsilon)) = \tau$, i.e.,
+\begin{equation}\label{eq:implicit}
+    (1 - \varepsilon)\, F(q_\tau(\varepsilon)) + \varepsilon\, \ind[y_0 \leq q_\tau(\varepsilon)] = \tau,
+\end{equation}
+where $y_0$ is the contamination point.
+
+\paragraph{Step 2: Implicit differentiation.} Differentiate~\eqref{eq:implicit} with respect to $\varepsilon$ and evaluate at $\varepsilon = 0$ (where $q_\tau(0) = q_\tau$). Using the chain rule:
+\begin{align}
+    &(1 - \varepsilon)\, f(q_\tau(\varepsilon))\, q_\tau'(\varepsilon) - F(q_\tau(\varepsilon)) + \ind[y_0 \leq q_\tau(\varepsilon)] = 0 \notag \\[0.3ex]
+    \Rightarrow\quad & f(q_\tau)\, q_\tau'(0) - F(q_\tau) + \ind[y_0 \leq q_\tau] = 0 \notag \\[0.3ex]
+    \Rightarrow\quad & q_\tau'(0) = \frac{F(q_\tau) - \ind[y_0 \leq q_\tau]}{f(q_\tau)} = \frac{\tau - \ind[y_0 \leq q_\tau]}{f(q_\tau)}. \label{eq:if_quantile_derived}
+\end{align}
+In the second line, we used $F(q_\tau) = \tau$. This gives us the influence function:
+\begin{equation}\label{eq:if_quantile}
+    \boxed{
+    \IF(y;\, q_\tau,\, F) = \frac{\tau - \ind[y \leq q_\tau]}{f(q_\tau)}.
+    }
+\end{equation}
+
+\paragraph{Interpretation.} The influence function for the quantile takes only two values:
+\begin{itemize}
+    \item If $y \leq q_\tau$: $\IF(y) = (\tau - 1)/f(q_\tau) < 0$. Adding mass below the current quantile pushes the quantile to the left (decreases it).
+    \item If $y > q_\tau$: $\IF(y) = \tau/f(q_\tau) > 0$. Adding mass above the current quantile pushes the quantile to the right.
+\end{itemize}
+The magnitude of the effect is inversely proportional to the density $f(q_\tau)$: where the density is high, the CDF is steep, and the quantile moves little in response to perturbation. Where the density is low (tails), the quantile is more sensitive.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+    \begin{axis}[
+        width=10cm, height=7cm,
+        xlabel={$y$}, ylabel={$F(y)$},
+        xmin=-2, xmax=6, ymin=0, ymax=1.1,
+        axis lines=left,
+        xtick=\empty, ytick=\empty,
+        clip=false,
+        title={How a point mass shifts the CDF and the quantile}
+    ]
+    % Base CDF
+    \addplot[blue!70!black, very thick, domain=-2:6, samples=150]
+        {1/(1+exp(-1.0*(x-2)))};
+    \node[blue!70!black, right] at (axis cs:5.5,0.95) {\small $F(y)$};
+
+    % Contaminated CDF (add mass at y0=0.5)
+    \addplot[red!60!black, thick, dashed, domain=-2:6, samples=150]
+        {0.9*1/(1+exp(-1.0*(x-2))) + 0.1*(x>=0.5)};
+    \node[red!60!black, right] at (axis cs:5.5,0.82) {\small $F_\varepsilon(y)$};
+
+    % tau line
+    \addplot[gray, dashed] coordinates {(-2,0.5) (6,0.5)};
+    \node[left, gray] at (axis cs:-2,0.5) {\small $\tau$};
+
+    % q_tau on base CDF
+    \addplot[gray, dashed] coordinates {(2,0) (2,0.5)};
+    \node[below] at (axis cs:2,0) {\small $q_\tau$};
+    \fill[blue!70!black] (axis cs:2,0.5) circle (2pt);
+
+    % q_tau(epsilon) on contaminated CDF - shifted left
+    \addplot[gray, dashed] coordinates {(1.55,0) (1.55,0.5)};
+    \node[below] at (axis cs:1.55,0) {\small $q_\tau(\varepsilon)$};
+    \fill[red!60!black] (axis cs:1.55,0.5) circle (2pt);
+
+    % Arrow showing quantile shift
+    \draw[-{Stealth}, thick, purple] (axis cs:2,0.15) -- (axis cs:1.55,0.15);
+    \node[purple, above] at (axis cs:1.775,0.15) {\small shift};
+
+    % Point mass location
+    \draw[-{Stealth}, thick, orange] (axis cs:0.5,0.68) -- (axis cs:0.5,0.38);
+    \node[orange, above] at (axis cs:0.5,0.7) {\small $y_0 < q_\tau$};
+
+    % Annotation
+    \node[text width=5cm, font=\small] at (axis cs:4.8,0.3) {Adding mass at $y_0 < q_\tau$\\ pushes the CDF up, shifting\\ the quantile to the left.};
+    \end{axis}
+\end{tikzpicture}
+\caption{The influence function mechanism for quantiles. Adding a point mass at $y_0 < q_\tau$ shifts the CDF upward in the interval $[y_0, q_\tau]$, causing the quantile to decrease. The magnitude of the shift is $\approx \varepsilon / f(q_\tau)$.}
+\label{fig:if_mechanism}
+\end{figure}
+
+\subsection{The Recentered Influence Function}
+
+\citet{firpo2009unconditional} define the recentered influence function (RIF) as
+\begin{equation}\label{eq:rif}
+    \RIF(y;\, q_\tau,\, F) = q_\tau + \IF(y;\, q_\tau,\, F)
+    = q_\tau + \frac{\tau - \ind[y \leq q_\tau]}{f(q_\tau)}.
+\end{equation}
+The ``recentering'' adds back the functional value, so that
+\begin{equation}
+    \E[\RIF(Y;\, q_\tau,\, F)] = q_\tau + \E[\IF(Y;\, q_\tau,\, F)] = q_\tau + 0 = q_\tau.
+\end{equation}
+This key property enables regression: projecting the RIF on covariates $X$ via OLS yields coefficients that capture the marginal effect of $X$ on the unconditional quantile $q_\tau$.
+
+\subsection{The tangent-line mechanism}\label{sec:tangent}
+
+The RIF coefficient for the DiD interaction in a 2$\times$2 model satisfies
+\begin{equation}\label{eq:tangent}
+    \widetilde{\QTT}_\tau^{\DDiD}
+    = -\frac{\gamma_\tau^{\DR}}{f_{Y|11}(q_{\tau|11})}
+    = \underbrace{\frac{\partial Q_\tau}{\partial F(q_\tau)}}_{\displaystyle -1/f(q_\tau)}
+    \cdot \underbrace{\gamma_\tau^{\DR}}_{\displaystyle \partial F(q_\tau)/\partial (D \times T)}.
+\end{equation}
+This is a chain rule: $\gamma_\tau^{\DR}$ measures how the DiD treatment shifts the CDF vertically at $q_{\tau|11}$, and $-1/f(q_{\tau|11})$ translates this vertical CDF shift into a horizontal quantile shift. Geometrically, $-1/f(q_\tau)$ is the slope of the tangent line to the quantile function $F^{-1}(\cdot)$ at the point $(\tau, q_\tau)$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+    \begin{axis}[
+        width=10cm, height=7cm,
+        xlabel={$\tau$}, ylabel={$F^{-1}(\tau) = q_\tau$},
+        xmin=0.05, xmax=0.95, ymin=-1, ymax=7,
+        axis lines=left,
+        xtick=\empty, ytick=\empty,
+        clip=false,
+        title={The tangent-line approximation}
+    ]
+    % Quantile function
+    \addplot[blue!70!black, very thick, domain=0.02:0.98, samples=150]
+        {3 - 1.8*ln((1-x)/x)};
+    \node[blue!70!black] at (axis cs:0.88,6.5) {\small $F^{-1}(\tau)$};
+
+    % Tangent at tau=0.5
+    \addplot[red!70!black, thick, dashed, domain=0.25:0.75]
+        {3 + (x-0.5)*1.8/(0.5*0.5)};
+    \node[red!70!black, rotate=55] at (axis cs:0.72,5.8) {\small tangent: slope $= 1/f(q_\tau)$};
+
+    % Point at tau
+    \fill[blue!70!black] (axis cs:0.5,3) circle (2.5pt);
+    \node[left] at (axis cs:0.5,3) {\small $(\tau, q_\tau)$};
+
+    % Dashed lines
+    \addplot[gray, dashed] coordinates {(0.05,3) (0.5,3)};
+    \addplot[gray, dashed] coordinates {(0.5,-1) (0.5,3)};
+
+    % gamma shift on horizontal axis
+    \draw[{Stealth}-{Stealth}, thick, orange] (axis cs:0.5,-0.5) -- (axis cs:0.62,-0.5);
+    \node[orange, below] at (axis cs:0.56,-0.5) {\small $\gamma^{\DR}$};
+
+    % Tangent prediction
+    \addplot[gray, dashed] coordinates {(0.62,-1) (0.62,{3 + 0.12*7.2})};
+
+    % QTT arrow
+    \draw[{Stealth}-{Stealth}, thick, purple] (axis cs:0.08,3) -- (axis cs:0.08,{3+0.12*7.2});
+    \node[purple, left] at (axis cs:0.08,{3+0.06*7.2}) {\small $\widetilde{\QTT}_\tau$};
+    \end{axis}
+\end{tikzpicture}
+\caption{The tangent-line mechanism. The population share shift $\gamma_\tau^{\DR}$ on the CDF (horizontal) axis is translated into a quantile shift $\widetilde{\QTT}_\tau$ on the vertical axis via the slope $1/f(q_\tau)$ of the tangent to $F^{-1}$ at $(\tau, q_\tau)$.}
+\label{fig:tangent_line}
+\end{figure}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Building Block 2: The Bahadur representation}\label{sec:bahadur}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The Bahadur representation is a fundamental result in mathematical statistics that linearizes the sample quantile. It is the key tool for deriving the influence function of the quantile estimator in our asymptotic theory.
+
+\subsection{Statement}
+
+\begin{theorem}[Bahadur representation]\label{thm:bahadur}
+Let $Y_1, \ldots, Y_n$ be iid with CDF $F$ and density $f$ satisfying $f(q_\tau) > 0$, and let $\hat{q}_\tau$ be the sample $\tau$th quantile. Then
+\begin{equation}\label{eq:bahadur}
+    \hat{q}_\tau - q_\tau
+    = \frac{1}{n}\sum_{i=1}^n
+      \frac{\tau - \ind[Y_i \leq q_\tau]}{f(q_\tau)}
+    + o_p(n^{-1/2}).
+\end{equation}
+\end{theorem}
+
+\paragraph{Why this matters.} The Bahadur representation says that the sample quantile behaves \emph{as if} it were a sample mean of iid random variables $(\tau - \ind[Y_i \leq q_\tau])/f(q_\tau)$. This is enormously useful because it allows us to apply the Central Limit Theorem directly to the sample quantile, even though the quantile is defined as an order statistic (the $\lceil n\tau \rceil$th smallest observation), which has a complex combinatorial structure.
+
+\subsection{Sketch of proof and intuition}\label{sec:bahadur_proof}
+
+The proof proceeds in four steps. Let $\hat{F}_n(y) = n^{-1}\sum_{i=1}^n \ind[Y_i \leq y]$ denote the empirical CDF.
+
+\paragraph{Step 1: Empirical CDF at the sample quantile.} By definition, the sample quantile $\hat{q}_\tau$ satisfies
+\begin{equation}
+    \hat{F}_n(\hat{q}_\tau) = \tau + O(n^{-1}),
+\end{equation}
+where the $O(n^{-1})$ term accounts for the discreteness of the empirical CDF (there are only $n$ possible values for $\hat{F}_n$).
+
+\paragraph{Step 2: Taylor expansion of $\hat{F}_n$ around $q_\tau$.} Since $\hat{F}_n$ is a step function, we use the population CDF $F$ for the smooth part. Write
+\begin{equation}
+    \hat{F}_n(\hat{q}_\tau)
+    = \hat{F}_n(q_\tau) + [F(\hat{q}_\tau) - F(q_\tau)] + [\hat{F}_n(\hat{q}_\tau) - F(\hat{q}_\tau)] - [\hat{F}_n(q_\tau) - F(q_\tau)].
+\end{equation}
+The first two terms are the ``signal''; the last two constitute the remainder.
+
+By the mean value theorem, $F(\hat{q}_\tau) - F(q_\tau) = f(\tilde{q})(\hat{q}_\tau - q_\tau)$ for some $\tilde{q}$ between $q_\tau$ and $\hat{q}_\tau$. Since $\hat{q}_\tau \plimconv q_\tau$ and $f$ is continuous, $f(\tilde{q}) \to f(q_\tau)$.
+
+\paragraph{Step 3: Bound the remainder.} The Glivenko--Cantelli theorem gives $\sup_y |\hat{F}_n(y) - F(y)| \plimconv 0$. Stronger results \citep[e.g.,][Thm.~19.3]{vandervaart1998asymptotic} yield the uniform rate~$O_p(n^{-1/2})$. Since $\hat{q}_\tau - q_\tau = O_p(n^{-1/2})$ and $f$ is Lipschitz, the remainder is~$o_p(n^{-1/2})$.
+
+\paragraph{Step 4: Solve for $\hat{q}_\tau - q_\tau$.} Combining Steps 1--3:
+\begin{align}
+    \tau + O(n^{-1})
+    &= \hat{F}_n(q_\tau) + f(q_\tau)\cdot(\hat{q}_\tau - q_\tau) + o_p(n^{-1/2}) \notag \\[0.3ex]
+    \hat{q}_\tau - q_\tau
+    &= \frac{\tau - \hat{F}_n(q_\tau)}{f(q_\tau)} + o_p(n^{-1/2})
+    = \frac{1}{n}\sum_{i=1}^n \frac{\tau - \ind[Y_i \leq q_\tau]}{f(q_\tau)} + o_p(n^{-1/2}).
+\end{align}
+This is precisely~\eqref{eq:bahadur}. The key insight is that the sample quantile is determined by where the empirical CDF crosses the level $\tau$, and the crossing point is approximately $[\tau - \hat{F}_n(q_\tau)]/f(q_\tau)$ away from $q_\tau$.
+
+\subsection{Rescaling to the full sample}\label{sec:rescaling}
+
+In our setting, $\hat{q}_{\tau|11}$ is computed from only the $(D,T) = (1,1)$ subsample of size $n_{11}$. Applying~\eqref{eq:bahadur} to this subsample:
+\begin{equation}
+    \hat{q}_{\tau|11} - q_{\tau|11}
+    = \frac{1}{n_{11}}\sum_{i:\, D_i=1,\, T_i=1}
+      \frac{\tau - \ind[Y_i \leq q_{\tau|11}]}{f_{Y|11}(q_{\tau|11})}
+    + o_p(n_{11}^{-1/2}).
+\end{equation}
+To express this in terms of the full sample, multiply and divide by $n$:
+\begin{equation}
+    \hat{q}_{\tau|11} - q_{\tau|11}
+    = \frac{n}{n_{11}} \cdot \frac{1}{n}\sum_{i=1}^n
+      \frac{\ind[D_i = 1, T_i = 1]}{1} \cdot
+      \frac{\tau - \ind[Y_i \leq q_{\tau|11}]}{f_{Y|11}(q_{\tau|11})}
+    + o_p(n^{-1/2}).
+\end{equation}
+Since $n/n_{11} \plimconv 1/p_{11}$, we can absorb this ratio into the expression:
+\begin{equation}\label{eq:bahadur_full}
+    \boxed{
+    \hat{q}_{\tau|11} - q_{\tau|11}
+    = \frac{1}{n}\sum_{i=1}^n \psi_i^q + o_p(n^{-1/2}),
+    }
+\end{equation}
+where the \emph{quantile influence function} is
+\begin{equation}\label{eq:psi_q}
+    \psi_i^q
+    = \frac{\ind[D_i = 1,\, T_i = 1]}{p_{11}}
+    \cdot \frac{\tau - \ind[Y_i \leq q_{\tau|11}]}{f_{Y|11}(q_{\tau|11})}.
+\end{equation}
+
+\paragraph{Properties of $\psi_i^q$.}
+\begin{enumerate}[label=(\alph*)]
+    \item $\psi_i^q = 0$ for all observations with $(D_i, T_i) \neq (1,1)$. This makes sense: the estimation uncertainty in the quantile $q_{\tau|11}$ originates exclusively from the treated post-treatment subsample.
+
+    \item $\E[\psi_i^q] = 0$. To verify:
+    \begin{align}
+        \E[\psi_i^q]
+        &= \E\left[\frac{\ind[D_i = 1, T_i = 1]}{p_{11}}
+           \cdot \frac{\tau - \ind[Y_i \leq q_{\tau|11}]}{f_{Y|11}(q_{\tau|11})}\right] \notag \\
+        &= \frac{1}{p_{11}} \cdot p_{11} \cdot
+           \frac{\tau - \E[\ind[Y_i \leq q_{\tau|11}] \mid D_i = 1, T_i = 1]}{f_{Y|11}(q_{\tau|11})}
+        = \frac{\tau - \tau}{f_{Y|11}(q_{\tau|11})} = 0.
+    \end{align}
+
+    \item $\E[(\psi_i^q)^2] = \tau(1-\tau)\big/(p_{11}\, f_{Y|11}(q_{\tau|11})^2)$. The variance is larger in the tails (where $\tau(1-\tau)$ is moderate but $f$ is small) and for smaller subpopulations (small $p_{11}$).
+\end{enumerate}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Building Block 3: Donsker classes and empirical process theory}\label{sec:donsker}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This section introduces the tools from empirical process theory needed to linearize the indicator function $\ind[Y_i \leq \hat{q}]$ around the population quantile $q$. This is the most technically demanding part of the proof, but the core idea is accessible.
+
+\subsection{The problem: linearizing a non-differentiable function}
+
+We need to evaluate the quantity
+\begin{equation}\label{eq:genreg_quantity}
+    \frac{1}{n}\sum_{i=1}^n W_i\bigl[\ind[Y_i \leq \hat{q}_{\tau|11}] - \ind[Y_i \leq q_{\tau|11}]\bigr].
+\end{equation}
+If $\ind[Y \leq q]$ were differentiable in $q$, we could Taylor-expand:
+\[
+    \ind[Y_i \leq \hat{q}] - \ind[Y_i \leq q]
+    \approx \frac{\partial}{\partial q}\ind[Y_i \leq q] \cdot (\hat{q} - q).
+\]
+But $\ind[Y \leq q]$ is a step function---its derivative is either zero (away from $q$) or undefined (at $q$). We cannot use a pointwise Taylor expansion.
+
+The way forward is to work with the \emph{population} counterpart rather than the individual-level expression. The key observation is that while $\ind[Y_i \leq q]$ is not smooth in $q$ for any fixed $i$, the \emph{average} $n^{-1}\sum_i \ind[Y_i \leq q] = \hat{F}_n(q)$ is close to $F(q)$, which \emph{is} smooth. The Donsker theorem makes this precise.
+
+\subsection{The uniform law of large numbers}
+
+A standard law of large numbers says that for a fixed function $g$, $n^{-1}\sum_i g(X_i) \to \E[g(X)]$. A \emph{uniform} law of large numbers says this convergence holds simultaneously for an entire class of functions $\mathcal{G}$:
+\begin{equation}
+    \sup_{g \in \mathcal{G}} \left|\frac{1}{n}\sum_{i=1}^n g(X_i) - \E[g(X)]\right| \to 0.
+\end{equation}
+This is strictly stronger than pointwise convergence: it says that no matter which function in $\mathcal{G}$ we evaluate, the sample average is close to its expectation.
+
+\subsection{Vapnik--Chervonenkis (VC) classes}
+
+Whether a uniform LLN holds depends on the ``complexity'' of the function class $\mathcal{G}$. The VC dimension provides a measure of this complexity for indicator functions.
+
+\begin{definition}[VC dimension, informal]
+The VC dimension of a collection of sets $\mathcal{C}$ is the largest number of points that can be ``shattered'' by $\mathcal{C}$---i.e., separated into all possible subsets using sets from $\mathcal{C}$.
+\end{definition}
+
+\paragraph{Example: half-lines.} Consider the class $\mathcal{C} = \{(-\infty, c] : c \in \mathbb{R}\}$ of half-lines on the real line. Given a single point $x_1$, we can separate it (choose $c > x_1$ to include it, or $c < x_1$ to exclude it). But given two points $x_1 < x_2$, we cannot include $x_2$ while excluding $x_1$---a half-line $(-\infty, c]$ that contains $x_2$ must also contain $x_1$. So the VC dimension is 1 (some sources say the VC \emph{index}, the smallest integer that cannot be shattered, is 2). The corresponding class of indicator functions $\{\ind[y \leq c] : c \in \mathbb{R}\}$ has VC index 2.
+
+\paragraph{Why VC dimension matters.} Classes with finite VC dimension have bounded complexity in a precise sense: the number of distinct patterns they can create on $n$ points grows polynomially in $n$, not exponentially. This ensures that uniform convergence holds.
+
+\subsection{The Donsker theorem}
+
+\begin{theorem}[Donsker theorem, informal]\label{thm:donsker}
+If $\mathcal{F}$ is a VC class with finite VC index and integrable envelope, then the empirical process $\sqrt{n}(\hat{P}_n - P)$ indexed by $\mathcal{F}$ converges weakly to a Gaussian process. In particular, the uniform convergence
+\begin{equation}
+    \sup_{f \in \mathcal{F}} \left|\frac{1}{n}\sum_{i=1}^n f(X_i) - \E[f(X)]\right| = O_p(n^{-1/2})
+\end{equation}
+holds. See \citet[][Theorem~19.14]{vandervaart1998asymptotic} for the formal statement.
+\end{theorem}
+
+\subsection{Application to the generated regressor problem}\label{sec:donsker_application}
+
+The function class we need is
+\begin{equation}\label{eq:vc_class}
+    \mathcal{F} = \bigl\{(y, d, t) \mapsto w_{dt} \cdot \ind[y \leq c] : c \in \mathcal{C}\bigr\},
+\end{equation}
+where $\mathcal{C}$ is a compact neighborhood of $q_{\tau|11}$ and $w_{dt}$ denotes the appropriate component of $W_i$ for cell $(d,t)$. This class inherits VC index 2 from the half-line indicator $\ind[y \leq c]$ (the multiplication by bounded $w_{dt}$ does not increase the VC dimension).
+
+By the Donsker theorem, the sample average converges to its population counterpart \emph{uniformly} over $c \in \mathcal{C}$:
+\begin{equation}
+    \sup_{c \in \mathcal{C}} \left|\frac{1}{n}\sum_{i=1}^n W_i \ind[Y_i \leq c]
+    - \E\bigl[W_i \ind[Y_i \leq c]\bigr]\right| = O_p(n^{-1/2}).
+\end{equation}
+
+Now, the population counterpart $\E[W_i \ind[Y_i \leq c]]$ \emph{is} smooth in $c$ (by Assumption~\ref{as:smoothness} in the parent paper). Its derivative with respect to $c$ is $\E[W_i f_{Y_i|D_i,T_i}(c)]$, which exists and is continuous. We can therefore apply a first-order Taylor expansion to the \emph{population} quantity:
+\begin{equation}
+    \E[W_i \ind[Y_i \leq \hat{q}]] - \E[W_i \ind[Y_i \leq q]]
+    = \E[W_i\, f_{Y_i|D_i,T_i}(q)] \cdot (\hat{q} - q) + o(|\hat{q} - q|).
+\end{equation}
+Combining the uniform convergence (sample $\approx$ population, uniformly in $c$) with this Taylor expansion yields:
+\begin{equation}\label{eq:donsker_result}
+    \boxed{
+    \frac{1}{n}\sum_{i=1}^n W_i\bigl[\ind[Y_i \leq \hat{q}] - \ind[Y_i \leq q]\bigr]
+    = \E\bigl[W_i\, f_{Y_i|D_i,T_i}(q_{\tau|11})\bigr] \cdot (\hat{q}_{\tau|11} - q_{\tau|11})
+    + o_p(n^{-1/2}).
+    }
+\end{equation}
+
+\paragraph{Intuition.} The fundamental theorem of calculus tells us that $P(Y \leq q + \Delta) - P(Y \leq q) = \int_q^{q+\Delta} f(y)\, dy \approx f(q) \cdot \Delta$ for small $\Delta$. The Donsker-class argument makes this rigorous at the sample level: it ensures that the sample average of $\ind[Y_i \leq q + \Delta] - \ind[Y_i \leq q]$ is well approximated by the population quantity $f(q) \cdot \Delta$, uniformly over small perturbations $\Delta$.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The main derivation: proof of Theorem 3.1}\label{sec:main_proof}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We now assemble the three building blocks to prove the asymptotic normality of the DDiD-RIF estimator. We restate the assumptions and theorem, then give the full three-step proof.
+
+\subsection{Assumptions}
+
+\begin{assumption}[Sampling]\label{as:sampling}
+The data $\{(Y_i, D_i, T_i)\}_{i=1}^n$ are independent and identically distributed.
+\end{assumption}
+
+\begin{assumption}[Smoothness]\label{as:smoothness}
+For each $(d,t)$, the conditional density $f_{Y|dt}(\cdot)$ exists, is continuous, and is Lipschitz continuous in a neighborhood of $q_{\tau|11}$. Moreover, $f_{Y|11}(q_{\tau|11}) > 0$.
+\end{assumption}
+
+\begin{assumption}[Quantile identification]\label{as:quantile}
+The $\tau$th quantile $q_{\tau|11}$ is the unique solution to $F_{Y|11}(q_{\tau|11}) = \tau$, with $\tau \in (0,1)$.
+\end{assumption}
+
+\begin{assumption}[Kernel]\label{as:kernel}
+The kernel function $K(\cdot)$ is symmetric, bounded, compactly supported, integrates to one, and satisfies $\int u^2 K(u)\, du < \infty$. The bandwidth $h_n \to 0$ with $n_{11}h_n \to \infty$.
+\end{assumption}
+
+\begin{assumption}[Moments]\label{as:moments}
+$\E[\|W_i\|^4] < \infty$, where $W_i = (1, D_i, T_i, D_iT_i)'$, and $\Sigma_W = \E[W_iW_i']$ is nonsingular. The subpopulation shares $p_{dt} = P(D_i = d, T_i = t) > 0$ for all $(d,t)$.
+\end{assumption}
+
+\paragraph{Discussion.}
+\begin{itemize}
+    \item Assumption~\ref{as:smoothness} (Lipschitz continuity) is slightly stronger than mere continuity of the density. The Lipschitz condition is needed for the Donsker-class linearization: it ensures that $\E[W_i \ind[Y_i \leq c]]$ has a well-behaved derivative in $c$, which is needed for the Taylor expansion in Section~\ref{sec:donsker_application}.
+    \item Assumption~\ref{as:kernel} governs the density estimator. The condition $n_{11}h_n \to \infty$ ensures that $\hat{f}_{Y|11}(\hat{q}_{\tau|11})$ is consistent (the effective sample size for density estimation grows). Combined with $h_n \to 0$, this gives the bias-variance tradeoff for kernel density estimation.
+    \item Assumption~\ref{as:moments} is standard. The fourth-moment condition ensures that the CLT remainder terms vanish at the required rate. Nonsingularity of $\Sigma_W$ is automatic when all four cells have positive probability ($p_{dt} > 0$).
+\end{itemize}
+
+\subsection{Statement of Theorem 3.1}
+
+\begin{theorem}[Asymptotic normality of the DDiD-RIF estimator]\label{thm:main}
+Under Assumptions~\ref{as:sampling}--\ref{as:moments}, as $n \to \infty$:
+\begin{align}
+    \sqrt{n}\left(\hat{\gamma}_\tau^{\DR} - \gamma_\tau^{\DR}\right)
+    &= \frac{1}{\sqrt{n}}\sum_{i=1}^n \psi_i + o_p(1)
+    \dlim N(0,\, \E[\psi_i^2]), \label{eq:gamma_asy} \\[0.5ex]
+    \sqrt{n}\left(\widehat{\widetilde{\QTT}}_\tau^{\DDiD} - \widetilde{\QTT}_\tau^{\DDiD}\right)
+    &\dlim N(0,\, V_\tau), \label{eq:qtt_asy}
+\end{align}
+where $V_\tau = f_{Y|11}(q_{\tau|11})^{-2} \cdot \E[\psi_i^2]$ and the influence function is
+\begin{equation}
+    \psi_i = \psi_i^{\gamma,\mathrm{OLS}} + \psi_i^{\gamma,\mathrm{adj}},
+\end{equation}
+with
+\begin{align}
+    \psi_i^{\gamma,\mathrm{OLS}}
+    &= e_4'\Sigma_W^{-1}W_i
+       \bigl(\ind[Y_i \leq q_{\tau|11}] - W_i'\theta_\tau^{\DR}\bigr), \label{eq:psi_ols} \\[0.5ex]
+    \psi_i^{\gamma,\mathrm{adj}}
+    &= e_4'\Sigma_W^{-1}
+       \underbrace{\left(\sum_{d,t} p_{dt}\, f_{Y|dt}(q_{\tau|11})\, \mu_{dt}\right)}_{=:\, A}
+       \cdot \psi_i^q, \label{eq:psi_adj} \\[0.5ex]
+    \psi_i^q
+    &= \frac{\ind[D_i = 1,\, T_i = 1]}{p_{11}}
+       \cdot \frac{\tau - \ind[Y_i \leq q_{\tau|11}]}{f_{Y|11}(q_{\tau|11})}. \label{eq:psi_q_thm}
+\end{align}
+\end{theorem}
+
+\subsection{Step 1: Quantile influence function}
+
+This step applies the Bahadur representation (Section~\ref{sec:bahadur}) to the sample quantile $\hat{q}_{\tau|11}$.
+
+By~\eqref{eq:bahadur_full}, we have
+\begin{equation}\label{eq:step1}
+    \hat{q}_{\tau|11} - q_{\tau|11}
+    = \frac{1}{n}\sum_{i=1}^n \psi_i^q + o_p(n^{-1/2}),
+\end{equation}
+with $\psi_i^q$ as in~\eqref{eq:psi_q_thm}. This representation will be substituted into the generated regressor correction in Step~2.
+
+\subsection{Step 2: OLS component and generated regressor correction}
+
+This is the central step of the proof. We derive the influence function of $\hat{\gamma}_\tau^{\DR}$, decomposing it into a standard OLS part and a correction for the generated regressor.
+
+\paragraph{Step 2a: The OLS estimator.} The OLS estimator from the distribution regression is
+\begin{equation}\label{eq:ols_est}
+    \hat{\theta}_\tau^{\DR}
+    = \left(\frac{1}{n}\sum_{i=1}^n W_i W_i'\right)^{-1}
+      \frac{1}{n}\sum_{i=1}^n W_i\, \ind[Y_i \leq \hat{q}_{\tau|11}].
+\end{equation}
+Extracting the interaction coefficient: $\hat{\gamma}_\tau^{\DR} = e_4'\hat{\theta}_\tau^{\DR}$.
+
+\paragraph{Step 2b: Decomposition of the indicator.} Write
+\begin{equation}\label{eq:indicator_decomp}
+    \ind[Y_i \leq \hat{q}_{\tau|11}]
+    = \underbrace{\ind[Y_i \leq q_{\tau|11}]}_{\text{infeasible (if }q\text{ known)}}
+    + \underbrace{\bigl[\ind[Y_i \leq \hat{q}_{\tau|11}] - \ind[Y_i \leq q_{\tau|11}]\bigr]}_{\text{generated regressor effect}}.
+\end{equation}
+This decomposes the feasible estimator into what we would compute if $q_{\tau|11}$ were known, plus a correction.
+
+\paragraph{Step 2c: The infeasible OLS component.} Substituting the first term of~\eqref{eq:indicator_decomp} into~\eqref{eq:ols_est}:
+\begin{equation}
+    \hat{\gamma}_\tau^{\DR,\text{infeasible}}
+    = e_4'\hat{\Sigma}_W^{-1} \frac{1}{n}\sum_{i=1}^n W_i\, \ind[Y_i \leq q_{\tau|11}].
+\end{equation}
+Standard OLS asymptotic theory gives the influence function representation:
+\begin{equation}\label{eq:ols_if}
+    \sqrt{n}\bigl(\hat{\gamma}_\tau^{\DR,\text{infeasible}} - \gamma_\tau^{\DR}\bigr)
+    = \frac{1}{\sqrt{n}}\sum_{i=1}^n \psi_i^{\gamma,\mathrm{OLS}} + o_p(1),
+\end{equation}
+where
+\begin{equation}
+    \psi_i^{\gamma,\mathrm{OLS}}
+    = e_4'\Sigma_W^{-1} W_i\,
+      \underbrace{\bigl(\ind[Y_i \leq q_{\tau|11}] - W_i'\theta_\tau^{\DR}\bigr)}_{\text{distribution regression residual}}.
+\end{equation}
+This is the familiar sandwich-formula influence function: the residual from the distribution regression, weighted by $\Sigma_W^{-1}W_i$.
+
+\paragraph{Step 2d: The generated regressor correction.} The second term of~\eqref{eq:indicator_decomp} contributes
+\begin{equation}\label{eq:genreg_term}
+    e_4'\hat{\Sigma}_W^{-1} \cdot
+    \frac{1}{n}\sum_{i=1}^n W_i
+    \bigl[\ind[Y_i \leq \hat{q}_{\tau|11}] - \ind[Y_i \leq q_{\tau|11}]\bigr].
+\end{equation}
+Applying the Donsker-class result~\eqref{eq:donsker_result} from Section~\ref{sec:donsker_application}:
+\begin{equation}\label{eq:genreg_linearized}
+    \frac{1}{n}\sum_{i=1}^n W_i
+    \bigl[\ind[Y_i \leq \hat{q}] - \ind[Y_i \leq q]\bigr]
+    = \E\bigl[W_i\, f_{Y_i|D_i,T_i}(q_{\tau|11})\bigr]
+    \cdot (\hat{q}_{\tau|11} - q_{\tau|11})
+    + o_p(n^{-1/2}).
+\end{equation}
+
+\paragraph{Step 2e: Computing the expectation.} The expectation $\E[W_i\, f_{Y_i|D_i,T_i}(q_{\tau|11})]$ is computed by conditioning on $(D_i, T_i)$:
+\begin{align}
+    \E\bigl[W_i\, f_{Y_i|D_i,T_i}(q_{\tau|11})\bigr]
+    &= \sum_{d,t} P(D_i\!=\!d, T_i\!=\!t) \cdot \E\bigl[W_i \mid D_i\!=\!d, T_i\!=\!t\bigr]
+       \cdot f_{Y|dt}(q_{\tau|11}) \notag \\
+    &= \sum_{d,t} p_{dt}\, f_{Y|dt}(q_{\tau|11})\, \mu_{dt}
+    =: A. \label{eq:A_def}
+\end{align}
+This vector $A$ is a $4 \times 1$ vector that combines information from \emph{all four cells}:
+\begin{itemize}
+    \item $p_{dt}$: the probability of being in cell $(d,t)$;
+    \item $f_{Y|dt}(q_{\tau|11})$: the density of the outcome in cell $(d,t)$ evaluated at the quantile of the $(1,1)$ cell;
+    \item $\mu_{dt}$: the conditional mean of the design vector for cell $(d,t)$.
+\end{itemize}
+
+\paragraph{Why do all four cells matter?} Because $\hat{q}_{\tau|11}$ replaces the true $q_{\tau|11}$ in the indicator $\ind[Y_i \leq \cdot]$ for \emph{every} observation $i = 1, \ldots, n$, regardless of which cell that observation belongs to. An observation in the $(0,0)$ cell also has its indicator shifted when the threshold changes from $q$ to $\hat{q}$.
+
+\paragraph{Step 2f: Substituting the Bahadur representation.} Substitute~\eqref{eq:step1} into~\eqref{eq:genreg_linearized}:
+\begin{align}
+    \text{expression~\eqref{eq:genreg_term}}
+    &= e_4'\Sigma_W^{-1} \cdot A
+       \cdot \left(\frac{1}{n}\sum_{i=1}^n \psi_i^q\right)
+       + o_p(n^{-1/2}) \notag \\
+    &= \frac{1}{n}\sum_{i=1}^n
+       \underbrace{e_4'\Sigma_W^{-1}\, A \cdot \psi_i^q}_{= \psi_i^{\gamma,\mathrm{adj}}}
+       + o_p(n^{-1/2}). \label{eq:adj_result}
+\end{align}
+
+\paragraph{Step 2g: Combining OLS and adjustment.} From~\eqref{eq:ols_if} and~\eqref{eq:adj_result}:
+\begin{equation}\label{eq:combined}
+    \sqrt{n}\bigl(\hat{\gamma}_\tau^{\DR} - \gamma_\tau^{\DR}\bigr)
+    = \frac{1}{\sqrt{n}}\sum_{i=1}^n
+      \underbrace{\bigl(\psi_i^{\gamma,\mathrm{OLS}} + \psi_i^{\gamma,\mathrm{adj}}\bigr)}_{=\, \psi_i}
+    + o_p(1).
+\end{equation}
+
+\paragraph{Step 2h: Applying the CLT.} Since $\E[\psi_i] = 0$ (both components have zero mean) and $\E[\psi_i^2] < \infty$ (by Assumption~\ref{as:moments}), the Lindeberg--L\'evy Central Limit Theorem gives:
+\begin{equation}
+    \frac{1}{\sqrt{n}}\sum_{i=1}^n \psi_i \dlim N(0,\, \E[\psi_i^2]).
+\end{equation}
+This establishes~\eqref{eq:gamma_asy}.
+
+\subsection{Step 3: From $\hat{\gamma}_\tau^{\DR}$ to $\widehat{\widetilde{\QTT}}_\tau^{\DDiD}$ via Slutsky's theorem}
+
+The DDiD-RIF estimator is $\widehat{\widetilde{\QTT}}_\tau = -\hat{\gamma}_\tau^{\DR}/\hat{f}_{Y|11}(\hat{q}_{\tau|11})$. We need to divide the asymptotically normal $\hat{\gamma}_\tau^{\DR}$ by the density estimator $\hat{f}_{Y|11}(\hat{q}_{\tau|11})$.
+
+\paragraph{Step 3a: Consistency of the density estimator.} Under Assumptions~\ref{as:smoothness} and~\ref{as:kernel}:
+\begin{equation}\label{eq:density_consistency}
+    \hat{f}_{Y|11}(\hat{q}_{\tau|11}) \plimconv f_{Y|11}(q_{\tau|11}) > 0.
+\end{equation}
+This follows from the triangle inequality:
+\begin{equation}
+    |\hat{f}(\hat{q}) - f(q)|
+    \leq \underbrace{|\hat{f}(\hat{q}) - f(\hat{q})|}_{\to 0\text{ (KDE consistency)}}
+    + \underbrace{|f(\hat{q}) - f(q)|}_{\to 0\text{ (continuity of }f\text{, consistency of }\hat{q})}.
+\end{equation}
+The first term vanishes by the standard consistency of kernel density estimators (requiring $h_n \to 0$ and $n_{11}h_n \to \infty$). The second term vanishes by the continuity of $f$ (Assumption~\ref{as:smoothness}) and the consistency of $\hat{q}_{\tau|11}$.
+
+\paragraph{Step 3b: Slutsky's theorem.} Slutsky's theorem states: if $X_n \dlim X$ and $Y_n \plimconv c$ with $c \neq 0$, then $X_n/Y_n \dlim X/c$. Applying this with $X_n = \sqrt{n}(\hat{\gamma} - \gamma)$ and $Y_n = \hat{f}_{Y|11}(\hat{q}_{\tau|11})$:
+\begin{align}
+    \sqrt{n}\Bigl(\widehat{\widetilde{\QTT}}_\tau - \widetilde{\QTT}_\tau\Bigr)
+    &= \frac{-1}{\hat{f}_{Y|11}(\hat{q}_{\tau|11})}
+       \cdot \sqrt{n}(\hat{\gamma}_\tau^{\DR} - \gamma_\tau^{\DR})
+       + o_p(1) \notag \\
+    &\dlim N(0,\, V_\tau), \label{eq:slutsky_result}
+\end{align}
+with
+\begin{equation}
+    V_\tau = f_{Y|11}(q_{\tau|11})^{-2} \cdot \E[\psi_i^2].
+\end{equation}
+This establishes~\eqref{eq:qtt_asy} and completes the proof. \qed
+
+\paragraph{Why doesn't the density contribute to the influence function?}
+
+This is a subtle but important point. The density estimator $\hat{f}_{Y|11}(\hat{q}_{\tau|11})$ converges at rate $(n_{11}h_n)^{1/2}$, which is \emph{slower} than $\sqrt{n}$ (since $h_n \to 0$). This means:
+
+\begin{enumerate}
+    \item The density estimator is \emph{not} $\sqrt{n}$-consistent. A na\"ive application of the multivariate delta method would treat $(\hat{\gamma}, \hat{f})'$ as jointly $\sqrt{n}$-normal and derive the variance of their ratio. But $\hat{f}$ is not $\sqrt{n}$-normal, so this approach is invalid.
+
+    \item In Slutsky's theorem, $\hat{f}$ enters as a \emph{probability limit}, not as a distributional limit. The variance of $\hat{f}$ is irrelevant---only its limiting value $f > 0$ matters.
+
+    \item Concretely, if we were to include a density term in the influence function, the resulting variance estimator would depend on the bandwidth $h_n$---a tuning parameter. This would conflate genuine estimation uncertainty (which shrinks at rate $\sqrt{n}$) with a tuning choice.
+\end{enumerate}
+
+The density therefore enters the asymptotic variance \emph{only} as a deterministic scaling factor $f^{-2}$, not as a source of stochastic variability.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, minimum width=2.5cm, minimum height=0.9cm,
+                align=center, font=\small},
+    arr/.style={-{Stealth[length=3mm]}, thick},
+    note/.style={font=\footnotesize, text width=3cm, align=center},
+    scale=0.85, transform shape
+]
+% Data
+\node[box, fill=gray!15] (data) at (0,0) {Data\\$(Y_i, D_i, T_i)_{i=1}^n$};
+
+% Quantile
+\node[box, fill=blue!15] (qhat) at (4.5,0) {$\hat{q}_{\tau|11}$\\(Bahadur: $\psi_i^q$)};
+
+% Distribution regression
+\node[box, fill=orange!15] (gamma) at (9.5,1.5) {$\hat{\gamma}_\tau^{\DR}$\\(OLS + correction)};
+
+% Kernel density
+\node[box, fill=green!15] (fhat) at (9.5,-1.5) {$\hat{f}_{Y|11}(\hat{q})$\\(kernel density)};
+
+% QTT
+\node[box, fill=red!15, minimum width=3.5cm] (qtt) at (14.5,0)
+    {$\widehat{\widetilde{\QTT}}_\tau$\\$= -\hat{\gamma}/\hat{f}$};
+
+% Arrows
+\draw[arr] (data) -- (qhat);
+\draw[arr] (qhat) -- (gamma) node[note, midway, above, yshift=3mm]
+    {generated\\regressor\\problem};
+\draw[arr] (qhat) -- (fhat);
+\draw[arr] (gamma) -- (qtt);
+\draw[arr] (fhat) -- (qtt);
+
+% IF annotations
+\draw[decorate, decoration={brace, amplitude=5pt, raise=3pt}]
+    (gamma.north east) -- (gamma.north west)
+    node[midway, above=8pt, font=\footnotesize, orange!70!black]
+    {$\psi_i^{\gamma,\text{OLS}} + \psi_i^{\gamma,\text{adj}}$: contributes to IF};
+
+\draw[decorate, decoration={brace, amplitude=5pt, mirror, raise=3pt}]
+    (fhat.south east) -- (fhat.south west)
+    node[midway, below=8pt, font=\footnotesize, green!50!black]
+    {Slutsky: \textbf{no} IF contribution};
+
+% Variance box
+\node[box, fill=red!8, dashed, minimum width=5cm] (var) at (14.5,-2.5)
+    {$V_\tau = f^{-2}\cdot\E[\psi_i^2]$\\density only as scaling};
+\draw[arr, dashed] (qtt) -- (var);
+\end{tikzpicture}
+\caption{Information flow in the asymptotic theory. The estimated quantile $\hat{q}_{\tau|11}$ feeds into both the distribution regression (where it creates a generated regressor problem, captured by $\psi_i^{\gamma,\mathrm{adj}}$) and the kernel density estimator (where its effect vanishes asymptotically via Slutsky's theorem).}
+\label{fig:info_flow}
+\end{figure}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Variance estimation: Corollary 3.1}\label{sec:variance}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Theorem~\ref{thm:main} provides the asymptotic variance $V_\tau = f_{Y|11}(q_{\tau|11})^{-2}\E[\psi_i^2]$ in terms of population quantities. To construct confidence intervals, we need a consistent estimator $\hat{V}_\tau$.
+
+\subsection{The plug-in principle}
+
+The natural approach is to replace every population quantity in $V_\tau$ with its sample analogue. The continuous mapping theorem guarantees that if each component is consistently estimated, the plug-in variance estimator is also consistent.
+
+\begin{corollary}[Consistent variance estimator]\label{cor:variance}
+Under the conditions of Theorem~\ref{thm:main}, a consistent estimator of $V_\tau$ is
+\begin{equation}\label{eq:var_hat}
+    \hat{V}_\tau
+    = \frac{1}{\hat{f}_{Y|11}(\hat{q}_{\tau|11})^2}
+    \cdot \frac{1}{n}\sum_{i=1}^n \hat{\psi}_i^2,
+\end{equation}
+where $\hat{\psi}_i = \hat{\psi}_i^{\gamma,\mathrm{OLS}} + \hat{\psi}_i^{\gamma,\mathrm{adj}}$ with
+\begin{align}
+    \hat{\psi}_i^{\gamma,\mathrm{OLS}}
+    &= e_4'\hat{\Sigma}_W^{-1} W_i
+       \bigl(\ind[Y_i \leq \hat{q}_{\tau|11}] - W_i'\hat{\theta}_\tau^{\DR}\bigr), \label{eq:psi_ols_hat} \\[0.3ex]
+    \hat{\psi}_i^{\gamma,\mathrm{adj}}
+    &= e_4'\hat{\Sigma}_W^{-1}
+       \left(\sum_{d,t}\hat{p}_{dt}\,\hat{f}_{Y|dt}(\hat{q}_{\tau|11})\,\hat{\mu}_{dt}\right)
+       \cdot \hat{\psi}_i^q, \label{eq:psi_adj_hat} \\[0.3ex]
+    \hat{\psi}_i^q
+    &= \frac{\ind[D_i = 1, T_i = 1]}{\hat{p}_{11}}
+       \cdot \frac{\tau - \ind[Y_i \leq \hat{q}_{\tau|11}]}{\hat{f}_{Y|11}(\hat{q}_{\tau|11})}. \label{eq:psi_q_hat}
+\end{align}
+\end{corollary}
+
+\subsection{Implementation recipe}
+
+Computing $\hat{V}_\tau$ requires the following quantities, all of which are straightforward sample analogues:
+
+\begin{enumerate}
+    \item \textbf{Design matrix:} $\hat{\Sigma}_W = n^{-1}\sum_{i=1}^n W_iW_i'$. This is a $4 \times 4$ matrix.
+
+    \item \textbf{Distribution regression coefficients:} $\hat{\theta}_\tau^{\DR} = \hat{\Sigma}_W^{-1}\, n^{-1}\sum_i W_i\, \ind[Y_i \leq \hat{q}_{\tau|11}]$.
+
+    \item \textbf{Cell shares:} $\hat{p}_{dt} = n_{dt}/n$ for each $(d,t)$.
+
+    \item \textbf{Cell-specific design means:} $\hat{\mu}_{dt} = n_{dt}^{-1}\sum_{i \in (d,t)} W_i$.
+
+    \item \textbf{Cell-specific densities at the common evaluation point:} $\hat{f}_{Y|dt}(\hat{q}_{\tau|11})$ for each of the four cells $(d,t) \in \{(0,0), (0,1), (1,0), (1,1)\}$, all evaluated at $\hat{q}_{\tau|11}$. Each density is estimated using a kernel density estimator on the observations from cell $(d,t)$.
+
+    \item \textbf{Assemble influence functions:} For each $i = 1, \ldots, n$, compute $\hat{\psi}_i^{\mathrm{OLS}}$, $\hat{\psi}_i^q$, $\hat{\psi}_i^{\mathrm{adj}}$, and $\hat{\psi}_i = \hat{\psi}_i^{\mathrm{OLS}} + \hat{\psi}_i^{\mathrm{adj}}$.
+
+    \item \textbf{Variance:} $\hat{V}_\tau = \hat{f}_{Y|11}(\hat{q}_{\tau|11})^{-2} \cdot n^{-1}\sum_i \hat{\psi}_i^2$.
+\end{enumerate}
+
+\subsection{Confidence intervals}
+
+An asymptotically valid $(1-\alpha)$ confidence interval for $\widetilde{\QTT}_\tau^{\DDiD}$ is
+\begin{equation}\label{eq:ci}
+    \widehat{\widetilde{\QTT}}_\tau^{\DDiD}
+    \pm z_{1-\alpha/2}\, \sqrt{\hat{V}_\tau/n},
+\end{equation}
+where $z_{1-\alpha/2}$ is the $(1-\alpha/2)$th quantile of the standard normal distribution (e.g., $z_{0.975} = 1.96$ for a 95\% CI).
+
+\subsection{Efficiency for multiple quantiles}
+
+When computing the variance at multiple quantile indices $\tau_1, \ldots, \tau_J$, substantial computational savings are available:
+\begin{itemize}
+    \item $\hat{\Sigma}_W$ and $\hat{\Sigma}_W^{-1}$ are computed once (they do not depend on $\tau$).
+    \item Cell bandwidths for the kernel density estimator can be computed once per cell and reused across quantiles (only the evaluation point $\hat{q}_{\tau|11}$ changes).
+    \item The cell shares $\hat{p}_{dt}$ and design means $\hat{\mu}_{dt}$ are $\tau$-invariant.
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Cluster-robust inference: Lemma 3.1}\label{sec:cluster}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In many applications, observations are not independent. For example, in the EITC application of the parent paper, individuals are clustered within states, and state-level policy variation may induce within-state correlation. This section extends the asymptotic theory to allow for within-cluster dependence.
+
+\subsection{Setup}
+
+\begin{assumption}[Clustering]\label{as:cluster}
+Observations are grouped into $C$ clusters $\mathcal{I}_1, \ldots, \mathcal{I}_C$ with $|\mathcal{I}_c| = n_c$ and $\sum_c n_c = n$. Observations are independent across clusters but may exhibit arbitrary dependence within clusters. $C \to \infty$ as $n \to \infty$.
+\end{assumption}
+
+This replaces Assumption~\ref{as:sampling} (iid). Independence holds at the cluster level, not the observation level.
+
+\subsection{Key idea: aggregate to the cluster level}
+
+The influence function representation from Theorem~\ref{thm:main} still holds under clustering---the Donsker-class argument extends to the clustered setting as long as the number of independent clusters $C \to \infty$ \citep[][Ch.~4]{hansen2022econometrics}.
+
+Define the \emph{cluster-level influence function}:
+\begin{equation}\label{eq:cluster_psi}
+    \Psi_c = \sum_{i \in \mathcal{I}_c} \psi_i
+    = \sum_{i \in \mathcal{I}_c}
+      \bigl(\psi_i^{\gamma,\mathrm{OLS}} + \psi_i^{\gamma,\mathrm{adj}}\bigr).
+\end{equation}
+The $\Psi_c$'s are \emph{independent} across clusters (by Assumption~\ref{as:cluster}), even though the $\psi_i$'s within a cluster may be correlated.
+
+\subsection{Variance across clusters}
+
+By independence of the cluster-level sums:
+\begin{equation}
+    \Var\left(\frac{1}{\sqrt{n}}\sum_{c=1}^C \Psi_c\right)
+    = \frac{1}{n}\sum_{c=1}^C \E[\Psi_c^2].
+\end{equation}
+The CLT applies to the $\Psi_c$'s. Since the clusters may have different sizes and distributions, we use the \emph{Lindeberg--Feller CLT for triangular arrays}: if the Lindeberg condition holds (ensured by the moment condition in Assumption~\ref{as:moments} combined with bounded cluster sizes), then
+\begin{equation}
+    \frac{1}{\sqrt{n}}\sum_{c=1}^C \Psi_c \dlim N\left(0,\, \frac{1}{n}\sum_{c=1}^C \E[\Psi_c^2]\right).
+\end{equation}
+
+\subsection{The cluster-robust variance estimator}
+
+\begin{lemma}[Cluster-robust variance]\label{lem:cluster}
+Under Assumptions~\ref{as:smoothness}--\ref{as:moments} and~\ref{as:cluster}:
+\begin{equation}
+    \sqrt{n}\Bigl(\widehat{\widetilde{\QTT}}_\tau^{\DDiD} - \widetilde{\QTT}_\tau^{\DDiD}\Bigr)
+    \dlim N(0,\, V_\tau^{\mathrm{cl}}),
+\end{equation}
+with consistent estimator
+\begin{equation}\label{eq:var_cluster}
+    \boxed{
+    \hat{V}_\tau^{\mathrm{cl}}
+    = \frac{1}{\hat{f}_{Y|11}(\hat{q}_{\tau|11})^2}
+    \cdot \frac{C}{C-1}
+    \cdot \frac{n-1}{n-4}
+    \cdot \frac{1}{n}\sum_{c=1}^C \hat{\Psi}_c^2,
+    }
+\end{equation}
+where $\hat{\Psi}_c = \sum_{i \in \mathcal{I}_c}(\hat{\psi}_i^{\gamma,\mathrm{OLS}} + \hat{\psi}_i^{\gamma,\mathrm{adj}})$.
+\end{lemma}
+
+\subsection{The finite-sample corrections}
+
+The two correction factors in~\eqref{eq:var_cluster} improve finite-sample performance:
+
+\paragraph{$C/(C-1)$ --- Bessel's correction for clusters.} This is analogous to the $n/(n-1)$ correction in the sample variance formula. Using $\hat{\Psi}_c$ (computed with estimated parameters) rather than $\Psi_c$ (population parameters) introduces a downward bias. The factor $C/(C-1)$ corrects for this bias, and is exact in the homoskedastic case.
+
+\paragraph{$(n-1)/(n-4)$ --- HC1-type correction.} The distribution regression has 4 parameters $(\alpha, \beta, \delta, \gamma)$, so we lose 4 degrees of freedom. The HC1-type correction $n/(n-k)$ with $k = 4$ gives $(n-1)/(n-4)$ (the slight discrepancy from the textbook $n/(n-4)$ arises from combining with the cluster correction; see \citet{cameron2015practitioner}).
+
+\subsection{A critical implementation detail: the divisor}
+
+\begin{remark}[The $n$ vs.\ $C$ divisor]\label{rem:divisor}
+In~\eqref{eq:var_cluster}, the sum of squared cluster-level influence functions $\sum_c \hat{\Psi}_c^2$ is divided by $n$ (total observations), \textbf{not} by $C$ (number of clusters).
+
+This distinction is important. A natural but incorrect implementation would use $\texttt{mean}(\hat{\Psi}_c^2) = C^{-1}\sum_c \hat{\Psi}_c^2$, which divides by $C$. The correct formula uses $n^{-1}\sum_c \hat{\Psi}_c^2$.
+
+The error inflates standard errors by a factor of $\sqrt{n/C}$. In the EITC application ($n = 50{,}512$ individuals, $C = 51$ states), this factor is $\sqrt{50{,}512/51} \approx 31$---a catastrophic overestimation of the standard errors.
+
+The $1/n$ divisor arises naturally from the variance calculation:
+\[
+    \Var\left(\frac{1}{\sqrt{n}}\sum_{c=1}^C \Psi_c\right)
+    = \frac{1}{n}\sum_{c=1}^C \E[\Psi_c^2],
+\]
+where the $1/n$ is the $1/(\sqrt{n})^2$ from the scaling. Replacing $\E[\Psi_c^2]$ by $\hat{\Psi}_c^2$ gives the sample analogue with the same $1/n$ divisor.
+\end{remark}
+
+\subsection{Two-way clustering}
+
+For two-way clustering along dimensions $\mathcal{C}_1$ and $\mathcal{C}_2$ (e.g., state and year), the variance estimator uses the multiway clustering formula of \citet{cameron2011robust}:
+\begin{equation}
+    \hat{V}_\tau^{2\text{-way}}
+    = \hat{V}_\tau^{\mathcal{C}_1} + \hat{V}_\tau^{\mathcal{C}_2}
+    - \hat{V}_\tau^{\mathcal{C}_1 \cap \mathcal{C}_2},
+\end{equation}
+where $\hat{V}_\tau^{\mathcal{C}_j}$ is the one-way clustered estimator along dimension $j$, and $\hat{V}_\tau^{\mathcal{C}_1 \cap \mathcal{C}_2}$ clusters at the intersection level (e.g., state$\times$year cells).
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Approximation error: Proposition 3.4}\label{sec:approx}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The DDiD-RIF estimator is a \emph{first-order approximation} to the true QTT. This section derives the bound on the approximation error and explains when it is negligible.
+
+\subsection{Statement}
+
+\begin{proposition}[Approximation error bound]\label{prop:approx}
+Under Assumption~\ref{as:smoothness},
+\begin{equation}\label{eq:approx_bound}
+    \left|\widetilde{\QTT}_\tau^{\DDiD} - \QTT_\tau\right|
+    \leq \frac{(\gamma_\tau^{\DR})^2}{2}
+    \cdot \frac{|f'_{Y|11}(q_{\tau|11}^*)|}{f_{Y|11}(q_{\tau|11})^3},
+\end{equation}
+for some $q_{\tau|11}^*$ between $q_{\tau|11}$ and $F_{Y^0|11}^{-1}(\tau)$.
+\end{proposition}
+
+\subsection{Proof}
+
+\paragraph{Step 1: Setup.} The true QTT is $\QTT_\tau = q_{\tau|11} - F_{Y^0|11}^{-1}(\tau)$, and the DDiD-RIF estimand is $\widetilde{\QTT}_\tau = -\gamma_\tau^{\DR}/f_{Y|11}(q_{\tau|11})$. Under DDiD parallel trends:
+\begin{equation}
+    \gamma_\tau^{\DR} = F_{Y^0|11}(q_{\tau|11}) - \tau,
+\end{equation}
+the deviation of the counterfactual CDF from $\tau$ at $q_{\tau|11}$.
+
+\paragraph{Step 2: Exploit a key identity.} Observe that
+\begin{equation}\label{eq:key_identity}
+    F_{Y^0|11}^{-1}\bigl(\tau + \gamma_\tau^{\DR}\bigr) = q_{\tau|11},
+\end{equation}
+since $\tau + \gamma_\tau^{\DR} = F_{Y^0|11}(q_{\tau|11})$, and applying $F_{Y^0|11}^{-1}$ recovers $q_{\tau|11}$.
+
+\paragraph{Step 3: Taylor expansion.} Expand $F_{Y^0|11}^{-1}$ around $\tau$ up to second order. Using the formulas for the derivatives of the quantile function:
+\begin{align}
+    \bigl(F^{-1}\bigr)'(\tau) &= \frac{1}{f(F^{-1}(\tau))}, \label{eq:qf_deriv1} \\[0.3ex]
+    \bigl(F^{-1}\bigr)''(\tau) &= -\frac{f'(F^{-1}(\tau))}{f(F^{-1}(\tau))^3}. \label{eq:qf_deriv2}
+\end{align}
+(These follow from differentiating $F(F^{-1}(\tau)) = \tau$ using the chain rule and the quotient rule.)
+
+Applying the second-order Taylor expansion with Lagrange remainder:
+\begin{multline}\label{eq:taylor}
+    F_{Y^0|11}^{-1}(\tau + \gamma_\tau^{\DR})
+    = F_{Y^0|11}^{-1}(\tau)
+    + \frac{\gamma_\tau^{\DR}}{f_{Y^0|11}(F_{Y^0|11}^{-1}(\tau))} \\
+    + \frac{(\gamma_\tau^{\DR})^2}{2}
+    \cdot \left(-\frac{f'_{Y^0|11}(q^*)}{f_{Y^0|11}(q^*)^3}\right),
+\end{multline}
+where $q^*$ is between $q_{\tau|11}$ and $F_{Y^0|11}^{-1}(\tau)$ (by the mean value theorem for the Taylor remainder).
+
+\paragraph{Step 4: Identify the approximation.} By~\eqref{eq:key_identity}, the left side of~\eqref{eq:taylor} is $q_{\tau|11}$. Rearranging:
+\begin{equation}
+    q_{\tau|11} - F_{Y^0|11}^{-1}(\tau)
+    = \frac{\gamma_\tau^{\DR}}{f_{Y^0|11}(F_{Y^0|11}^{-1}(\tau))}
+    + \text{(second-order remainder)}.
+\end{equation}
+The left side is the true QTT. The first term on the right is the DDiD-RIF estimand at the first-order level, noting that $f_{Y^0|11}(F_{Y^0|11}^{-1}(\tau)) \approx f_{Y|11}(q_{\tau|11})$ to first order (the treatment effect shifts the evaluation point by a second-order amount).
+
+\paragraph{Step 5: Bound.} Taking absolute values and bounding the remainder:
+\begin{equation}
+    \left|\widetilde{\QTT}_\tau - \QTT_\tau\right|
+    \leq \frac{(\gamma_\tau^{\DR})^2}{2}
+    \cdot \frac{|f'_{Y|11}(q^*)|}{f_{Y|11}(q_{\tau|11})^3}.
+\end{equation}
+\qed
+
+\subsection{Interpretation: when is the approximation good?}
+
+The bound makes three properties explicit:
+
+\begin{enumerate}
+    \item \textbf{Second-order in the treatment effect.} The error is proportional to $(\gamma_\tau^{\DR})^2$, the square of the population share treatment effect. When the treatment effect is small, $\gamma_\tau^{\DR}$ is small, and the error is negligible. This is the standard property of first-order approximations.
+
+    \item \textbf{Depends on density curvature.} The factor $|f'_{Y|11}(q^*)|$ measures how much the density is changing at the point of evaluation. Where the density is flat ($f' \approx 0$), the CDF is approximately linear, and the tangent-line approximation is accurate. Where the density is curved (e.g., near modes), the approximation deteriorates.
+
+    \item \textbf{Amplified in the tails.} The factor $f_{Y|11}(q_{\tau|11})^{-3}$ in the denominator means that the error is larger in the tails of the distribution, where the density is small. This is intuitive: in the tails, the CDF is relatively flat, and the tangent slope ($1/f$) is very steep, magnifying any curvature.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+    \begin{axis}[
+        width=11cm, height=7cm,
+        xlabel={$\tau$}, ylabel={$F^{-1}(\tau)$},
+        xmin=0.15, xmax=0.85, ymin=0, ymax=7,
+        axis lines=left,
+        xtick=\empty, ytick=\empty,
+        clip=false,
+        title={Approximation error: tangent vs.\ true quantile function}
+    ]
+    % True quantile function (counterfactual)
+    \addplot[blue!70!black, very thick, domain=0.05:0.95, samples=150]
+        {3.5 - 1.6*ln((1-x)/x)};
+    \node[blue!70!black, right] at (axis cs:0.85,6) {\small $F_{Y^0|11}^{-1}(\tau)$};
+
+    % Tangent at tau=0.4
+    \pgfmathsetmacro{\tauval}{0.4}
+    \pgfmathsetmacro{\qtauval}{3.5 - 1.6*ln(0.6/0.4)}
+    \pgfmathsetmacro{\slopeval}{1.6/(0.4*0.6)}
+    \addplot[red!70!black, thick, dashed, domain=0.2:0.65]
+        {\qtauval + (x-\tauval)*\slopeval};
+    \node[red!70!black, rotate=54] at (axis cs:0.58,5.8) {\small tangent (DDiD-RIF)};
+
+    % Point at tau
+    \fill[blue!70!black] (axis cs:\tauval,\qtauval) circle (2.5pt);
+
+    % gamma shift
+    \pgfmathsetmacro{\gammaval}{0.12}
+    \pgfmathsetmacro{\taugamma}{\tauval + \gammaval}
+
+    % True value at tau+gamma
+    \pgfmathsetmacro{\trueqval}{3.5 - 1.6*ln((1-\taugamma)/\taugamma)}
+    % Tangent value at tau+gamma
+    \pgfmathsetmacro{\tangentqval}{\qtauval + \gammaval*\slopeval}
+
+    % gamma arrow on horizontal axis
+    \draw[{Stealth}-{Stealth}, thick, orange]
+        (axis cs:\tauval,0.5) -- (axis cs:\taugamma,0.5);
+    \node[orange, below] at (axis cs:{(\tauval+\taugamma)/2},0.5) {\small $\gamma^{\DR}$};
+
+    % Vertical lines
+    \addplot[gray, dashed] coordinates {(\taugamma,0) (\taugamma,\tangentqval)};
+
+    % Error brace
+    \draw[decorate, decoration={brace, amplitude=5pt, raise=2pt}, thick, purple]
+        (axis cs:\taugamma,\tangentqval) -- (axis cs:\taugamma,\trueqval)
+        node[midway, right=8pt, purple, font=\small, text width=3cm]
+        {Approximation error\\$O\bigl((\gamma^{\DR})^2\bigr)$};
+
+    % Dots
+    \fill[red!70!black] (axis cs:\taugamma,\tangentqval) circle (2pt);
+    \fill[blue!70!black] (axis cs:\taugamma,\trueqval) circle (2pt);
+    \end{axis}
+\end{tikzpicture}
+\caption{The approximation error of the DDiD-RIF estimand. The tangent line (red, dashed) provides a first-order approximation to the quantile function. For a shift $\gamma^{\DR}$, the gap between the tangent prediction and the true quantile function is the approximation error, which is second-order in $\gamma^{\DR}$.}
+\label{fig:approx_error}
+\end{figure}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Practical considerations}\label{sec:practical}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Density estimation}
+
+The density $\hat{f}_{Y|11}(\hat{q}_{\tau|11})$ requires a bandwidth choice. Three recommendations from the parent paper:
+
+\begin{enumerate}
+    \item \textbf{Sheather--Jones bandwidth} with Gaussian kernel is a robust default. The \texttt{bw.SJ()} function in~R implements this. The nrd0 rule serves as a fallback if the SJ method fails to converge.
+
+    \item \textbf{Local polynomial density estimation} \citep{cattaneo2020simple} provides improved boundary behavior and automatic bandwidth selection, which is especially useful when the quantile falls near mass points or boundaries.
+
+    \item \textbf{Trimming:} For extreme quantiles where $\hat{f}_{Y|11}(\hat{q}_{\tau|11})$ is very small, the DDiD-RIF estimator is unreliable (the density in the denominator amplifies estimation noise). A trimming rule such as $\hat{f} > c \cdot n^{-1/3}$ should be applied, flagging or excluding extreme quantiles.
+\end{enumerate}
+
+\subsection{Diagnostic: analytical vs.\ bootstrap standard errors}
+
+A useful diagnostic is to compare the analytical standard errors from Corollary~\ref{cor:variance} with nonparametric bootstrap standard errors. When the two agree closely, the asymptotic approximation is working well. Substantial divergence indicates that density estimation uncertainty (which the analytical formula treats as asymptotically negligible) may be non-trivial in finite samples---a signal to inspect the density estimate more carefully.
+
+\subsection{Computational efficiency for multiple quantiles}
+
+When computing the DDiD-RIF estimator and its variance across a grid of quantiles $\tau_1, \ldots, \tau_J$:
+\begin{itemize}
+    \item Compute $\hat{\Sigma}_W$ and $\hat{\Sigma}_W^{-1}$ once (shared across all $\tau$).
+    \item Compute cell bandwidths once per cell (shared across $\tau$; only the evaluation point changes).
+    \item Compute cell shares $\hat{p}_{dt}$ and means $\hat{\mu}_{dt}$ once (invariant to $\tau$).
+    \item Loop over $\tau$: for each $\tau$, compute $\hat{q}_{\tau|11}$, evaluate densities, assemble $\hat{\psi}_i$, compute $\hat{V}_\tau$.
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Summary}\label{sec:summary}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Table~\ref{tab:summary} summarizes the key components of the asymptotic theory and their roles in the derivation.
+
+\begin{table}[H]
+\centering
+\caption{Components of the asymptotic theory for the DDiD-RIF estimator.}
+\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{}lp{3.2cm}p{4.2cm}l@{}}
+\toprule
+\textbf{Component} & \textbf{Role in proof} & \textbf{Key formula} & \textbf{Assumption used} \\
+\midrule
+Bahadur repr.\
+    & Linearizes $\hat{q}_{\tau|11}$
+    & $\hat{q} - q = n^{-1}\sum \psi_i^q$
+    & Smoothness \\[4pt]
+OLS influence fn.\
+    & Standard regression IF
+    & $\psi_i^{\gamma,\mathrm{OLS}}$
+    & Moments \\[4pt]
+Donsker/VC class
+    & Linearizes $\ind[Y \leq \hat{q}]$
+    & Uniform convergence
+    & Lipschitz density \\[4pt]
+Generated reg.\ correction
+    & Corrects for $\hat{q}$ in regression
+    & $\psi_i^{\gamma,\mathrm{adj}} = (\ldots) \cdot \psi_i^q$
+    & (built from above) \\[4pt]
+Slutsky's theorem
+    & Handles $\hat{f}$ division
+    & $V_\tau = f^{-2}\E[\psi^2]$
+    & Kernel conditions \\[4pt]
+Lindeberg--L\'evy CLT
+    & Delivers normality
+    & $\sqrt{n}(\hat{\gamma} - \gamma) \dlim N$
+    & Finite 2nd moment \\[4pt]
+Cluster aggregation
+    & Within-cluster dependence
+    & $\Psi_c = \sum_{i \in c}\psi_i$
+    & Cluster independence \\[4pt]
+Lindeberg--Feller CLT
+    & CLT with varying clusters
+    & Gaussian limit for $\Psi_c$
+    & Bounded cluster sizes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main takeaways are:
+\begin{enumerate}
+    \item The DDiD-RIF estimator is $\sqrt{n}$-asymptotically normal despite the non-differentiable indicator function and the generated regressor problem.
+    \item The influence function has two components: a standard OLS part and a generated regressor correction involving densities from all four cells.
+    \item The density estimator does not contribute to the influence function---it enters only as a deterministic scaling factor via Slutsky's theorem.
+    \item For cluster-robust inference, influence functions are aggregated to the cluster level, and the sum of squares is divided by $n$ (total observations), not $C$ (number of clusters).
+    \item The approximation error of the DDiD-RIF estimand is second-order in the treatment effect on population shares, making it negligible for moderate treatment effects.
+\end{enumerate}
+
+
+\bibliography{literature}
+
+\end{document}

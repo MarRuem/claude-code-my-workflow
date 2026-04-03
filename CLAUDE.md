@@ -1,13 +1,16 @@
 # CLAUDE.MD -- Academic Project Development with Claude Code
 
-<!-- HOW TO USE: Replace [BRACKETED PLACEHOLDERS] with your project info.
-     Customize Beamer environments and CSS classes for your theme.
-     Keep this file under ~150 lines — Claude loads it every session.
-     See the guide at docs/workflow-guide.html for full documentation. -->
-
-**Project:** [YOUR PROJECT NAME]
-**Institution:** [YOUR INSTITUTION]
+**Project:** RIF-DiD: Pitfalls and Remedies
+**Author:** Marian Rümmele
+**Institution:** University of Tübingen, School of Business and Economics
 **Branch:** main
+
+**Paper:** "Combining difference-in-differences and recentered influence functions to estimate quantile treatment effects — pitfalls and remedies"
+
+**Core contribution:** Identifies LHS misspecification in pooled RIF-DiD; proposes two corrected estimators:
+- `DDiD-RIF` — uses common trend in distributions; `QTT_τ = -γ_τ^DR / f_{Y|11}(q_{τ|11})`
+- `QDiD-RIF` — uses common trend in quantiles (discrete comparison of subpopulation quantiles)
+- `Pooled RIF` — standard approach included for comparison/bias demonstration
 
 ---
 
@@ -24,11 +27,12 @@
 ## Folder Structure
 
 ```
-[YOUR-PROJECT]/
+G:/Meine Ablage/0_Dissertation_projekte_backup/3_NEW_PROJECTS/2_RIF_DiD/
 ├── CLAUDE.MD                    # This file
 ├── .claude/                     # Rules, skills, agents, hooks
 ├── Bibliography_base.bib        # Centralized bibliography
-├── Figures/                     # Figures and images
+├── Figures/                     # ALL figures: TikZ sources + R-generated output
+├── Tables/                      # ALL R-generated LaTeX tables
 ├── Preambles/header.tex         # LaTeX headers
 ├── Slides/                      # Beamer .tex files
 ├── Quarto/                      # RevealJS .qmd files + theme
@@ -37,7 +41,10 @@
 ├── quality_reports/             # Plans, session logs, merge reports
 ├── explorations/                # Research sandbox (see rules)
 ├── templates/                   # Session log, quality report templates
+├── paper/                   	 # Current paper version and corresponding slides 
+├── data/                   	 # Data for application 
 └── master_supporting_docs/      # Papers and existing slides
+
 ```
 
 ---
@@ -45,17 +52,28 @@
 ## Commands
 
 ```bash
-# LaTeX (3-pass, XeLaTeX only)
+# Compile working paper (3-pass XeLaTeX — requires -shell-escape for gnuplot CDFs)
+# Note: gnuplot must be in PATH: C:\Program Files\gnuplot\bin
+cd paper && xelatex -shell-escape -interaction=nonstopmode Ruemmele2026_RIF_DiD.tex
+cd paper && bibtex Ruemmele2026_RIF_DiD
+cd paper && xelatex -shell-escape -interaction=nonstopmode Ruemmele2026_RIF_DiD.tex
+cd paper && xelatex -shell-escape -interaction=nonstopmode Ruemmele2026_RIF_DiD.tex
+
+# Compile archived v4 (from ARCHIVE_v4/ subdirectory)
+cd paper/ARCHIVE_v4 && xelatex -shell-escape -interaction=nonstopmode RIF_DiD_v4_PaperVersion.tex
+
+# Compile slides (when Slides/ is populated)
 cd Slides && TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
 BIBINPUTS=..:$BIBINPUTS bibtex file
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
+
+# Run full simulation suite (~45-60 min)
+Rscript scripts/R/00_run_all.R
+
+# Quick test mode (~5-10 min)
+Rscript scripts/R/00_run_all.R --quick
 
 # Deploy Quarto to GitHub Pages
 ./scripts/sync_to_docs.sh LectureN
-
-# Quality score
-python scripts/quality_score.py Quarto/file.qmd
 ```
 
 ---
@@ -99,38 +117,56 @@ python scripts/quality_score.py Quarto/file.qmd
 
 ---
 
-<!-- CUSTOMIZE: Replace the example entries below with your own
-     Beamer environments and Quarto CSS classes. These are examples
-     from the original project — delete them and add yours. -->
-
 ## Beamer Custom Environments
 
-| Environment       | Effect        | Use Case       |
-|-------------------|---------------|----------------|
-| `[your-env]`      | [Description] | [When to use]  |
-
-<!-- Example entries (delete and replace with yours):
-| `keybox` | Gold background box | Key points |
-| `highlightbox` | Gold left-accent box | Highlights |
-| `definitionbox[Title]` | Blue-bordered titled box | Formal definitions |
--->
+*(To be defined when presentation slides are developed — `Slides/` is currently empty.)*
 
 ## Quarto CSS Classes
 
-| Class              | Effect        | Use Case       |
-|--------------------|---------------|----------------|
-| `[.your-class]`    | [Description] | [When to use]  |
-
-<!-- Example entries (delete and replace with yours):
-| `.smaller` | 85% font | Dense content slides |
-| `.positive` | Green bold | Good annotations |
--->
+*(To be defined when Quarto slides are developed.)*
 
 ---
 
 ## Current Project State
 
-| Lecture | Beamer | Quarto | Key Content |
-|---------|--------|--------|-------------|
-| 1: [Topic] | `Lecture01_Topic.tex` | `Lecture1_Topic.qmd` | [Brief description] |
-| 2: [Topic] | `Lecture02_Topic.tex` | -- | [Brief description] |
+### Paper (`paper/`)
+
+**Working paper:** `paper/Ruemmele2026_RIF_DiD.tex` — self-contained, developed step by step
+**Frozen baseline:** `paper/ARCHIVE_v4/RIF_DiD_v4_PaperVersion.tex` — do not edit
+**v4 content summary:** `paper/LEGACY_v4.md` — quick-access reference for all v4 content
+**Exploration index:** `explorations/VERSION_DESCR.md` — master list of all ideas
+
+| Section | Status in Ruemmele2026 | Notes |
+|---------|----------------------|-------|
+| Introduction | Stub (TODO) | v4 content → `LEGACY_v4.md` §1 |
+| RIF methodology | Stub (TODO) | v4 content → `LEGACY_v4.md` §2 |
+| DiD framework | Stub (TODO) | v4 content → `LEGACY_v4.md` §3 |
+| Core analysis | Stub (TODO) | v4 content → `LEGACY_v4.md` §4 |
+| MC simulations | Stub (TODO) | v4 content → `LEGACY_v4.md` §5 |
+| EITC application | Stub (TODO) | v4 content → `LEGACY_v4.md` §6 |
+| Conclusion | Stub (TODO) | v4 content → `LEGACY_v4.md` §7 |
+| Formal appendix | Stub (TODO) | v4 content → `LEGACY_v4.md` §A1 |
+| Reweighting appendix | Stub (TODO) | v4 content → `LEGACY_v4.md` §A2 |
+| Inference appendix | Planned (Exploration 001) | See `explorations/001_inference_derivation/` |
+
+### R Code (`scripts/R/`)
+
+| Module | File | Purpose |
+|--------|------|---------|
+| Master runner | `00_run_all.R` | Orchestrates all sims + application |
+| DGPs | `R/01_dgp.R` | 4 data generating processes |
+| Estimators | `R/02_estimators.R` | DDiD-RIF, QDiD-RIF, pooled_rif_fast |
+| Analytical SE | `R/03_analytical_se.R` | Variance (Corollary 1) |
+| Bootstrap | `R/04_bootstrap.R` | Nonparametric bootstrap inference |
+| Spec tests | `R/05_specification_tests.R` | KS test, Wald test (Propositions 4–5) |
+| Application | `application/eitc_main_results.R` | EITC QTT estimates |
+
+**Output paths:** Figures → `Figures/` (repo root); Tables → `Tables/` (repo root); RDS intermediates → `scripts/R/output/`
+**Data input:** `data/APPLICATION_EITC_poverty/dataverse_files/data_working/own_analysis.dta` (pre-built from Stata; no Stata required to run R scripts)
+
+### Slides
+
+| Type | Status |
+|------|--------|
+| Beamer (`Slides/`) | Not yet created |
+| Quarto (`Quarto/`) | Theme ready; no .qmd files yet |

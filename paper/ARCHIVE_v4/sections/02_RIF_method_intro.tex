@@ -1,0 +1,159 @@
+In their seminal contribution, \cite{firpo2009} suggest the use of (recentered) influence functions to examine the effect of small covariate-induced shifts on unconditional quantiles. 
+The advantage of this approach is that it does not require a global inversion of an implied counterfactual distribution if one is solely interested in the effect around the $\tau$th quantile of some outcome distribution. 
+Rather, a RIF approach in this case entails a local approximation of the effect around the initial quantile of interest.
+In the following, the RIF approach as introduced in \cite{firpo2009} is briefly described.
+%\subsection{Recentered influence functions: Conceptual foundations}
+
+%\paragraph{Formal notion of (recentered) influence functions.}
+At the heart of the RIF approach is the concept of \textit{influence functions} \citep{hampel1974}. 
+Formally, influence functions are a special form of Gateaux derivatives that describe the effect of a small perturbation in the distribution $F_Y$ on a distributional statistic $v(\cdot)$.\footnote{See for example the outline in \cite{hampel1986}.} 
+Intuitively speaking, influence functions are a vehicle through which changes of distributional statistics due to marginal shifts in the original distribution can be examined. 
+One could figuratively think of influence functions as providing a measure of the impact induced by adding or removing an observation $y \in \mathcal{Y} \subset \mathbb{R}$ on a distributional statistic $v(F_Y(y))$. 
+Formally, following the notion of being a directional \textit{derivative}, influence functions refer to the infinitesimally small shift from some initial distribution, $F_Y$, towards $\Delta_Y$, with $\Delta_Y$ being a point mass. 
+This reads as
+%
+%a point mass $\Delta_Y$ and the resulting impact on $v(F_Y)$: 
+\begin{align*}
+IF(y; v, F_Y) \equiv \underset{t \rightarrow 0}{\lim}\frac{v(F_{(1-t)F_Y + t \Delta_Y}) - v(F_Y)}{t},
+\end{align*}
+with $F_{(1-t)F_Y + t \Delta_Y}$ being a mixture distribution that is shifted towards $\Delta_Y$ by magnitude of $t$.
+Reminiscent of Taylor approximations, this directional derivative can be used to formulate first-order approximations around the initial distributional statistic.
+Specifically, an approximation of the distributional statistic evaluated at a distribution that is shifted towards $G_Y$ but remains in the proximity of $F_Y$ can be expressed as
+\begin{align*}
+v(F_{(1-t) F_Y + t \cdot G_Y}) \approx v(F_Y) + t \cdot \int IF(y;v,F_Y) \; d(G_Y-F_Y)(y) .
+\end{align*}
+Considering the case with $t = 1$ and $G_Y = \Delta_Y$, \cite{firpo2009} coin the leading term of such a first order approximation the \textit{recentered} influence function, since, in this case, the leading term reads\footnote{
+To see why this is the case, not that, by virtue of being a point mass, it holds that $\int a(y) \; d \Delta_{Y}(y) = a(y)$.
+}
+%
+%Considering the leading term of such a first-order approximation around the initial distributional statistic of interest, \cite{firpo2009} define the recentered Influence Function 
+%To see this, , and hence:
+\begin{align}
+\label{eq def: recentered Influence Function}
+RIF(y;v,F_Y) = v(F_Y) + \int IF(y;v,F_Y) \; d\Delta_Y(y) = v(F_Y) + IF(y;v,F_Y).
+\end{align}
+%This formulation reveals how the RIF can be used to model the impact of an induced perturbation in $F_Y$ on $v(F_Y)$ by adding a term that approximates an implied change in $v(\cdot)$, i.e. $IF(y;v,F_Y)$. 
+Using the fact that the expected value of the influence function is 0, the expected value of the RIF as defined in \eqref{eq def: recentered Influence Function} yields the distributional statistic of interest again:\footnote{
+Intuitively, this arises because the influence function is defined to capture deviations from the functional, $v(\cdot)$, and thus, integrating these deviations over $F_Y$ cancels them out, resulting in $\EX[IF(Y;v,F_Y)] = \int IF(y;v,F_Y) \; dF_Y(y) = 0$.
+}
+\begin{align}
+\label{eq def: RIF expectation}
+ v(F_Y) = \EX[RIF(Y;v,F_Y)] = \int RIF(y;v,F_Y) \; dF_Y(y).
+\end{align}
+This conveniently allows for modeling perturbations in the outcome distribution in terms of shifts in some covariates by virtue of the law of iterated expectations: 
+\begin{align*}
+v(F_Y) &= \iint  RIF(y;v,F_Y)\; d F_{Y \given X}(y\given X=x) \; dF_X(x) 
+= \int \EX[ RIF(Y;v,F_Y) \given X = x] \; dF_X(x),
+\end{align*}
+which can be modeled using a linear specification:
+\begin{align}
+\label{eq: def: v(.) using RIF and a linear model}
+v(F_Y) = \EX \left[ \EX[RIF(Y;v,F_Y) \given X] \right] = \EX[X] \beta_{v(\cdot)},
+\end{align}
+with $\EX[X]$ ($\beta_{v(\cdot)}$) being a $K$-dimensional row (column) vector including a constant. 
+Hence, the effect of a ceteris paribus location shift in one of the covariates, $X_k$, is modeled as $\beta_{v(\cdot),k}$, which can be estimated by OLS. 
+
+\textbf{Unconditional quantile regression using RIF-OLS}
+
+%\paragraph{The RIF for unconditional quantiles.}
+Below, DiD treatment effects for unconditional \textit{quantiles} are to be considered.
+Based on the general formulation in \eqref{eq def: recentered Influence Function}, the RIF for the $\tau$th unconditional quantile of an outcome variable $y$ is given by 
+\begin{align}
+\label{eq def: rif for quantiles}
+RIF(y;q_{\tau},F_y) = q_{\tau} + \frac{\tau - \indicator\left[y \leq q_{\tau}\right]}{f_Y\left(q_{\tau}\right)},
+\end{align}
+with $f_Y(q_{\tau})$ being the probability density function (pdf) evaluated around the initial unconditional quantile of interest, $q_{\tau}$. 
+%\paragraph{RIF-OLS coefficients for unconditional quantiles.}
+To shed more light on the particularities involved in the interpretation of RIF-OLS coefficients, the RIF regression coefficients for the case of unconditional quantiles are examined in greater detail.
+%\footnote{Many insights regarding the interpretation of RIF coefficients were taken from \cite{autor2015}.}
+Reconsidering the term in \eqref{eq def: rif for quantiles} and assuming linearity of the conditional expected value function, one can write the expected value, conditional on a vector of covariates $X$, as
+\begin{align}
+\label{eq def: conditional e'value of RIF for unconditional quantiles}
+\EX[RIF(Y;q_{\tau},F_Y) \given  X] &= q_{\tau} + \frac{\tau - \EX[\indicator[Y \leq q_{\tau}] \given X]}{f_Y(q_{\tau})} = X \beta_{\tau} ,
+\end{align}
+with $X$ ($\beta_{\tau}$) being a $K$-dimensional row (column) vector as above. 
+In most applications, the involved vector of coefficients, $\beta_{\tau}$, derive their interpretation from the location-shift thought experiment of a given covariate $X_k$, i.e., the examination of the impact of a small shift, $\EX[X_k] \rightarrow \EX[\widetilde{X_k}]$, on the $\tau$th unconditional quantile.
+As noted above, considering the expected value of \eqref{eq def: conditional e'value of RIF for unconditional quantiles} yields the unconditional quantile, i.e.,
+\begin{align*}
+q_{\tau} = \EX[\EX[RIF(Y;q_{\tau},F_Y) \given  X]] &= q_{\tau} + \frac{\tau - \EX[\Prob[Y \leq q_{\tau} \given X]] }{f_Y(q_{\tau})} = \EX[X] \beta_{\tau}.
+\end{align*}
+This linear representation allows for approximating changes in $q_{\tau}$ implied by a small location shift in $X$ using linear regression techniques. 
+%Concretely, the shift $\EX[X_k] \rightarrow \EX[\widetilde{X}_k]$ involves the comparison of the initial quantile with an induced counterfactual quantile given the $k$th covariate had shifted. 
+To see this, note that under the linearity assumption, the term in the numerator, $\Prob[Y \leq q_{\tau} \given X]$ can be expressed as
+\begin{align}
+\label{eq: involved population share distributino regression }
+\Prob[Y \leq q_{\tau} \given X_{-k}, X_k] = \gamma_{-k, \tau} X_{-k} + \gamma_{k, \tau} X_k,
+\end{align}
+with $\gamma_{-k, \tau}$ ($X_{-k}$) being a row (column) vector of dimension $K-1$, not involving the $k$th element, and $\gamma_{k,\tau}$ as well as $X_k$ are scalars referring to the $k$th element, respectively. 
+Using this, one can illustrate the underlying mechanisms of a RIF approximation around $q_{\tau}$. 
+Denoting $\widetilde{q}_{\tau}$ as the actual counterfactual quantile under $\EX[\widetilde{X}_k]$, the difference $\widetilde{q}_{\tau} - q_{\tau}$ can be linearly approximated as
+% one can approximate the change in $q_{\tau}$ that is implied by a shift in the $k$th covariate as follows:
+\begin{align}
+\nonumber \Delta q_{\tau} &= \widetilde{q}_{\tau} - q_{\tau}  \approx \EX[\EX[RIF(\cdot) \given  \widetilde{X}_k , X_{-k}]]  - \EX[\EX[RIF(\cdot) \given X_k ,  X_{-k}]]  
+\\
+\nonumber &= \left(q_{\tau} + \frac{\tau - \EX[\Prob[Y \leq q_{\tau} \given \widetilde{X}_{k}, X_{-k}]]}{f_Y(q_{\tau})} \right) -\left(q_{\tau} + \frac{\tau - \EX[\Prob[Y \leq q_{\tau} \given  X_k, X_{-k}]]}{f_Y(q_{\tau})} \right)  .
+\\
+\label{eq def: shift in quantiles and shift in population shares}
+\implies \Delta q_{\tau} &\approx -\frac{\overset{= \Delta\tau}{\overbrace{\gamma_{k,\tau} (\EX[\widetilde{X}_k]-\EX[X_k] )}}}{f_Y(q_{\tau})} = \beta_{k, \tau} (\EX[\widetilde{X}_k] - \EX[X_k]),
+\end{align}
+where $\beta_{k,\tau}$ is the $k$th coefficient of a regression involving the RIF as the dependent variable, and $\gamma_{k,\tau}$ refers to the $k$th coefficient obtained from a linear regression modeling the probability of falling below $q_{\tau}$, as in \eqref{eq: involved population share distributino regression }. 
+As shown in \eqref{eq def: shift in quantiles and shift in population shares}, the implied changes in the population share, denoted by $\Delta \tau$, can be thought of as being induced by the shift $\EX[X_k] \rightarrow \EX[\widetilde{X}_k]$.
+The most common way to estimate the effect of a small shift in the $k$th covariate on the $\tau$th quantile is to compute the RIF values for the $\tau$th quantile according to \eqref{eq def: rif for quantiles} and linearly project it on a vector of covariates and a constant, i.e., directly estimating $\beta_{k,\tau}$ in \eqref{eq def: shift in quantiles and shift in population shares}.
+However, the specification outlined in \eqref{eq def: shift in quantiles and shift in population shares} suggests an alternative two-step procedure that yields the same coefficient as directly estimating $\beta_{k,\tau}$.
+%, as in \eqref{eq def: conditional e'value of RIF for unconditional quantiles}.
+
+Firstly, estimate coefficients in \eqref{eq: involved population share distributino regression } using the following estimation equation:
+\begin{align*}
+\indicator [Y_i \leq \widehat{q}_{\tau}] = \gamma_{-k, \tau} X_{i,-k} + \gamma_{k, \tau} X_{i,k} + \varepsilon_i,
+\end{align*}
+with $\widehat{q}_{\tau}$ being an estimator of the unconditional $\tau$th quantile.
+As described in \cite{koenker1978}, the quantile estimate can be obtained by means of $\widehat{q}_{\tau} = \arg \underset{u}{\min} \sum_i (\tau - \indicator[Y_i - u \leq 0] ) \cdot (Y_i - u)$.
+Secondly, translate these estimated effects on the propensity to fall below $q_{\tau}$ into \textit{quantile} effects by dividing by the slope of the cumulative distribution function (cdf) evaluated at the initial quantile of interest:
+\begin{align}
+\label{eq: RIF coefficients in terms of LPM coefficients}
+\widehat{\beta}_{k,\tau} = -\frac{\widehat{\gamma}_{k,\tau}}{\widehat{f}_Y(\widehat{q}_{\tau})},
+\end{align}
+with $\widehat{f}_Y(\widehat{q}_{\tau})$ being a kernel density estimator for the distributional mass around the given initial quantile of interest \citep[see][for further details]{firpo2009}.
+Summarized, a RIF regression for quantiles essentially contains a `distribution regression' \citep{chernozhukov2013} part that models the effect on the population share ($\Delta \tau$), as well as a `translation part', by which the $\Delta \tau$ is translated into the quantile effect ($\Delta q_{\tau}$).
+
+The underlying intuition of a `distribution regression' and a `translation' part being involved in any RIF regression for unconditional quantiles can be graphically illustrated as in figure \ref{fig: rif intuition quantiles}.\footnote{Comparable graphical intuitions can, for example, be found in \cite{fortin2011}.}
+%\begin{center}
+%--- Figure \ref{fig: rif intuition quantiles} around here ---
+%\end{center}
+Beside displaying the translation idea, figure \ref{fig: rif intuition quantiles} visualizes the notion that RIF-based techniques only provide first-order approximations of the actual quantile effect. 
+%In summary, while the RIF approach allows (covariate-induced) changes in distributional statistics beyond the mean, such as quantiles, to be modeled by (conditional) expected values, 
+In summary, the RIF regression approach allows researchers to conveniently model small (covariate-induced) shifts in distributional statistics, such as unconditional quantiles, using linear regression techniques.
+However, this simplicity comes with the limitation that the effects are only locally valid in the vicinity of the initial distribution.
+
+\ifdissertation
+	\input{\home/figures/intuition_rif_general}
+\else 
+	\begin{center}
+	--- Figure \ref{fig: rif intuition quantiles} around here --- 
+	\end{center}
+\fi
+
+
+
+
+\textbf{RIF-OLS: Particularities}
+
+In cases other than the mean, the RIF-OLS approach is built upon certain RIF-inherent assumptions.
+Concretely, it needs to be taken into account that a new dependent variable has to be generated.
+The latter turns out to be restrictive in certain settings, and particularly so in a RIF-DiD framework.
+Technically speaking, problems may arise due to \textit{misspecifications on the left-hand side}. 
+Specifically, in cases other than the mean, the RIF requires certain parameters that essentially define the locality of the RIF.
+Reconsidering the RIF for the case of quantiles as in \eqref{eq def: rif for quantiles}, it is evident that both an estimator for the quantile of interest, $\widehat{q}_{\tau}$, and a density estimator evaluated at $\widehat{q}_{\tau}$, $\widehat{f}_Y(\widehat{q}_{\tau})$, are needed up front. 
+Most importantly, these elements are specific to the distribution of $Y$, i.e., one needs to take into account which distribution the quantiles actually refer to.
+In cases where the empirical approach involves several sub-populations to be discretely compared with one another, as in a DiD framework, it is essential to be explicit about these up-front elements and the specific distributions they are based on.
+%\footnote{This point has already been touched upon in recent contributions such as \cite{rios2020_stata, rios2022_fe, borgen2022}, however, not extensively in the context of difference-in-differences applications involving more than one time period that are to be compared with one another.}
+
+
+
+
+Another crucial particularity of RIF-based approaches is related to potentially poor approximations of the actual effect. 
+If the shift implies a counterfactual distribution that is shaped differently than the original distribution and/or the implied effect is very large, the RIF effect becomes a poor approximation of the actual effect since RIF-OLS coefficients merely provide a first-order approximation of the true effect as illustrated in figure \ref{fig: rif intuition quantiles}.
+Intuitively, if the original and the implied distribution were both uniformly distributed with the same slope (i.e., a mere location shift effect) the approximation would be perfect.
+In the context of RIFs for unconditional quantiles, another source of poor approximations manifests itself through the RIF containing a kernel density in its denominator.
+This implies additional complications that are related to the stability of the estimated effect if the outcome distribution is characterized by bunching and discrete mass points around the initial quantile of interest.
+The latter is, for example, of particular importance in the context of evaluations of a minimum wage introduction using a DiD framework due to the implied mass point around the minimum wage threshold \citep{biewen2022}.

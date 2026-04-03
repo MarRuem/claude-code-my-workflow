@@ -1,0 +1,183 @@
+%
+\def\ptsize{0.75pt}
+\tikzset{
+  mypoints/.style={fill=white,draw=black},
+  pil/.style={->, shorten <=2pt, shorten >=2pt}
+}
+\pgfplotsset{every axis plot post/.append style={mark=none,line width=1.5pt}}
+
+
+\begin{figure}[H]
+\caption{\centering QDiD-RIF -- graphical intuition}
+\label{fig: QDiD}
+\vspace{-.5cm}
+\begin{center}
+\resizebox{.8\textwidth}{!}{%
+\begin{tikzpicture}
+
+%%%%%%%%%% AXES AND CDF'S %%%%%%%%%%%%
+\begin{axis}[%,
+        legend pos=north west,
+        axis x line=middle,
+        axis y line=left,
+  xtick = \empty,
+  xticklabels = \empty,
+  yticklabels = \empty,
+  ytick = \empty,
+%  extra y ticks = {0,1},
+  xmin=-5.1,     % start the diagram at this x-coordinate
+  xmax= 10,    % end   the diagram at this x-coordinate
+  ymin=0, ymax=1.1,
+]
+
+
+%grey solid
+  \addplot[color=mygrey, width = 0.15mm, smooth, domain = -10:10]gnuplot{\cdf(x)(1.5)(2)} ;\label{plot: qd1t0}
+
+%grey dotted
+  \addplot[color=mygrey, dotted, width = 0.15mm, smooth, domain = -10:10]gnuplot{\cdf(x)(1.8)(1.2)} ; \label{plot: qd1t1}
+
+ %lightgreen solid
+ \addplot[color= mylightgreen, solid, width = 0.15mm, smooth, domain = -10:10]gnuplot{\cdf(x)(2.8)(2.5)} ;\label{plot: qd0t0}
+
+% lightgreen dotted
+ \addplot[color= mylightgreen, dotted, width = 0.15mm, smooth, domain = -10:10]gnuplot{\cdf(x)(3.4)(2.4)} ;\label{plot: qd0t1}
+  
+
+\end{axis}  
+
+
+  
+% line at 1 
+
+\draw[dashed, color = mygrey] (0,5.2) -- (6.9,5.2);
+
+
+%%%%%%%%%%%%%%%% POINTS ON CDF %%%%%%%%%%%%%%%%%
+%solid, vertical line across cdfs
+\coordinate (b) at (2,0.71);
+\coordinate (a) at (2.53, 0.71);
+\coordinate (d) at (2.33, 0.71 );
+%\coordinate (e) at (2.7, -0.4);
+\coordinate (c) at (2.68, 0.71);
+
+%%%% draw horizontal line to y axis (tau) 
+\draw[dashed, color = mygrey] (0,0.71) -- (b);
+\node[left] at (0,0.71) {\tiny $\tau$};
+
+
+%%% q taus: 
+\draw[dashed, color = mygrey] (2,0) -- (b);
+\node[mark size = 1pt, color=mygrey] at (2,0) {\pgfuseplotmark{square*}};
+\node[left] at (1.35,-0.5) {\tiny $q_{\tau \given 10}$};
+\draw[->, black, thin] (1.35,-0.45) to[bend right=20] node[below] {} (2,-0.05);
+
+
+\draw[dashed, color = mygrey] (2.53,0) -- (a);
+\node[right] at (3.3,-0.92) {\tiny $q_{\tau \given 11}$};
+\node[mark size = 1pt, color=mygrey] at (2.53,0) {\pgfuseplotmark{square*}};
+\draw[->, black, thin] (3.35,-0.9) to[bend left=20] node[below] {} (2.53,-0.05);
+
+\draw[dashed, color = mygrey] (2.33,0) -- (d);
+\node[left] at (2,-0.92) {\tiny $q_{\tau \given 00}$};
+\fill[color=mygrey] (2.33,0) circle (1pt);
+\draw[->, black, thin] (1.9,-0.85) to[bend right=20] node[below] {} (2.33,-0.05);
+
+
+\draw[dashed, color = mygrey] (2.68,0) -- (c);
+\node[right] at (3.5,-0.5) {\tiny $q_{\tau \given 01}$};
+\fill[color=mygrey] (2.68,0) circle (1pt);
+\draw[->, black, thin] (3.55,-0.45) to[bend left=20] node[below] {} (2.68,-0.05);
+
+
+
+%%points on vertical line acorss cdfs
+\node[mark size = 1pt, color=myred] at (a) {\pgfuseplotmark{square*}};
+\node[mark size = 1pt, color=myred] at (b) {\pgfuseplotmark{square*}};
+\fill[color = myred] (c) circle (1pt);
+\fill[color = myred] (d) circle (1pt);
+%%% lines that connect the points on the cdf %%%%% 
+\draw[line width = 0.3mm, solid, solid, color = myred] (b) -- (c);
+
+
+
+			%%%%%%% CIRCLES AND ARROWS %%%%%%%%%%%%
+% label for point b
+\node[above left] at (2.1,0.66) {\tiny{\ccircled{b}}};
+
+%label for point a
+\node[right] at (3.5,0.2) {\tiny{\ccircled{a}}};
+
+%label for point d
+\node[above left] at (1.5,2) {\tiny{\ccircled{d}}};
+
+%label for point c
+\node[right] at (4,1.7) {\tiny{\ccircled{c}}};
+
+%%arrow pointing to point a
+\draw[->, black, thin] (3.5,0.2) to[bend left=20] node[below] {} (2.53, 0.66);
+%
+%%arrow pointing to point c
+\draw[->, black, thin] (4.05,1.7) to[bend right=20] node[left] {} (2.68, 0.76);
+%
+%
+%%arrow pointing to point d
+\draw[->, black, thin] (1.4,2.2) to[bend left=20] node[above] {} (2.33, 0.76 );
+%
+
+
+%
+
+
+
+
+
+%%% line that indicates the DDiD effect:
+\coordinate (b1) at (5,.4);
+\coordinate (a1) at (5.53, .4);
+
+\coordinate (d1) at (5, .6);
+\coordinate (c1) at (5.35, .6);
+
+
+\node[mark size = 1pt, color=myred] at (a1) {\pgfuseplotmark{square*}};
+\node[mark size = 1pt, color=myred] at (b1) {\pgfuseplotmark{square*}};
+\fill[color = myred] (c1) circle (1pt);
+\fill[color = myred] (d1) circle (1pt);
+%%% lines that connect the points on the cdf %%%%% 
+\draw[line width = 0.3mm, solid, solid, color = myred] (b1) -- (a1);
+\draw[line width = 0.3mm, solid, solid, color = myred] (d1) -- (c1);
+\node[below] at (5.25, .45) {\tiny (a-b)};
+\node[below] at (5.18, 1) {\tiny (c-d)};
+
+\draw[line width = 0.3mm, solid, solid, color = mygreen] (5.35,1.1) -- (5.53,1.1);
+\draw[line width = 0.1mm, solid, solid, color = mygreen] (5.35, 1.05) -- (5.35, 1.15);
+\draw[line width = 0.1mm, solid, solid, color = mygreen] (5.53, 1.05) -- (5.53, 1.15);
+\node[above] at (5.5,1.1) {\tiny $\gamma_{\tau} $};
+
+
+% Achsenbeschriftung: 
+\node[left] at (0,5.2) {\tiny $1$};
+\node[left] at (0,5.7) {\tiny $F_Y(y)$};
+\node[below] at (6.8,0) {\tiny $y$};
+%\node[below] at (e) {\tiny $z$};
+\end{tikzpicture}
+}
+\end{center}
+\vspace{-0.1cm}
+\hspace{-1.5cm}
+\begin{minipage}{\textwidth}
+\begin{tabular}{p{0.5cm}p{3.5cm}p{3.5cm}p{3.5cm}r}
+&  $F_{Y\given 10}(y)$ (\ref{plot: qd1t0})& $F_{Y\given 11}(y)$ (\ref{plot: qd1t1})
+&  $F_{Y\given 00}(y)$ (\ref{plot: qd0t0})& $F_{Y\given 01}(y)$ (\ref{plot: qd0t1})
+\end{tabular}
+\end{minipage}
+\end{figure}
+{\footnotesize 
+\begin{spacing}{1}
+\textit{Notes}:
+The figure shows how the QTT is recovered when employing the QDiD-RIF approach. 
+As illustrated, the QDiD-RIF approach entails a discrete comparison of sub-population specific quantiles to leverage a common trend in the $\tau$th quantile. 
+This discrete comparison of quantiles is incorporated in $\gamma_{\tau}$ which comprises the double difference in quantiles as indicated in \eqref{eq: qdid-rif gamma tau}.
+\end{spacing}
+}
