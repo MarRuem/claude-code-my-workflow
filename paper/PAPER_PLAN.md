@@ -6,7 +6,7 @@
 **Exploration backlog:** [`explorations/IDEAS_BACKLOG.md`](../explorations/IDEAS_BACKLOG.md)
 **Exploration index:** [`explorations/VERSION_DESCR.md`](../explorations/VERSION_DESCR.md)
 
-Last updated: 2026-04-04
+Last updated: 2026-04-04 (session 5: Exploration 001 review completed)
 
 ---
 
@@ -24,7 +24,7 @@ Last updated: 2026-04-04
 | P-08 | Extend MC: varying sample sizes | Simulations | Planned | IDEA-D |
 | P-09 | Add inference simulation (coverage, CI width) | Simulations | Planned | IDEA-A |
 | P-10 | Port Section 6 — EITC application | Application | Planned | |
-| P-11 | Write inference appendix | New content | Planned | Exploration 001 |
+| P-11 | Write inference appendix | New content | In progress | Exploration 001 |
 | P-12 | Port Appendix A1 — Formal appendix | Theory | Planned | |
 | P-13 | Port Appendix A2 — Reweighting | Theory | Planned | |
 | P-14 | Write abstract | Polish | Planned | |
@@ -219,7 +219,11 @@ Last updated: 2026-04-04
 **Context:** The full asymptotic proof lives in `explorations/001_inference_derivation/tex/inference_derivation_detailed.tex`. This task graduates the content to the paper.
 
 **Sub-tasks:**
-- [ ] Review and finalize Exploration 001 content (status: "First thoughts")
+- [x] Review and finalize Exploration 001 content — literature review + constructive review completed 2026-04-04. 5 issues found (see `explorations/001_inference_derivation/inference_derivation.md`). Status upgraded to "Thought through".
+- [ ] **Fix Issue 1 (MAJOR):** Rewrite Step 3b — replace Slutsky argument with test-inversion justification (Remedy R1). The CI formula is correct; the theoretical derivation path needs correction.
+- [ ] **Fix Issue 2 (MEDIUM):** Strengthen Assumption 4 — add undersmoothing condition nh⁵→0 and bounded f''.
+- [ ] **Fix Issue 4 (MEDIUM):** Clarify f_{Y|11} vs f_{Y⁰|11} in Proposition 3.4 approximation error.
+- [ ] **Address Issue 5 (MEDIUM):** Add paragraph noting pointwise-only inference; cite Chernozhukov et al. (2013) for uniform bands.
 - [ ] Graduate derivation to paper appendix
 - [ ] Ensure Theorem 3.1, Corollary 3.1, Lemma 3.1 numbering aligns with main text references
 - [ ] Add brief summary of inference results in main text §4 (1 paragraph + pointer to appendix)
