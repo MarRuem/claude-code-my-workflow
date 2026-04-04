@@ -96,9 +96,79 @@ The cluster-robust variance formula in Lemma 3.1 (eq. 3.31 in the .tex, line 233
 
 ---
 
+## Literature Review Completed (2026-04-04)
+
+Deep-read of four key papers completed. Notes saved to `literature_notes_inference.md`.
+
+**Papers read:** Callaway & Li (2019 QE), Athey & Imbens (2006 Econometrica), Fernández-Val et al. (2024 IZA DP), Cattaneo (2010 JE).
+
+**Key finding — density appears unavoidably:**
+All four papers confirm that `f_{Y|11}(q_{τ|11})` enters the asymptotic variance as the Hadamard derivative of the quantile inversion map. In DDiD-RIF it also appears explicitly in the denominator of the estimator.
+
+**Key finding — generated regressor does NOT add a density term:**
+The first-order Taylor expansion of the distribution regression coefficient in `q̂_{τ|11}` shows that the density cancels: the correction is `-(F̂_{Y|11}(q_{τ|11}) - τ)`, which is pure empirical CDF minus quantile level — no additional density factor.
+
+**Recommended proof route:** Athey-Imbens (Bahadur + Stute oscillation) rather than Callaway-Li (Donsker + VdV&W). More self-contained; matches existing `inference_derivation_detailed.tex` structure.
+
+**Callaway-Li Assumption 2.1 vs DDiD parallel trends:** NOT equivalent. Callaway-Li imposes parallel trends for the CDF of CHANGES ΔY; DDiD-RIF imposes parallel trends for the CDF of LEVELS Y. Different data structures, different assumptions, neither implies the other.
+
 ## Next Steps
 
-1. Read through `tex/inference_derivation_detailed.tex` in full
-2. Decide on compression strategy and placement
-3. Update status → "Thought through" when decisions are made
-4. Implement in `paper/Ruemmele2026_RIF_DiD.tex` and update status → "Included"
+1. ~~Read through `tex/inference_derivation_detailed.tex` in full — compare to `literature_notes_inference.md` findings~~ ✅ Done (2026-04-04)
+2. Address Issue 1 (convergence rate) — choose remedy and rewrite Step 3b
+3. Address Issue 2 (bandwidth) — strengthen Assumption 4
+4. Address Issue 4 (counterfactual density) — clarify f_{Y|11} vs f_{Y⁰|11}
+5. Decide on compression strategy and placement
+6. Update status → "Thought through" when decisions are made
+7. Implement in `paper/Ruemmele2026_RIF_DiD.tex` and update status → "Included"
+
+---
+
+## Review: Literature-Informed Assessment (2026-04-04)
+
+Constructive review of `tex/inference_derivation_detailed.tex` based on deep reading of ~15 supporting papers. Red `\textcolor{red}{...}` annotations have been placed directly in the .tex file at each relevant location.
+
+### Issues
+
+| # | Severity | Location | Summary |
+|---|----------|----------|---------|
+| 1 | **MAJOR** | Step 3b (Slutsky for density) | Convergence rate error: √n normalization invalid for QTT̂ when γ ≠ 0. FFL (2009 Supplement, Thm 3) shows ratio γ̂/f̂ converges at √(Nh), not √N. Sasaki et al. (2022 QE) confirm. |
+| 2 | **MEDIUM** | Assumption 4 (Kernel) | Bandwidth condition `h → 0, nh → ∞` too weak. Need undersmoothing condition `nh⁵ → 0` and bounded second derivative `f''`. |
+| 3 | **MINOR** | Assumption 1 (Sampling) | iid sampling restrictive for panel DiD. Sufficient for cross-sectional repeated cross-sections; flag as limitation for panel extensions. |
+| 4 | **MEDIUM** | Proposition 3.4, Step 4 | Conflation of `f_{Y|11}` (observed post-treatment) with `f_{Y⁰|11}` (counterfactual no-treatment). Under non-zero treatment effects these differ; approximation error should use counterfactual density. |
+| 5 | **MEDIUM** | After CI eq. (6.3) | Inference is pointwise (one τ at a time). No uniform confidence bands for QTT(τ) process. Should flag as limitation and cite Chernozhukov et al. (2013) for bootstrap-based uniform bands. |
+
+### Remedies for Issue 1 (Critical Path)
+
+Three options, not mutually exclusive:
+
+**R1 — Test-inversion argument (recommended, minimal rewrite):**
+The CI formula `QTT̂ ± z·SE` is algebraically equivalent to inverting the √n-level test H₀: γ = −f·QTT₀. Since testing γ = 0 IS valid at √n rate (FFL Thm 4), and the Wald statistic for γ = γ₀ has the same √n distribution under any fixed γ₀, the CI has correct coverage. Rewrite Step 3b to use this argument instead of Slutsky.
+
+**R2 — FFL √(Nh) route:**
+Follow FFL (2009 Supplement, Thm 3) and normalize by √(Nh). The asymptotic variance then includes the kernel variance term. More technically correct but harder to implement in practice.
+
+**R3 — Bootstrap as primary inference:**
+Sidestep the density division entirely. Nonparametric bootstrap is already implemented (`04_bootstrap.R`). State the bootstrap is consistent (cite Horowitz 2001) and use analytical SE only as a cross-check. This is the most robust approach but weakens the theoretical contribution.
+
+### Positive Findings
+
+| Location | Finding |
+|----------|---------|
+| Steps 2a–2g (IF decomposition) | **Correct.** Generated regressor correction via Donsker/Bahadur is rigorous. Confirmed by FFL (2009), Firpo & Pinto (2016), Cattaneo (2010). |
+| Section 4 (Donsker argument) | **Correct.** VC index 2 for half-line indicators is standard. Alternative Stute (1997) oscillation inequality route also available. |
+| Lemma 3.1 (cluster variance) | **Correct.** Cluster aggregation Ψ_c = Σ_{i∈c} ψ̂_i and sandwich form match Cameron & Miller (2015). |
+| Proposition 3.4 (approximation error) | **Correct in structure.** Taylor expansion approach is sound; only the density identity needs clarification (Issue 4). |
+
+### Literature Comparison
+
+| Paper | Identifying Assumption | Proof Technique | Rate | Density Division? |
+|-------|----------------------|----------------|------|-------------------|
+| **This paper (DDiD-RIF)** | Common trend in CDFs of Y levels | Bahadur + Donsker + ratio | √(Nh) for ratio; √n for γ̂ | Yes |
+| Firpo et al. (2009) | — (cross-sectional UQR) | IF linearization | √(Nh) for ratio (Thm 3) | Yes |
+| Kim & Wooldridge (2024 JBES) | Common trend in CDFs (same as DDiD) | CDF inversion, no density | √n | **No** — avoids it |
+| Callaway & Li (2019 QE) | Common trend in CDFs of **ΔY** (changes) | Hadamard differentiability | √n | Yes (in variance) |
+| Athey & Imbens (2006 Ectra) | Rank preservation | Quantile-quantile map | √n | Yes (in variance) |
+| Sasaki et al. (2022 QE) | — (high-dim UQR) | Penalized IF | √(Nh₁) | Yes |
+
+**Key insight:** Kim & Wooldridge (2024) share the same identifying assumption as DDiD-RIF but achieve √n by avoiding density division entirely. This positions DDiD-RIF as a computationally simpler alternative (OLS on RIF values) with the trade-off of requiring density estimation and undersmoothing.

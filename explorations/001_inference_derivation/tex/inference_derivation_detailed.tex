@@ -504,6 +504,8 @@ Combining the uniform convergence (sample $\approx$ population, uniformly in $c$
 
 \paragraph{Intuition.} The fundamental theorem of calculus tells us that $P(Y \leq q + \Delta) - P(Y \leq q) = \int_q^{q+\Delta} f(y)\, dy \approx f(q) \cdot \Delta$ for small $\Delta$. The Donsker-class argument makes this rigorous at the sample level: it ensures that the sample average of $\ind[Y_i \leq q + \Delta] - \ind[Y_i \leq q]$ is well approximated by the population quantity $f(q) \cdot \Delta$, uniformly over small perturbations $\Delta$.
 
+\textcolor{red}{\textbf{REVIEW NOTE [POSITIVE --- Donsker argument is correct and well-executed].}  The VC-class structure (index~2 for the half-line indicators), the inheritance of VC dimension under multiplication by bounded weights $W_i$, and the Taylor expansion of the population counterpart are all correct.  This is the same route used by Firpo \& Pinto (2016, JAE, Lemma~2) and Rothe (2010, JoE, Lemma~2).  An \emph{alternative} self-contained route that avoids abstract empirical process language is the Stute (1982) oscillation bound used by Athey \& Imbens (2006, Ecta, Appendix~A, Lemma~A.4): $\sup_{|c_1 - c_2| \leq \delta_n} |\hat F(c_1) - \hat F(c_2) - (F(c_1) - F(c_2))| = o_p(n^{-1/2})$ when $\delta_n \to 0$.  Since $|\hat q - q| = O_p(n^{-1/2})$, this directly gives the linearisation without invoking Donsker theory.  Consider offering both routes: the Donsker argument for generality, the Stute bound as a self-contained alternative for referees unfamiliar with empirical process theory.}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{The main derivation: proof of Theorem 3.1}\label{sec:main_proof}
@@ -517,6 +519,8 @@ We now assemble the three building blocks to prove the asymptotic normality of t
 The data $\{(Y_i, D_i, T_i)\}_{i=1}^n$ are independent and identically distributed.
 \end{assumption}
 
+\textcolor{red}{\textbf{REVIEW ISSUE 3 [MINOR --- iid too restrictive for panels].}  Many DiD applications use panel data (the same individuals in both periods), where $(Y_{i0}, Y_{i1})$ are dependent within individual $i$.  The iid assumption rules this out.  Callaway \& Li (2019, QE) handle repeated cross-sections (iid) and panels (copula stability) separately.  Athey \& Imbens (2006, Ecta, Appendix~A) derive asymptotics under repeated cross-sections.  For the DDiD-RIF paper: if the EITC application uses repeated cross-sections (CPS data), iid is defensible.  If panel data are used or intended, a panel-specific assumption (e.g., exchangeable within-individual dependence) should replace Assumption~\ref{as:sampling}.  The cluster extension in Section~\ref{sec:cluster} partially addresses this but requires $C \to \infty$ clusters, which may not hold for individual-level clustering in short panels.}
+
 \begin{assumption}[Smoothness]\label{as:smoothness}
 For each $(d,t)$, the conditional density $f_{Y|dt}(\cdot)$ exists, is continuous, and is Lipschitz continuous in a neighborhood of $q_{\tau|11}$. Moreover, $f_{Y|11}(q_{\tau|11}) > 0$.
 \end{assumption}
@@ -528,6 +532,8 @@ The $\tau$th quantile $q_{\tau|11}$ is the unique solution to $F_{Y|11}(q_{\tau|
 \begin{assumption}[Kernel]\label{as:kernel}
 The kernel function $K(\cdot)$ is symmetric, bounded, compactly supported, integrates to one, and satisfies $\int u^2 K(u)\, du < \infty$. The bandwidth $h_n \to 0$ with $n_{11}h_n \to \infty$.
 \end{assumption}
+
+\textcolor{red}{\textbf{REVIEW ISSUE 2 [MEDIUM --- Bandwidth condition too weak].}  The condition $h_n \to 0$, $n_{11}h_n \to \infty$ ensures only \emph{consistency} of $\hat f$.  If Remedy~(R2) is adopted (normalising at $\sqrt{nh}$), an undersmoothing condition is needed: $(n_{11}h_n^5)^{1/2} \to 0$, ensuring the KDE bias $O(h_n^2)$ is $o((n_{11}h_n)^{-1/2})$.  This is Assumption~8 in FFL (2009, Supplement).  Even under Remedy~(R1), an explicit bandwidth condition bounding the density bias relative to $\sqrt{n}$-scale SE may improve finite-sample CI coverage.  Additionally, FFL Assumption~7 (``Density~II'') requires $f_{Y|11}$ to have a bounded, continuous \emph{second derivative} near $q_{\tau|11}$ --- this is stronger than the Lipschitz (first derivative) condition in Assumption~\ref{as:smoothness} and should be added.}
 
 \begin{assumption}[Moments]\label{as:moments}
 $\E[\|W_i\|^4] < \infty$, where $W_i = (1, D_i, T_i, D_iT_i)'$, and $\Sigma_W = \E[W_iW_i']$ is nonsingular. The subpopulation shares $p_{dt} = P(D_i = d, T_i = t) > 0$ for all $(d,t)$.
@@ -550,6 +556,7 @@ Under Assumptions~\ref{as:sampling}--\ref{as:moments}, as $n \to \infty$:
     \dlim N(0,\, \E[\psi_i^2]), \label{eq:gamma_asy} \\[0.5ex]
     \sqrt{n}\left(\widehat{\widetilde{\QTT}}_\tau^{\DDiD} - \widetilde{\QTT}_\tau^{\DDiD}\right)
     &\dlim N(0,\, V_\tau), \label{eq:qtt_asy}
+    %% \textcolor{red}{[REVIEW: this line requires correction --- see Issue 1 at Step 3b]}
 \end{align}
 where $V_\tau = f_{Y|11}(q_{\tau|11})^{-2} \cdot \E[\psi_i^2]$ and the influence function is
 \begin{equation}
@@ -670,6 +677,8 @@ This vector $A$ is a $4 \times 1$ vector that combines information from \emph{al
     + o_p(1).
 \end{equation}
 
+\textcolor{red}{\textbf{REVIEW NOTE [POSITIVE --- Steps 2a--2g are correct].}  The decomposition into $\psi_i^{\gamma,\mathrm{OLS}} + \psi_i^{\gamma,\mathrm{adj}}$ is rigorous and matches the structure in FFL (2009, Supplement, Corollary~1, eqs.~S.4--S.6) and Firpo \& Pinto (2016, JAE, Lemma~2).  The computation of $A = \sum_{d,t} p_{dt} f_{Y|dt}(q_{\tau|11}) \mu_{dt}$ correctly accounts for the fact that all four cells are affected by the shift from $q$ to $\hat q$.  Cattaneo (2010, JE) confirms that generated-regressor corrections of this form require only $\|\hat q - q\|_\infty = o_p(n^{-1/4})$; since $\hat q_{\tau|11}$ converges at $\sqrt{n}$, this condition is trivially satisfied.  \textbf{The $\sqrt{n}$-normality of $\hat\gamma_\tau^{\DR}$ (equation~\eqref{eq:gamma_asy}) is the core result and is correct.}}
+
 \paragraph{Step 2h: Applying the CLT.} Since $\E[\psi_i] = 0$ (both components have zero mean) and $\E[\psi_i^2] < \infty$ (by Assumption~\ref{as:moments}), the Lindeberg--L\'evy Central Limit Theorem gives:
 \begin{equation}
     \frac{1}{\sqrt{n}}\sum_{i=1}^n \psi_i \dlim N(0,\, \E[\psi_i^2]).
@@ -706,6 +715,22 @@ with
 \end{equation}
 This establishes~\eqref{eq:qtt_asy} and completes the proof. \qed
 
+\medskip
+\textcolor{red}{\textbf{REVIEW ISSUE 1 [MAJOR --- Convergence rate].} The $o_p(1)$ claim above is \emph{incorrect} when $\gamma_\tau^{\DR} \neq 0$.  Expand:
+\[
+  \sqrt{n}\!\bigl(\widehat{\widetilde{\QTT}}_\tau - \widetilde{\QTT}_\tau\bigr)
+  = \frac{-\sqrt{n}(\hat\gamma - \gamma)}{\hat f}
+    \;-\;\frac{\gamma}{f\,\hat f}\;\sqrt{n}(\hat f - f).
+\]
+The second term satisfies $\sqrt{n}(\hat f - f) = O_p(1/\!\sqrt{h_n}) \to \infty$, since the KDE converges at rate $\sqrt{n_{11}h_n}$, not $\sqrt{n}$.  Hence the remainder is $O_p(\gamma/\!\sqrt{h_n})$, which diverges whenever $\gamma \neq 0$.  \\[4pt]
+\textbf{What FFL (2009, Supplement, Theorem~3) shows:} The full ratio estimator $\hat\gamma/\hat f$ converges at rate $\sqrt{Nh}$, \emph{not} $\sqrt{N}$.  Only for \emph{testing} $H_0\!: \gamma = 0$ (i.e.\ $\QTT = 0$) does the density cancel and the $\sqrt{N}$-rate test from~\eqref{eq:gamma_asy} apply (FFL Theorem~4).  Sasaki, Ura \& Zhang (2022, QE, Theorem~2) confirm this: their UQPE $= -\theta/f$ uses $\sqrt{Nh_1}$-normalisation.  \\[4pt]
+\textbf{Three remedies:}\\
+(R1) \emph{Restate the main result for $\hat\gamma$ only} (equation~\eqref{eq:gamma_asy}), which \emph{is} $\sqrt{n}$-normal.  Present the ratio $\QTT_\tau = -\gamma/f$ as a \emph{labelling} that uses the probability limit of $\hat f$; construct CIs by inverting the $\sqrt{n}$-level test $H_0\!: \gamma = -f\cdot\QTT_0$ for each candidate $\QTT_0$.  The resulting set coincides algebraically with $\widehat{\widetilde\QTT} \pm z_{\alpha/2}\sqrt{\hat V_\tau/n}$, so the CI has correct coverage even though $\widehat{\widetilde\QTT}$ itself is not $\sqrt{n}$-consistent. \\
+(R2) \emph{Follow the FFL/Sasaki route:} normalise at $\sqrt{n_{11}h_n}$ and include the density kernel variance term in $V_\tau$.  This requires an undersmoothing condition ($n h_n^5 \to 0$, currently absent from Assumption~\ref{as:kernel}). \\
+(R3) \emph{Use bootstrap as the primary inference tool} for $\widehat{\widetilde\QTT}_\tau$; the nonparametric bootstrap automatically captures density-estimation uncertainty.  Report the analytical $V_\tau$ only as a diagnostic (it gives the correct variance of $\hat\gamma$, scaled by $f^{-2}$). \\[4pt]
+\textbf{Recommendation:} Remedy~(R1) is the cleanest --- it preserves the $\sqrt{n}$-rate result for $\hat\gamma$ (correct) and obtains valid CIs for $\widetilde\QTT$ via test inversion, without bandwidth-dependent variance terms.  Kim \& Wooldridge (2024, JBES) achieve the same goal by inverting the CDF directly, avoiding density division entirely.
+}
+
 \paragraph{Why doesn't the density contribute to the influence function?}
 
 This is a subtle but important point. The density estimator $\hat{f}_{Y|11}(\hat{q}_{\tau|11})$ converges at rate $(n_{11}h_n)^{1/2}$, which is \emph{slower} than $\sqrt{n}$ (since $h_n \to 0$). This means:
@@ -717,6 +742,8 @@ This is a subtle but important point. The density estimator $\hat{f}_{Y|11}(\hat
 
     \item Concretely, if we were to include a density term in the influence function, the resulting variance estimator would depend on the bandwidth $h_n$---a tuning parameter. This would conflate genuine estimation uncertainty (which shrinks at rate $\sqrt{n}$) with a tuning choice.
 \end{enumerate}
+
+\textcolor{red}{\textbf{REVIEW NOTE on items 1--3 above:} Items~1 and~3 are correct observations.  Item~2, however, conflates two distinct claims: (a)~Slutsky can be used to divide $\sqrt{n}(\hat\gamma - \gamma)$ by $\hat f$, yielding $\sqrt{n}(\hat\gamma - \gamma)/\hat f \dlim N(0, E[\psi^2]/f^2)$ --- this is correct; (b)~the resulting quantity equals $\sqrt{n}(\widehat{\widetilde\QTT} - \widetilde\QTT) + o_p(1)$ --- this is only true when $\gamma = 0$.  The discrepancy is the term $\gamma\sqrt{n}(\hat f - f)/(f\hat f)$, which diverges.  Remedy~(R1) above resolves this by noting that $\sqrt{n}(\hat\gamma - \gamma)/\hat f$ \emph{is} a valid pivot for constructing CIs for $\widetilde\QTT$, even though it is not centred at $\sqrt{n}(\widehat{\widetilde\QTT} - \widetilde\QTT)$.}
 
 The density therefore enters the asymptotic variance \emph{only} as a deterministic scaling factor $f^{-2}$, not as a source of stochastic variability.
 
@@ -835,6 +862,10 @@ An asymptotically valid $(1-\alpha)$ confidence interval for $\widetilde{\QTT}_\
 \end{equation}
 where $z_{1-\alpha/2}$ is the $(1-\alpha/2)$th quantile of the standard normal distribution (e.g., $z_{0.975} = 1.96$ for a 95\% CI).
 
+\textcolor{red}{\textbf{REVIEW ISSUE 5 [MEDIUM --- CI validity and uniform inference].}  Two points:\\
+(a) \emph{CI validity:} Under Remedy~(R1) from Issue~1, this CI is algebraically equivalent to inverting the $\sqrt{n}$-level test $H_0\!: \gamma = -f\cdot\QTT_0$ for each $\QTT_0$, which \emph{is} valid.  The CI therefore has correct asymptotic coverage as a confidence set, even though the point estimator $\widehat{\widetilde\QTT}$ is not $\sqrt{n}$-consistent.  This equivalence should be stated explicitly, as it is the theoretical justification for the CI.\\
+(b) \emph{Pointwise only:}  Equation~\eqref{eq:ci} gives a confidence interval at a \emph{single} $\tau$.  For simultaneous inference across multiple quantiles $\tau_1, \ldots, \tau_J$, a multiplicity correction is needed (e.g., Bonferroni, or a bootstrap-based simultaneous band).  Kim \& Wooldridge (2024, JBES, Algorithm~1) achieve uniform confidence bands via CDF-band inversion + Minkowski differencing, valid even for discrete outcomes.  Callaway \& Li (2019, QE) use an exchangeable bootstrap for uniform Gaussian process convergence.  The DDiD-RIF derivation currently provides only pointwise results --- extending to uniform inference would require showing that $\{\sqrt{n}(\hat\gamma_\tau - \gamma_\tau)\}_{\tau \in \mathcal{T}}$ converges to a Gaussian \emph{process} in $\ell^\infty(\mathcal{T})$, not just pointwise normality.}
+
 \subsection{Efficiency for multiple quantiles}
 
 When computing the variance at multiple quantile indices $\tau_1, \ldots, \tau_J$, substantial computational savings are available:
@@ -929,6 +960,8 @@ The $1/n$ divisor arises naturally from the variance calculation:
 where the $1/n$ is the $1/(\sqrt{n})^2$ from the scaling. Replacing $\E[\Psi_c^2]$ by $\hat{\Psi}_c^2$ gives the sample analogue with the same $1/n$ divisor.
 \end{remark}
 
+\textcolor{red}{\textbf{REVIEW NOTE [POSITIVE --- Cluster variance correctly derived].}  The $n$-vs-$C$ divisor discussion (Remark~\ref{rem:divisor}) is excellent and addresses a common implementation error.  The two-way clustering formula from Cameron, Gelbach \& Miller (2011) is stated correctly.  One additional point: for the EITC application ($C = 51$ states), Cameron \& Miller (2015, ``A Practitioner's Guide'') recommend the wild cluster bootstrap (CR2 or WCR) when $C < 50$; with $C = 51$ the application is borderline.  A robustness check with WCR bootstrap would strengthen the empirical results.}
+
 \subsection{Two-way clustering}
 
 For two-way clustering along dimensions $\mathcal{C}_1$ and $\mathcal{C}_2$ (e.g., state and year), the variance estimator uses the multiway clustering formula of \citet{cameron2011robust}:
@@ -994,6 +1027,11 @@ where $q^*$ is between $q_{\tau|11}$ and $F_{Y^0|11}^{-1}(\tau)$ (by the mean va
     q_{\tau|11} - F_{Y^0|11}^{-1}(\tau)
     = \frac{\gamma_\tau^{\DR}}{f_{Y^0|11}(F_{Y^0|11}^{-1}(\tau))}
     + \text{(second-order remainder)}.
+\end{equation}
+
+\textcolor{red}{\textbf{REVIEW ISSUE 4 [MEDIUM --- $f_{Y|11}$ vs.\ $f_{Y^0|11}$ conflation].}  The first-order term above has $f_{Y^0|11}(F_{Y^0|11}^{-1}(\tau))$ in the denominator --- the \emph{counterfactual} density.  The DDiD-RIF estimand~\eqref{eq:ddid_estimand} uses $f_{Y|11}(q_{\tau|11})$ --- the \emph{observed} post-treatment density.  These differ unless $F_{Y^0|11} = F_{Y|11}$ (no treatment effect).  The text below (Step~4) says ``$f_{Y^0|11}(F_{Y^0|11}^{-1}(\tau)) \approx f_{Y|11}(q_{\tau|11})$ to first order'', but this approximation \emph{itself} introduces an error of order $|\gamma| \cdot |f'|/f^2$, which is the same order as the approximation error being bounded in Proposition~\ref{prop:approx}.  The bound in~\eqref{eq:approx_bound} should therefore use $f_{Y^0|11}$ throughout (as in the Taylor expansion), not $f_{Y|11}$.  The switch to $f_{Y|11}$ is convenient for estimation (we observe $f_{Y|11}$, not $f_{Y^0|11}$) but it tightens the bound only at the cost of an uncontrolled additional approximation.  Consider stating the bound with $f_{Y^0|11}$ and noting that $f_{Y|11}$ can be substituted as a feasible upper bound.}
+
+\begin{equation}
 \end{equation}
 The left side is the true QTT. The first term on the right is the DDiD-RIF estimand at the first-order level, noting that $f_{Y^0|11}(F_{Y^0|11}^{-1}(\tau)) \approx f_{Y|11}(q_{\tau|11})$ to first order (the treatment effect shifts the evaluation point by a second-order amount).
 
