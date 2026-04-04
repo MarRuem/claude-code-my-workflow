@@ -33,6 +33,14 @@ the `session-start` rule surfaces these items automatically.
 
 ## Workflow
 
+### Step 0 — Commit Outstanding Changes
+
+Before anything else, run the `/commit` skill to stage and commit any uncommitted work.
+This ensures that code changes are preserved before we shift to bookkeeping.
+
+- If there are no uncommitted changes, skip this step silently.
+- If the commit fails (e.g., pre-commit hook), fix and retry once, then proceed regardless.
+
 ### Step 1 — Read the Existing Handoff File
 
 Read the current handoff file (if it exists) to avoid duplicates:
