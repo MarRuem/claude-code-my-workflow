@@ -12,6 +12,8 @@ entry from this file (or mark it `→ moved to 00N`).
 
 **Paper task:** P-09 in [`paper/PAPER_PLAN.md`](../paper/PAPER_PLAN.md)
 
+**Status:** Blocked — Exploration 001 has open derivation fixes (see Blockers below)
+
 **What:** Use the asymptotic theory derived in Exploration 001 (Theorem 3.1 + Corollary 3.1 + Lemma 3.1) to build a simulation study that checks whether the asymptotics work in practice.
 
 **Concrete deliverables:**
@@ -20,14 +22,27 @@ entry from this file (or mark it `→ moved to 00N`).
 - Sensitivity to bandwidth choice in the kernel density estimator (enters through $\hat{f}_{Y|11}$).
 - Cluster-robust SEs (Lemma 3.1): does the cluster sandwich maintain coverage when group sizes are small?
 
-**Starting point:** `explorations/001_inference_derivation/tex/inference_derivation_detailed.tex` — the full asymptotic proof is there. The simulation structure follows `scripts/R/sims/sim_inference.R` (already implements coverage/CI-width tracking for the current DGP).
+**Starting point:** `explorations/001_inference_derivation/tex/inference_derivation_detailed.tex` — the full asymptotic proof is there (has red annotations marking issues). The simulation structure follows `scripts/R/sims/sim_inference.R` (already implements coverage/CI-width tracking for the current DGP).
 
-**Key questions to answer:**
+**Blockers (must fix before proceeding with simulation validation):**
+
+1. **Issue 1 (MAJOR) — Convergence rate derivation** — Step 3b in `inference_derivation_detailed.tex` uses an incorrect Slutsky argument. Replace with test-inversion justification (Remedy R1 recommended). The CI formula is correct; the derivation path needs fixing. See red annotations in .tex.
+   - Decision point: Three options available (R1, R2, R3). User should confirm choice.
+
+2. **Issue 2 (MEDIUM) — Bandwidth assumption** — Strengthen Assumption 4 with undersmoothing condition `nh^5 -> 0` and bounded second derivative `f''`. Currently too weak.
+
+3. **Issue 3 (MINOR) — iid assumption** — Flag that iid is restrictive for panel DiD; note extension to repeated cross-sections is immediate, panel extension requires more work.
+
+4. **Issue 4 (MEDIUM) — Counterfactual density** — Clarify `f_{Y|11}` vs `f_{Y^0|11}` in Proposition 3.4. Under non-zero treatment effects these differ; the approximation error bound should use the counterfactual density.
+
+5. **Issue 5 (MEDIUM) — Pointwise inference** — Add paragraph noting that inference is pointwise (one τ at a time); cite Chernozhukov et al. (2013) for bootstrap-based uniform confidence bands.
+
+**Key questions to answer (after blockers cleared):**
 1. At what $N$ does the asymptotic normality kick in for DDiD-RIF?
 2. Does the analytical SE consistently under- or over-cover at extreme quantiles where $f_{Y|11}$ is harder to estimate?
 3. How does cluster count (not cluster size) affect coverage of the cluster-robust SE?
 
-**Dependency:** Exploration 001 (inference derivation) should be thought through first, but this idea can be developed in parallel.
+**Dependency:** Exploration 001 (inference derivation blockers) must be resolved first.
 
 ---
 
