@@ -10,6 +10,8 @@ entry from this file (or mark it `→ moved to 00N`).
 
 ### IDEA-A: Validate asymptotic inference in practice (simulations for DDiD-RIF)
 
+**Paper task:** P-09 in [`paper/PAPER_PLAN.md`](../paper/PAPER_PLAN.md)
+
 **What:** Use the asymptotic theory derived in Exploration 001 (Theorem 3.1 + Corollary 3.1 + Lemma 3.1) to build a simulation study that checks whether the asymptotics work in practice.
 
 **Concrete deliverables:**
@@ -30,6 +32,8 @@ entry from this file (or mark it `→ moved to 00N`).
 ---
 
 ### IDEA-B: Kim & Wooldridge (2025) — complementarity and DDiD-RIF as add-on
+
+**Paper tasks:** P-01, P-02 in [`paper/PAPER_PLAN.md`](../paper/PAPER_PLAN.md)
 
 **Reference:** Kim, B. & Wooldridge, J.M. (2025). *Difference-in-Differences Estimator of Quantile Treatment Effect on the Treated.*
 File: `master_supporting_docs/supporting_papers/Difference-in-Differences Estimator of Quantile Treatment Effect on the Treated.pdf`
@@ -57,6 +61,8 @@ File: `master_supporting_docs/supporting_papers/Difference-in-Differences Estima
 *(These ideas depend partly on the outcomes of IDEA-B and the DGP comparison below.)*
 
 ### IDEA-C: Full DGP comparison — four DGPs spanning the identifying assumption space
+
+**Paper task:** P-07 in [`paper/PAPER_PLAN.md`](../paper/PAPER_PLAN.md)
 
 **What:** The current simulation only uses DGP 1, under which the DDiD parallel trends assumption holds by construction. A natural extension evaluates all three estimators (Pooled RIF, DDiD-RIF, QDiD-RIF) under four DGPs that span the space of identifying assumptions.
 
@@ -112,6 +118,8 @@ misspecification under the wrong DGP inflates bias, (c) sensitivity bounds are i
 ---
 
 ### IDEA-D: Varying sample sizes for bias/RMSE + SE calibration across DGPs
+
+**Paper tasks:** P-08, P-09 in [`paper/PAPER_PLAN.md`](../paper/PAPER_PLAN.md)
 
 **What (Part 1 — varying N):** Current bias/RMSE figures use fixed $N = 50{,}000$. Add $N \in \{5{,}000;\, 10{,}000;\, 50{,}000\}$ to separate:
 

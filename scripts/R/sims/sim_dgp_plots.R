@@ -4,7 +4,7 @@
 # Produces: Fig 3.4 (PDFs and temporal differences, c=0.5)
 #           Fig 3.5 (Pooled vs marginal (1,1) distributions)
 #
-# No MC loop: single large sample per configuration.
+# MC-averaged: B draws per configuration, then averaged for smooth curves.
 ###############################################################################
 
 cat("=== sim_dgp_plots.R: DGP distribution plots (Fig 3.4, 3.5) ===\n")
@@ -17,53 +17,95 @@ col_treat_post    <- "#8F8F95"   # "143 143 149" — Treated post actual (D=1,T=
 col_counterfactual <- "#CE8F89"  # "206 143 137" — Counterfactual Y_11^0
 
 # ---- Parameters ----
-N_plot <- 50000    # 12.5K per cell
-if (exists("QUICK_TEST") && QUICK_TEST) N_plot <- 20000
+N_plot <- 200000   # 50K per cell
+B_plot <- 100      # MC replications for averaging
+if (exists("QUICK_TEST") && QUICK_TEST) {
+  N_plot <- 40000  # 10K per cell
+  B_plot <- 20
+}
 
 ###############################################################################
 # Fig 3.4: PDFs and temporal differences (c = 0.5, r in {2.5, 7.5})
 ###############################################################################
 
 cat("  Generating Fig 3.4 (PDFs and temporal differences)...\n")
+cat(sprintf("    MC averaging: B=%d draws, N=%d total (%d per cell)\n",
+            B_plot, N_plot, N_plot %/% 4))
 
 for (r_val in c(2.5, 7.5)) {
+  r_label <- as.integer(r_val * 100)
+
+  # --- Step 1: Determine common x-grid from a single pilot draw ---
   set.seed(42)
-  dat <- dgp1(N = N_plot, cc = 0.5, r = r_val)
-
-  n_cell <- N_plot %/% 4
-  # Extract cell-specific outcomes
-  y00 <- dat$y_obs[dat$treat == 0 & dat$time == 0]
-  y01 <- dat$y_obs[dat$treat == 0 & dat$time == 1]
-  y10 <- dat$y_obs[dat$treat == 1 & dat$time == 0]
-  y11 <- dat$y_obs[dat$treat == 1 & dat$time == 1]
-  y11_cf <- dat$y_cf[dat$treat == 1 & dat$time == 1]
-
-  # Determine x-axis range
-  x_max <- quantile(c(y00, y01, y10, y11), 0.995)
+  dat_pilot <- dgp1(N = N_plot, cc = 0.5, r = r_val)
+  y_all_pilot <- dat_pilot$y_obs
+  x_max <- quantile(y_all_pilot, 0.995)
   x_range <- c(0, x_max)
+  n_grid <- 512
+  grid_pts <- seq(x_range[1], x_range[2], length.out = n_grid)
 
-  # Compute kernel densities
-  dens_y00    <- density(y00,    n = 512, from = x_range[1], to = x_range[2])
-  dens_y01    <- density(y01,    n = 512, from = x_range[1], to = x_range[2])
-  dens_y10    <- density(y10,    n = 512, from = x_range[1], to = x_range[2])
-  dens_y11_cf <- density(y11_cf, n = 512, from = x_range[1], to = x_range[2])
-  dens_y11    <- density(y11,    n = 512, from = x_range[1], to = x_range[2])
+  # --- Step 2: Accumulate densities and eCDFs across B MC draws ---
+  acc_dens_y00    <- numeric(n_grid)
+  acc_dens_y01    <- numeric(n_grid)
+  acc_dens_y10    <- numeric(n_grid)
+  acc_dens_y11_cf <- numeric(n_grid)
+  acc_dens_y11    <- numeric(n_grid)
+
+  acc_ecdf_y00    <- numeric(n_grid)
+  acc_ecdf_y01    <- numeric(n_grid)
+  acc_ecdf_y10    <- numeric(n_grid)
+  acc_ecdf_y11_cf <- numeric(n_grid)
+
+  set.seed(20260404)
+  for (b in seq_len(B_plot)) {
+    dat <- dgp1(N = N_plot, cc = 0.5, r = r_val)
+
+    y00    <- dat$y_obs[dat$treat == 0 & dat$time == 0]
+    y01    <- dat$y_obs[dat$treat == 0 & dat$time == 1]
+    y10    <- dat$y_obs[dat$treat == 1 & dat$time == 0]
+    y11    <- dat$y_obs[dat$treat == 1 & dat$time == 1]
+    y11_cf <- dat$y_cf[dat$treat == 1 & dat$time == 1]
+
+    # Kernel densities on common grid
+    acc_dens_y00    <- acc_dens_y00    + density(y00,    n = n_grid, from = x_range[1], to = x_range[2])$y
+    acc_dens_y01    <- acc_dens_y01    + density(y01,    n = n_grid, from = x_range[1], to = x_range[2])$y
+    acc_dens_y10    <- acc_dens_y10    + density(y10,    n = n_grid, from = x_range[1], to = x_range[2])$y
+    acc_dens_y11_cf <- acc_dens_y11_cf + density(y11_cf, n = n_grid, from = x_range[1], to = x_range[2])$y
+    acc_dens_y11    <- acc_dens_y11    + density(y11,    n = n_grid, from = x_range[1], to = x_range[2])$y
+
+    # Empirical CDFs on common grid
+    acc_ecdf_y00    <- acc_ecdf_y00    + ecdf(y00)(grid_pts)
+    acc_ecdf_y01    <- acc_ecdf_y01    + ecdf(y01)(grid_pts)
+    acc_ecdf_y10    <- acc_ecdf_y10    + ecdf(y10)(grid_pts)
+    acc_ecdf_y11_cf <- acc_ecdf_y11_cf + ecdf(y11_cf)(grid_pts)
+  }
+
+  # Average across MC draws
+  avg_dens_y00    <- acc_dens_y00    / B_plot
+  avg_dens_y01    <- acc_dens_y01    / B_plot
+  avg_dens_y10    <- acc_dens_y10    / B_plot
+  avg_dens_y11_cf <- acc_dens_y11_cf / B_plot
+  avg_dens_y11    <- acc_dens_y11    / B_plot
+
+  avg_ecdf_y00    <- acc_ecdf_y00    / B_plot
+  avg_ecdf_y01    <- acc_ecdf_y01    / B_plot
+  avg_ecdf_y10    <- acc_ecdf_y10    / B_plot
+  avg_ecdf_y11_cf <- acc_ecdf_y11_cf / B_plot
 
   # --- Top panel: Combined density (control & treated) ---
-  r_label <- as.integer(r_val * 100)
   fname_dens <- sprintf("dens_combined_ct50treat%d_N%d.eps", r_label, N_plot)
 
   p_dens <- ggplot() +
-    geom_line(aes(x = dens_y00$x, y = dens_y00$y, color = "Y_00", linetype = "Y_00"),
+    geom_line(aes(x = grid_pts, y = avg_dens_y00, color = "Y_00", linetype = "Y_00"),
               linewidth = 0.8) +
-    geom_line(aes(x = dens_y01$x, y = dens_y01$y, color = "Y_01", linetype = "Y_01"),
+    geom_line(aes(x = grid_pts, y = avg_dens_y01, color = "Y_01", linetype = "Y_01"),
               linewidth = 0.8) +
-    geom_line(aes(x = dens_y10$x, y = dens_y10$y, color = "Y_10", linetype = "Y_10"),
+    geom_line(aes(x = grid_pts, y = avg_dens_y10, color = "Y_10", linetype = "Y_10"),
               linewidth = 0.8) +
-    geom_line(aes(x = dens_y11_cf$x, y = dens_y11_cf$y,
+    geom_line(aes(x = grid_pts, y = avg_dens_y11_cf,
                   color = "Y_11^0", linetype = "Y_11^0"),
               linewidth = 0.8) +
-    geom_line(aes(x = dens_y11$x, y = dens_y11$y, color = "Y_11", linetype = "Y_11"),
+    geom_line(aes(x = grid_pts, y = avg_dens_y11, color = "Y_11", linetype = "Y_11"),
               linewidth = 0.8) +
     scale_color_manual(
       values = c("Y_00"   = col_control_pre,
@@ -101,18 +143,11 @@ for (r_val in c(2.5, 7.5)) {
          p_dens, width = 8, height = 5)
 
   # --- Bottom panel: Temporal CDF differences ---
-  # Compute CDFs on common grid
-  grid_pts <- dens_y00$x
-  ecdf_y00    <- ecdf(y00)(grid_pts)
-  ecdf_y01    <- ecdf(y01)(grid_pts)
-  ecdf_y10    <- ecdf(y10)(grid_pts)
-  ecdf_y11_cf <- ecdf(y11_cf)(grid_pts)
-
   # Common trend: counterfactual temporal change for treated must equal control.
   # Use y11_cf (Y^0_{11}), NOT y11 (Y_{11}), because y11 = y11_cf + te and
   # the treatment effect would cause the two lines to diverge.
-  diff_control <- ecdf_y01    - ecdf_y00   # F_{Y|0,1}   - F_{Y|0,0}
-  diff_treat   <- ecdf_y11_cf - ecdf_y10   # F_{Y^0|1,1} - F_{Y|1,0}
+  diff_control <- avg_ecdf_y01    - avg_ecdf_y00   # F_{Y|0,1}   - F_{Y|0,0}
+  diff_treat   <- avg_ecdf_y11_cf - avg_ecdf_y10   # F_{Y^0|1,1} - F_{Y|1,0}
 
   fname_diff <- sprintf("diff_dens_ct50treat%d_N%d.eps", r_label, N_plot)
 
@@ -139,7 +174,7 @@ for (r_val in c(2.5, 7.5)) {
                    sub("\\.eps$", ".pdf", fname_diff)),
          p_diff, width = 8, height = 5)
 
-  cat(sprintf("    c=0.5, r=%.1f done.\n", r_val))
+  cat(sprintf("    c=0.5, r=%.1f done (B=%d MC draws).\n", r_val, B_plot))
 }
 
 ###############################################################################
@@ -158,28 +193,40 @@ for (cfg in fig5_configs) {
   cc_val <- cfg[1]
   r_val  <- cfg[2]
 
+  # Pilot draw for x-grid
   set.seed(42)
-  dat <- dgp1(N = N_plot, cc = cc_val, r = r_val)
-
-  y_pooled <- dat$y_obs
-  y_11     <- dat$y_obs[dat$treat == 1 & dat$time == 1]
-
-  # X-axis range
-  x_max <- quantile(y_pooled, 0.995)
+  dat_pilot <- dgp1(N = N_plot, cc = cc_val, r = r_val)
+  x_max <- quantile(dat_pilot$y_obs, 0.995)
   x_range <- c(0, x_max)
+  n_grid <- 512
+  grid_pts <- seq(x_range[1], x_range[2], length.out = n_grid)
 
-  dens_pooled <- density(y_pooled, n = 512, from = x_range[1], to = x_range[2])
-  dens_11     <- density(y_11,     n = 512, from = x_range[1], to = x_range[2])
+  # MC-average densities
+  acc_dens_pooled <- numeric(n_grid)
+  acc_dens_11     <- numeric(n_grid)
+
+  set.seed(20260404)
+  for (b in seq_len(B_plot)) {
+    dat <- dgp1(N = N_plot, cc = cc_val, r = r_val)
+    y_pooled <- dat$y_obs
+    y_11     <- dat$y_obs[dat$treat == 1 & dat$time == 1]
+
+    acc_dens_pooled <- acc_dens_pooled + density(y_pooled, n = n_grid, from = x_range[1], to = x_range[2])$y
+    acc_dens_11     <- acc_dens_11     + density(y_11,     n = n_grid, from = x_range[1], to = x_range[2])$y
+  }
+
+  avg_dens_pooled <- acc_dens_pooled / B_plot
+  avg_dens_11     <- acc_dens_11     / B_plot
 
   ct_label <- as.integer(cc_val * 100)
   r_label  <- as.integer(r_val * 100)
   fname <- sprintf("comp_pooled11_ct%dtreat%d_N%d.eps", ct_label, r_label, N_plot)
 
   p_comp <- ggplot() +
-    geom_line(aes(x = dens_pooled$x, y = dens_pooled$y,
+    geom_line(aes(x = grid_pts, y = avg_dens_pooled,
                   color = "Pooled sample", linetype = "Pooled sample"),
               linewidth = 0.8) +
-    geom_line(aes(x = dens_11$x, y = dens_11$y,
+    geom_line(aes(x = grid_pts, y = avg_dens_11,
                   color = "(D,T) = (1,1)", linetype = "(D,T) = (1,1)"),
               linewidth = 0.8) +
     scale_color_manual(
@@ -201,7 +248,7 @@ for (cfg in fig5_configs) {
                    sub("\\.eps$", ".pdf", fname)),
          p_comp, width = 8, height = 5)
 
-  cat(sprintf("    c=%.2f, r=%.1f done.\n", cc_val, r_val))
+  cat(sprintf("    c=%.2f, r=%.1f done (B=%d MC draws).\n", cc_val, r_val, B_plot))
 }
 
 cat("sim_dgp_plots.R completed.\n")

@@ -135,7 +135,9 @@ Rscript scripts/R/00_run_all.R --quick
 **Working paper:** `paper/Ruemmele2026_RIF_DiD.tex` — self-contained, developed step by step
 **Frozen baseline:** `paper/ARCHIVE_v4/RIF_DiD_v4_PaperVersion.tex` — do not edit
 **v4 content summary:** `paper/LEGACY_v4.md` — quick-access reference for all v4 content
+**Paper backlog:** `paper/PAPER_PLAN.md` — all paper tasks with status and sub-tasks
 **Exploration index:** `explorations/VERSION_DESCR.md` — master list of all ideas
+**Ideas backlog:** `explorations/IDEAS_BACKLOG.md` — pre-exploration research ideas
 
 | Section | Status in Ruemmele2026 | Notes |
 |---------|----------------------|-------|

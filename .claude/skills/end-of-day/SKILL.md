@@ -7,7 +7,7 @@ description: |
   Invoke when user says "let's call it a day", "let's stop for today",
   "we're done for today", "that's enough for today", or similar.
 author: RIF-DiD project
-version: 1.0.0
+version: 2.0.0
 allowed-tools: ["Read", "Write", "Edit", "Bash", "Glob"]
 ---
 
@@ -107,7 +107,30 @@ last_updated: YYYY-MM-DD
 
 Omit any section that has no items.
 
-### Step 5 — Ensure MEMORY.md Has the Handoff Entry
+### Step 5 — Update the Paper Backlog
+
+Read `paper/PAPER_PLAN.md` and update it to reflect this session's progress:
+
+- Change task statuses (Planned → In progress → Done) if work was done on any task
+- Check off completed sub-tasks within task descriptions
+- Add completion dates to finished tasks
+- Add any new tasks discovered during the session
+- Update the "Last updated" date in the header
+
+### Step 6 — Update the Exploration Backlog
+
+Read `explorations/IDEAS_BACKLOG.md` and `explorations/VERSION_DESCR.md` and update:
+
+- If a new research idea was discussed, add it to `IDEAS_BACKLOG.md` (with appropriate priority)
+- If an exploration changed status, update `VERSION_DESCR.md`
+- If a paper task revealed a dependency on an exploration, add cross-references in both directions
+- If an idea was moved to an exploration, update the "Completed / Moved" table in `IDEAS_BACKLOG.md`
+
+**Cross-referencing:** When a paper task (P-NN) and an exploration idea (IDEA-X or Exploration NNN) are related, both files should reference each other:
+- In `PAPER_PLAN.md`: "Exploration link: IDEA-X" in the task header
+- In `IDEAS_BACKLOG.md`: "Paper task: P-NN" in the idea description
+
+### Step 7 — Ensure MEMORY.md Has the Handoff Entry
 
 Check that `MEMORY.md` contains this line (add if missing):
 
@@ -117,7 +140,7 @@ Check that `MEMORY.md` contains this line (add if missing):
 
 It should appear **first** in the index so it is always visible.
 
-### Step 6 — Report to User
+### Step 8 — Report to User
 
 Present a brief summary:
 
@@ -129,6 +152,9 @@ Verify (N):   [labels]
 TODO (N):     [labels]
 Ideas (N):    [labels]
 Decisions(N): [labels]
+
+Paper backlog: [N tasks updated / no changes]
+Exploration backlog: [N items updated / no changes]
 
 These will be surfaced at the start of your next session.
 ```
