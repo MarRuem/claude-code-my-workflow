@@ -48,6 +48,8 @@ entry from this file (or mark it `→ moved to 00N`).
 
 ### IDEA-B: Kim & Wooldridge (2025) — complementarity and DDiD-RIF as add-on
 
+**Status:** → In Progress: **Exploration 003** (`explorations/003_kim_wooldridge_comparison/`)
+
 **Paper tasks:** P-01, P-02 in [`paper/PAPER_PLAN.md`](../paper/PAPER_PLAN.md)
 
 **Reference:** Kim, B. & Wooldridge, J.M. (2025). *Difference-in-Differences Estimator of Quantile Treatment Effect on the Treated.*

@@ -877,6 +877,70 @@ When computing the variance at multiple quantile indices $\tau_1, \ldots, \tau_J
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% OPEN ISSUE 6 ── added 2026-04-04 (Exploration 003)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{
+  \textcolor{red}{\textbf{Open Issue 6 [MAJOR] --- IPW First-Stage Correction (added 2026-04-04)}}
+
+  \medskip
+  \textcolor{red}{%
+  The asymptotic theory in Theorem~3.1 and Corollary~3.1 above covers the
+  \emph{unweighted} DDiD-RIF estimator only.  When propensity scores
+  $\hat\omega_j(x)$ are estimated via multinomial logit (v4 Appendix~B,
+  equation~B.6) and used as WLS weights, an additional correction term enters
+  the influence function.
+
+  \medskip
+  \textbf{Structure of the problem.}  The IPW-DDiD-RIF WLS estimator solves:
+  \[
+    \hat\gamma^{\mathrm{WLS}} = \arg\min_\gamma
+    \sum_i \hat\omega_{j(i)}(x_i)\,
+    \bigl(\ind[Y_i \leq \hat q_{\tau|11}] - \alpha - \beta D_i - \delta T_i - \gamma D_i T_i\bigr)^2.
+  \]
+  Since the weights $\hat\omega_j(x_i)$ are estimated, the influence function of
+  $\hat\gamma^{\mathrm{WLS}}$ has an additional Newey (1994) generated-parameter
+  correction:
+  \[
+    \psi_i^{\mathrm{WLS}} = \psi_i^{\mathrm{OLS}}
+      + \E\!\left[\frac{\partial \hat\gamma^{\mathrm{WLS}}}{\partial \hat p_j(x)}\right]
+        \bigl(\ind[D_{ij}=1] - p_j(x_i)\bigr),
+  \]
+  analogous to Steps~2a--2g of the proof in Section~5, where the generated
+  regressor correction arises from $\hat q_{\tau|11}$.
+
+  \medskip
+  \textbf{Template.}  Kim~\&~Wooldridge (2025, SA~Appendix~C.5--C.6) derive
+  the analogous correction for their IPW CDF estimator.  The derivation for
+  IPW-DDiD-RIF follows the same structure:
+  \begin{enumerate}
+    \item Linearise $\hat\omega_j(x_i)$ around the true weights $\omega_j(x_i)$
+      using the delta method for the multinomial logit.
+    \item Show that the correction term is $o_P(n^{-1/2})$ if the propensity
+      score converges at the $\sqrt{n}$ rate (parametric multinomial logit),
+      or at a slower rate if sieve estimation is used.
+    \item If the correction is non-negligible, it modifies the asymptotic
+      variance $V_\tau$ in Corollary~3.1 with an additional term involving
+      the cross-covariance between $\psi_i^{\mathrm{OLS}}$ and the propensity
+      score score function.
+  \end{enumerate}
+
+  \medskip
+  \textbf{Implication.}  Until this is resolved, confidence intervals derived
+  from the analytical formula in Corollary~3.1 are not valid for IPW-DDiD-RIF.
+  Nonparametric bootstrap inference (implemented in \texttt{04\_bootstrap.R})
+  is valid as a fallback, provided the bootstrap consistently estimates the
+  full sampling distribution including the first-stage propensity score
+  estimation step.
+
+  \medskip
+  \textbf{Linked to Exploration~003}
+  (\texttt{explorations/003\_kim\_wooldridge\_comparison/}).
+  }
+}}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Cluster-robust inference: Lemma 3.1}\label{sec:cluster}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

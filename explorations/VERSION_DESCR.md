@@ -6,6 +6,7 @@
 |-----|--------------------------|----------------------------------------------------------------------|----------------|
 | 001 | Inference Derivation     | Add detailed asymptotic proof of DDiD-RIF as new appendix to paper   | Thought through |
 | 002 | DGP Comparison           | Four-DGP MC comparison spanning the identifying assumption space     | First thoughts |
+| 003 | Kim & Wooldridge (2025)  | Comparison of DDiD-RIF with Kim/Wooldridge; approximation argument   | First thoughts |
 
 **Status codes:** First thoughts · Thought through · Included
 
@@ -43,6 +44,18 @@
 - **Target:** Paper Section 5 extension (P-07 in `paper/PAPER_PLAN.md`)
 - **Ideas backlog:** IDEA-C in `explorations/IDEAS_BACKLOG.md`
 - **Status:** First thoughts
+
+### 003 — Kim & Wooldridge (2025) Comparison
+
+- **Location:** `explorations/003_kim_wooldridge_comparison/`
+- **Primary document:** `README.md`
+- **Analytical writeup:** `comparison_notes.md`
+- **Companion .tex:** `tex/comparison_detailed.tex`
+- **R script:** `R/sim_kim_wooldridge_dgp.R`
+- **Target:** Paper Introduction + Related Literature (P-01, P-02 in `paper/PAPER_PLAN.md`)
+- **Ideas backlog:** IDEA-B in `explorations/IDEAS_BACKLOG.md`
+- **Cross-reference:** Exploration 001 — Issue 6 (IPW asymptotic theory) added there
+- **Status:** First thoughts (2026-04-04)
 
 ---
 

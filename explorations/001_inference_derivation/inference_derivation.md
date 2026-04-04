@@ -137,6 +137,7 @@ Constructive review of `tex/inference_derivation_detailed.tex` based on deep rea
 | 3 | **MINOR** | Assumption 1 (Sampling) | iid sampling restrictive for panel DiD. Sufficient for cross-sectional repeated cross-sections; flag as limitation for panel extensions. |
 | 4 | **MEDIUM** | Proposition 3.4, Step 4 | Conflation of `f_{Y|11}` (observed post-treatment) with `f_{Y⁰|11}` (counterfactual no-treatment). Under non-zero treatment effects these differ; approximation error should use counterfactual density. |
 | 5 | **MEDIUM** | After CI eq. (6.3) | Inference is pointwise (one τ at a time). No uniform confidence bands for QTT(τ) process. Should flag as limitation and cite Chernozhukov et al. (2013) for bootstrap-based uniform bands. |
+| 6 | **MAJOR** | Section 6 (Variance) / Section 5 (Theorem 3.1) | **IPW first-stage correction missing.** The asymptotic theory covers unweighted DDiD-RIF only. When propensity scores ω_j(x) are estimated (multinomial logit, v4 Appendix B) and used as WLS weights, a Newey (1994) generated-parameter correction enters the influence function — identical in structure to Steps 2a–2g but for the propensity score. Kim & Wooldridge (2025, SA Appendix C.5–C.6) derive this correction for their IPW estimator; the same argument must be worked out for IPW-DDiD-RIF. Until resolved, CIs for IPW-DDiD-RIF lack formal justification. Bootstrap (04_bootstrap.R) is valid fallback. **Linked to Exploration 003.** |
 
 ### Remedies for Issue 1 (Critical Path)
 

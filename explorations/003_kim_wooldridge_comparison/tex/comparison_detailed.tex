@@ -1,0 +1,635 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ─────────────────────────────────────────────────────────────────
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+\usepackage{natbib}
+
+\onehalfspacing
+
+% ── Custom commands ───────────────────────────────────────────────────────────
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\plim}{plim}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\QTT}{\mathrm{QTT}}
+\newcommand{\QTE}{\mathrm{QTE}}
+\newcommand{\DDiD}{\mathrm{DDiD}}
+\newcommand{\QDiD}{\mathrm{QDiD}}
+\newcommand{\DR}{\mathrm{DR}}
+\newcommand{\RIF}{\mathrm{RIF}}
+\newcommand{\IF}{\mathrm{IF}}
+\newcommand{\dlim}{\xrightarrow{d}}
+\newcommand{\plimconv}{\xrightarrow{p}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\given}{|}
+\newcommand{\F}{F}  % CDF shorthand
+\newcommand{\Prob}{\mathbb{P}}
+
+% ── Theorem environments ─────────────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}{Assumption}
+\newtheorem{remark}{Remark}[section]
+\newtheorem{definition}{Definition}[section]
+
+\numberwithin{equation}{section}
+
+\bibliographystyle{apalike}
+
+% ── EXPLORATION 003 ──────────────────────────────────────────────────────────
+% Status:  First thoughts
+% Target:  Related literature / intro section of Ruemmele2026_RIF_DiD.tex
+% Primary: explorations/003_kim_wooldridge_comparison/comparison_notes.md
+% Cross:   explorations/001_inference_derivation/ (Issue 6 on IPW asymptotics)
+% ─────────────────────────────────────────────────────────────────────────────
+
+\begin{document}
+
+\begin{titlepage}
+\vspace*{4cm}
+\begin{center}
+  {\Large \textbf{Exploration 003: DDiD-RIF and Kim \& Wooldridge (2025)}}\\[1em]
+  {\large Complementarity, First-Order Approximation, and Simulation Evidence}\\[3em]
+  {\normalsize Marian R\"{u}mmele}\\
+  {\normalsize University of T\"{u}bingen, School of Business and Economics}\\[2em]
+  {\normalsize \today}\\[3em]
+  {\small \textit{Standalone companion to the working paper}\\
+   \textit{``Combining difference-in-differences and recentered influence functions''}}\\[1em]
+  {\small \textcolor{red}{Status: First thoughts (2026-04-04). Red annotations mark open issues.}}
+\end{center}
+\vspace*{2cm}
+\begin{abstract}
+  \noindent
+  This document explores the relationship between the DDiD-RIF estimator developed in the main
+  paper and the distributional DiD (DDID) estimator of Kim and Wooldridge (2025, JBES).  Both
+  approaches target the quantile treatment effect on the treated (QTT) under a common identifying
+  assumption---the distributional parallel trends condition.  We show that the two assumptions
+  are formally equivalent, that DDiD-RIF is a first-order linearisation of the Kim--Wooldridge
+  estimator with approximation error $O(\Delta F^2)$, and that Roth's (2023) concerns about the
+  stringency of the distributional DiD condition are mitigated by Kim and Wooldridge's
+  Radon--Nikodym characterisation (Proposition~2 of their paper).  We also assess IPW-DDiD-RIF
+  performance on the Kim--Wooldridge simulation design.  The exploration feeds directly into
+  the paper's introduction (P-01) and related literature section (P-02).
+\end{abstract}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Setup and Estimands}\label{sec:setup}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Common notation}
+
+Throughout, we work in a two-period, two-group panel or repeated cross-sections setting.
+Denote the treatment indicator $D_i \in \{0,1\}$ and the period indicator $T_i \in \{0,1\}$.
+The four cells are $(D,T) \in \{11, 10, 01, 00\}$.
+
+The potential outcomes framework posits $Y_i^0(d,t)$ (no-treatment) and $Y_i^1(d,t)$
+(with-treatment). For the treated group $(D=1)$ in the post period $(T=1)$, we observe
+$Y_i = Y_i^1$ and the counterfactual $Y_i^0(1,1)$ is unobserved.
+
+Let $F_{Y^0|11}$ denote the marginal CDF of $Y_i^0(1,1)$ and $q_{\tau|11}^0 = F_{Y^0|11}^{-1}(\tau)$
+its $\tau$-quantile.
+
+\subsection{Target estimand}
+
+Both papers target:
+\begin{equation}\label{eq:qtt}
+  \QTT(\tau) = F_{Y|11}^{-1}(\tau) - F_{Y^0|11}^{-1}(\tau),
+  \quad \tau \in (0,1),
+\end{equation}
+the difference between the $\tau$-quantile of the treated group's observed outcomes and the
+$\tau$-quantile of their counterfactual (no-treatment) distribution.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Identifying Assumptions: Are They the Same?}\label{sec:assn}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Kim and Wooldridge (2025) --- Assumption 1}
+
+\begin{assumption}[Distributional DiD / DDID, Kim--Wooldridge]\label{as:kw_ddid}
+  For all $y \in \mathbb{R}$ and $x \in \supp(X)$:
+  \begin{equation}\label{eq:kw_ddid}
+    F_{Y|x,1,1}(y) - F_{Y|x,1,0}(y) = F_{Y|x,0,1}(y) - F_{Y|x,0,0}(y).
+  \end{equation}
+\end{assumption}
+
+\noindent The common time effect on the conditional CDF is the same for treated and control
+groups at every covariate value $x$.
+
+\subsection{This paper --- unconditional and conditional versions}
+
+The main paper states the unconditional version (equation 3.4 of the paper):
+\begin{equation}\label{eq:ddid_uncond}
+  F_{Y^0|1,1}(y) - F_{Y^0|1,0}(y) = F_{Y^0|0,1}(y) - F_{Y^0|0,0}(y).
+\end{equation}
+
+The reweighting appendix (v4 Appendix B) strengthens this to the conditional version:
+\begin{equation}\label{eq:ddid_cond}
+  F_{Y^0|x,1,1}(y) - F_{Y^0|x,1,0}(y) = F_{Y^0|x,0,1}(y) - F_{Y^0|x,0,0}(y).
+\end{equation}
+
+\subsection{Equivalence}
+
+\begin{proposition}[Equivalence of identifying assumptions]\label{prop:assn_equiv}
+  Assumption~\ref{as:kw_ddid} (Kim--Wooldridge) is identical to~\eqref{eq:ddid_cond}
+  (conditional DDiD of this paper) under the no-anticipation assumption.  The unconditional
+  version~\eqref{eq:ddid_uncond} is implied by~\eqref{eq:ddid_cond} and is sufficient for
+  the unweighted DDiD-RIF estimator.
+\end{proposition}
+
+\begin{proof}
+  Under no anticipation, $Y_i^0 = Y_i$ for all observations in cells $(1,0)$, $(0,0)$, and
+  $(0,1)$.  In cell $(1,1)$, $Y_i = Y_i^1$ and the no-treatment potential outcome $Y_i^0$ is
+  unobserved.  Assumption~\ref{as:kw_ddid} is written in terms of observed CDFs, while
+  \eqref{eq:ddid_cond} is written in terms of potential outcome CDFs.  These coincide in all
+  cells except $(1,1)$ where the identifying assumption replaces the unobserved
+  $F_{Y^0|x,1,1}$ with the identified expression on the right-hand side.
+
+  For the unconditional direction: integrate \eqref{eq:ddid_cond} over $x$ against
+  $dF_{X|D=1,T=1}$ to obtain \eqref{eq:ddid_uncond}.  The converse does not hold in general.
+\end{proof}
+
+\begin{remark}
+  The conditional assumption~\eqref{eq:ddid_cond} allows the covariate distribution to
+  differ across groups and periods---a compositional change that would violate the mean
+  parallel trends assumption but is accommodated here.  This is the key flexibility of the
+  distributional DiD approach noted in Proposition~2 of Kim--Wooldridge.
+\end{remark}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{DDiD-RIF as a First-Order Approximation}\label{sec:approx}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{The quantile functional and its Hadamard derivative}
+
+The quantile functional $Q_\tau: \mathcal{F} \to \mathbb{R}$ maps a CDF $F$ to its
+$\tau$-quantile $F^{-1}(\tau) = \inf\{y : F(y) \geq \tau\}$.  At a CDF $F$ with strictly
+positive density $f$ at $q_\tau = F^{-1}(\tau)$, $Q_\tau$ is Hadamard differentiable
+\citep{fernandezval2024,vonmises1947} with derivative:
+\begin{equation}\label{eq:hadamard}
+  DQ_\tau[F; h] = -\frac{h(q_\tau)}{f(q_\tau)},
+\end{equation}
+where $h$ is the perturbation direction (a bounded, cadlag function with $h(\pm\infty) = 0$).
+
+\subsection{The recentered influence function (RIF) for quantiles}
+
+The RIF for the $\tau$-quantile of $F_Y$ at observation $y$ is \citep{firpo2009}:
+\begin{equation}\label{eq:rif}
+  \RIF(y;\, q_\tau,\, F_Y) = q_\tau + \frac{\tau - \ind[y \leq q_\tau]}{f_Y(q_\tau)}.
+\end{equation}
+The key property: $\E[\RIF(Y; q_\tau, F_Y)] = q_\tau$.
+
+The RIF is precisely the linearisation of $Q_\tau$ via the Hadamard derivative:
+\begin{equation}\label{eq:rif_hadamard}
+  \RIF(y; q_\tau, F_Y) = q_\tau - DQ_\tau[F_Y;\, \ind[y \leq \cdot] - F_Y(\cdot)].
+\end{equation}
+For a perturbed distribution $F_Y + \varepsilon \cdot (\ind[y \leq \cdot] - F_Y(\cdot))$,
+the first-order change in the quantile is exactly $\varepsilon \cdot \RIF(y; q_\tau, F_Y) - q_\tau$.
+
+\subsection{DDiD-RIF as a first-order approximation to QTT}
+
+Under the identification result of Kim--Wooldridge (Theorem~1) and the DDID assumption, the
+counterfactual CDF satisfies:
+\begin{equation}\label{eq:cf_cdf}
+  F_{Y^0|11}(y) = \E\!\left[\frac{p_{11}(X)}{p_{11}}
+    \bigl(F_{Y|X,10}(y) + F_{Y|X,01}(y) - F_{Y|X,00}(y)\bigr)\right].
+\end{equation}
+
+Let $\Delta F(y) = F_{Y|11}(y) - F_{Y^0|11}(y)$ denote the treatment-induced CDF shift at $y$.
+The QTT is the difference in $\tau$-quantiles:
+\begin{equation}
+  \QTT(\tau) = F_{Y|11}^{-1}(\tau) - F_{Y^0|11}^{-1}(\tau).
+\end{equation}
+A first-order Taylor expansion of $F_{Y^0|11}^{-1}(\tau)$ around $F_{Y|11}^{-1}(\tau) = q_{\tau|11}$
+using the Hadamard derivative~\eqref{eq:hadamard} gives:
+\begin{equation}\label{eq:taylor}
+  F_{Y^0|11}^{-1}(\tau)
+  \approx q_{\tau|11} + DQ_\tau[F_{Y|11};\, F_{Y^0|11} - F_{Y|11}]
+  = q_{\tau|11} + \frac{F_{Y^0|11}(q_{\tau|11}) - \tau}{f_{Y|11}(q_{\tau|11})}.
+\end{equation}
+Subtracting from $q_{\tau|11}$:
+\begin{equation}\label{eq:approx_qtt}
+  \QTT(\tau) \approx
+    -\frac{F_{Y^0|11}(q_{\tau|11}) - F_{Y|11}(q_{\tau|11})}{f_{Y|11}(q_{\tau|11})}
+  = -\frac{\gamma_\tau}{f_{Y|11}(q_{\tau|11})},
+\end{equation}
+where $\gamma_\tau = F_{Y|11}(q_{\tau|11}) - F_{Y^0|11}(q_{\tau|11})$ is exactly the
+population-level DiD in CDF values at $q_{\tau|11}$ --- the estimand of the distribution
+regression in DDiD-RIF.
+
+\begin{proposition}[DDiD-RIF as first-order approximation]\label{prop:approx}
+  Under DDID, let $\hat\gamma_\tau$ be the DDiD estimator of $\gamma_\tau =
+  F_{Y|11}(q_{\tau|11}) - F_{Y^0|11}(q_{\tau|11})$ and $\hat f_{Y|11}$ a kernel density
+  estimator of $f_{Y|11}(q_{\tau|11})$.  Then the DDiD-RIF estimator
+  $\widehat{\QTT}(\tau) = -\hat\gamma_\tau / \hat f_{Y|11}$ estimates:
+  \[
+    \QTT(\tau) + O(\Delta F^2 / f_{Y^0|11}(q_{\tau|11})),
+  \]
+  where $\Delta F = \sup_y |F_{Y|11}(y) - F_{Y^0|11}(y)|$ is the sup-norm treatment effect
+  on the CDF.
+\end{proposition}
+
+\begin{proof}
+  The remainder of the Taylor expansion~\eqref{eq:taylor} is bounded by the second Hadamard
+  derivative of the quantile functional, which involves the density derivative
+  $f'_{Y^0|11}$ and $(\Delta F)^2$.  Specifically, by a second-order Taylor expansion:
+  \begin{align*}
+    F_{Y^0|11}^{-1}(\tau) - F_{Y|11}^{-1}(\tau)
+    &= \frac{F_{Y^0|11}(q_{\tau|11}) - \tau}{f_{Y|11}(q_{\tau|11})}
+       + O\!\left(\frac{(\Delta F)^2 \cdot f'_{Y^0|11}(q^*)}{f_{Y|11}(q_{\tau|11})^3}\right)
+  \end{align*}
+  for some $q^*$ between $q_{\tau|11}$ and $q_{\tau|11}^0$.  Multiplying by $-1$ and
+  collecting gives $\QTT(\tau) = -\gamma_\tau/f_{Y|11}(q_{\tau|11}) + O(\Delta F^2)$,
+  where the remainder is bounded provided $f_{Y^0|11}$ and $f'_{Y^0|11}$ are bounded away
+  from zero and bounded above in a neighborhood of $q_{\tau|11}^0$.
+\end{proof}
+
+\subsection{When is the approximation exact?}
+
+The approximation error $O(\Delta F^2)$ vanishes in two cases:
+
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Pure location shift:} $F_{Y^0|11}(y) = F_{Y|11}(y - \delta)$ for constant
+    $\delta$.  Then $\Delta F = O(\delta \cdot f)$ and the approximation error is
+    $O(\delta^2 \cdot f'^2 / f) = O(\delta^2)$ for fixed density.
+  \item \textbf{Zero treatment effect:} $\QTT(\tau) = 0$ for all $\tau$.  Then $\Delta F = 0$
+    and the approximation is exact.
+\end{enumerate}
+
+The approximation degrades when the treatment effect is large relative to the density at
+$q_{\tau|11}$, or when $f_{Y^0|11}$ is rapidly varying (large $|f'|$) near the quantile of interest.
+
+\subsection{Computational advantages of the first-order approximation}
+
+The first-order approximation trades off approximation precision for computational simplicity:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Aspect & Kim--Wooldridge (exact) & DDiD-RIF (first-order) \\
+\midrule
+Operations & Sieve propensity scores + CDF inversion & One OLS/WLS regression \\
+Quantile coverage & Sequential, one at a time & All $\tau$ simultaneously \\
+Density estimation & Not required & $\hat f_{Y|11}$ required \\
+Inference rate & $\sqrt{n}$ (efficient) & $\sqrt{n}$ for $\hat\gamma$; $\sqrt{nh}$ for ratio \\
+Software requirement & Nonparametric sieve & Standard regression \\
+Approximation error & None & $O(\Delta F^2)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The Roth (2023) Critique and Kim--Wooldridge Proposition 2}\label{sec:roth}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{The Roth (2023) concern}
+
+\citet{roth2023parallel} shows that the parallel trends condition is sensitive to the choice of
+functional form for the outcome variable.  Applied to the distributional setting, his argument
+implies that distributional parallel trends in $F_Y$ does not automatically hold for
+transformations $g(Y)$, and that the set of data-generating processes for which distributional
+PT holds is ``essentially'' restricted to those with randomly-assigned treatment within covariate
+cells.  This would make the DDID assumption very strong.
+
+\subsection{Kim--Wooldridge Proposition 2: a constructive alternative}
+
+\citet{kim2021} provide a more constructive characterisation of DDID via the
+Radon--Nikodym derivative.  Let $F_{Y|d,t}$ denote the conditional CDF for group $(d,t)$.
+
+\begin{proposition}[Kim--Wooldridge, Proposition 2]\label{prop:kw_p2}
+  The DDID assumption~\eqref{eq:kw_ddid} (unconditionally, integrating over $X$) holds if and
+  only if the Radon--Nikodym density of the treated-to-control CDF ratio is time-invariant:
+  \begin{equation}\label{eq:rn_condition}
+    \frac{dF_{Y|1,1}}{dF_{Y|0,1}} = \frac{dF_{Y|1,0}}{dF_{Y|0,0}} \quad \mu\text{-a.e.},
+  \end{equation}
+  where $\mu$ is a dominating measure for all four distributions.
+\end{proposition}
+
+\noindent This characterisation is more interpretable than the random-assignment framing:
+DDID requires only that the \emph{relative distributional shape} of the treated versus control
+group is stable over time.  No stronger structural assumption is needed.
+
+\begin{remark}
+  Condition~\eqref{eq:rn_condition} is testable: one can estimate the four CDFs
+  nonparametrically and test whether the ratio of density estimators is constant over time.
+  Kim--Wooldridge implement three CCK (Chernozhukov--Chetverikov--Kato) tests for monotonicity
+  of the counterfactual CDF, which is a necessary implication of DDID.
+\end{remark}
+
+\subsection{Implications for the paper's DGPs}
+
+We map the DDID condition~\eqref{eq:rn_condition} to the four DGPs used in the paper's
+Monte Carlo:
+
+\subsubsection{DGP 1 --- Mixture model (DDID holds, QDiD violated)}
+
+The potential outcome distribution follows:
+\[
+  F_{Y^0|d,t}(y) = \theta \cdot G_t(y) + (1-\theta) \cdot H_d(y),
+\]
+where $G_t \sim \text{LogN}(2 + c \cdot t, 1)$ and $H_d \sim \text{LogN}(3 + c \cdot d, 1)$.
+
+The CDF shift from $t=0$ to $t=1$ is:
+\[
+  F_{Y^0|d,1}(y) - F_{Y^0|d,0}(y) = \theta \cdot (G_1(y) - G_0(y)), \quad \text{same for } d \in \{0,1\}.
+\]
+This is identical for treated and control: DDID holds exactly.
+
+The Radon--Nikodym condition: $dF_{Y^0|1,t}/dF_{Y^0|0,t}$ involves $H_1$ vs.\ $H_0$, which
+differ across groups but are constant over time.  Hence the ratio is time-invariant and
+Proposition~\ref{prop:kw_p2} is satisfied.~\checkmark
+
+\subsubsection{DGP 2 --- Rank-invariant model (QDiD holds, DDID violated)}
+
+The potential outcome satisfies $Y^0(d,t) = h(U, d, t)$ with $h$ strictly monotone in
+$U \sim U(0,1)$ independent of $(D,T)$.  The functional form
+\[
+  h(u,d,t) = F^{-1}_{\text{LN}(2+ct+0.5d,\,1)}(u)
+    + c \cdot d \cdot t \cdot \log\!\bigl(1 + F^{-1}_{\text{LN}(3,1)}(u)\bigr)
+\]
+introduces a group-time interaction in the transformation $h$.  The CDF of $Y^0(d,t)$ is:
+\[
+  F_{Y^0|d,t}(y) = P[h(U,d,t) \leq y].
+\]
+The CDF shift $F_{Y^0|1,1}(y) - F_{Y^0|1,0}(y)$ differs from $F_{Y^0|0,1}(y) - F_{Y^0|0,0}(y)$
+because the interaction $c \cdot d \cdot t$ enters for $d=1, t=1$ only.  DDID fails.
+
+The Radon--Nikodym ratio $dF_{Y^0|1,t}/dF_{Y^0|0,t}$ changes from $t=0$ to $t=1$ due to the
+interaction term, violating Proposition~\ref{prop:kw_p2}.~$\times$
+
+\subsubsection{DGP 3 --- Pure location shift (both DDID and QDiD hold)}
+
+$Y^0(d,t) \sim \text{LogN}(\mu_{dt}, 1)$ with $\mu_{dt} = 2 + c \cdot t + 0.5 \cdot d$
+(no $d \cdot t$ interaction).
+
+The CDF shift:
+\[
+  F_{Y^0|d,1}(y) - F_{Y^0|d,0}(y) = \Phi\!\left(\frac{\ln y - \mu_{d1}}{1}\right)
+    - \Phi\!\left(\frac{\ln y - \mu_{d0}}{1}\right)
+  = \Phi(\ln y - 2 - c - 0.5d) - \Phi(\ln y - 2 - 0.5d).
+\]
+This depends on $d$ through the $0.5d$ term only --- the shift $c$ is common.  But DDID requires
+the CDF shift to be the same for $d=0$ and $d=1$:
+\begin{align*}
+  d=1: &\quad \Phi(\ln y - 2.5 - c) - \Phi(\ln y - 2.5), \\
+  d=0: &\quad \Phi(\ln y - 2 - c) - \Phi(\ln y - 2).
+\end{align*}
+These differ by a shift of $0.5$ in argument.  However, the CDF change depends on $d$ only
+through the level $\mu_{dt}$, not through a $d \cdot t$ interaction.  Since there is no
+interaction, the difference-in-differences of CDFs is:
+\begin{align*}
+  &(F_{Y^0|1,1}(y) - F_{Y^0|1,0}(y)) - (F_{Y^0|0,1}(y) - F_{Y^0|0,0}(y)) \\
+  &= [\Phi(\ln y - 2.5 - c) - \Phi(\ln y - 2.5)]
+   - [\Phi(\ln y - 2 - c) - \Phi(\ln y - 2)] \neq 0 \text{ in general.}
+\end{align*}
+\textcolor{red}{\textbf{Open point:} This suggests DGP 3 may NOT satisfy DDID for the marginal
+distribution if the group effect $0.5 \cdot d$ enters the CDF non-trivially.  DDID in the pure
+sense would require $\mu_{dt} = a_d + b_t$ with no $d$-dependent CDF shift --- i.e., the CDF
+shift $b_1 - b_0$ is the same for all $d$.  In DGP 3 as specified, the group effect $0.5d$
+shifts the entire distribution, so the CDF shift from $t=0$ to $t=1$ is the same for both
+groups (it is just $c$ in the log-normal location), but the functional form of $F_{Y|dt}$
+depends on $d$.  Need to verify: does $\Phi(\ln y - 2.5 - c) - \Phi(\ln y - 2.5) =
+\Phi(\ln y - 2 - c) - \Phi(\ln y - 2)$?  This holds if and only if $\Phi$ is linear (it is not).
+So DGP 3 with group-specific location may violate DDID.  Verify numerically in R.}
+
+\subsubsection{DGP 4 --- Heteroskedastic (neither holds)}
+
+$Y^0(d,t) \sim \text{LogN}(\mu_{dt}, \sigma^2_{dt})$ with
+$\sigma^2_{dt} = 1 + 0.3 \cdot d \cdot t$.
+
+The group-time interaction in the variance $\sigma^2_{dt}$ makes the CDF shift group-specific:
+\begin{align*}
+  d=1: &\quad F_{Y^0|1,1}(y) - F_{Y^0|1,0}(y) = \Phi\!\Bigl(\frac{\ln y - \mu_{11}}{1.3}\Bigr)
+    - \Phi\!\Bigl(\frac{\ln y - \mu_{10}}{1}\Bigr), \\
+  d=0: &\quad F_{Y^0|0,1}(y) - F_{Y^0|0,0}(y) = \Phi\!\Bigl(\frac{\ln y - \mu_{01}}{1}\Bigr)
+    - \Phi\!\Bigl(\frac{\ln y - \mu_{00}}{1}\Bigr).
+\end{align*}
+The variance interaction $0.3 \cdot d \cdot t$ enters only for $(d=1,t=1)$, making the CDF
+shift group-specific.  DDID fails.~$\times$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{IPW-DDiD-RIF: Estimator and Setup}\label{sec:ipw}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Reweighting factors (v4 Appendix B)}
+
+Let $p_j(x) = \Prob[D_{ij} = 1 \given X_i = x]$ for $j \in \{0,1,2,3\}$, where
+$D_{i0} = D_i T_i$ (treated post), $D_{i1} = (1-D_i)(1-T_i)$ (control pre),
+$D_{i2} = (1-D_i)T_i$ (control post), $D_{i3} = D_i(1-T_i)$ (treated pre).
+
+The reweighting factor for group $j$ to align with group $0$ (treated post) is:
+\begin{equation}\label{eq:weights}
+  \omega_j(x) = \frac{p_0(x)}{p_j(x)} \cdot \frac{p_j}{p_0}.
+\end{equation}
+This follows directly from the identification result~\eqref{eq:cf_cdf} of Kim--Wooldridge:
+the counterfactual CDF can be expressed as a weighted average of conditional CDFs within each
+group, where the weights align the covariate distribution of each group to that of the
+treated post group.
+
+\subsection{IPW-DDiD-RIF estimation}
+
+Under conditional DDID~\eqref{eq:ddid_cond}, IPW-DDiD-RIF proceeds in three steps:
+
+\textbf{Step 1:} Estimate propensity scores $\hat p_j(x)$ via multinomial logit:
+\[
+  \log\!\left(\frac{p_j(x)}{p_0(x)}\right) = R_K(x)' \gamma_{K,j} + \text{error},
+\]
+where $R_K(x)$ is a vector of basis functions (e.g., polynomials in $x$).
+
+\textbf{Step 2:} Compute estimated reweighting factors $\hat\omega_j(x_i) =
+[\hat p_0(x_i)/\hat p_j(x_i)] \cdot [\hat p_j / \hat p_0]$ for each $i \in j$.
+
+\textbf{Step 3:} Run the DDiD-RIF regression with $\hat\omega_j(x_i)$ as WLS weights:
+\[
+  \ind[Y_i \leq \hat q_{\tau|11}] = \alpha + \beta D_i + \delta T_i + \gamma D_i T_i + \varepsilon_i,
+  \quad \text{WLS with weights } \hat\omega_{j(i)}(x_i),
+\]
+where $j(i)$ denotes the cell to which observation $i$ belongs.
+
+Compute $\hat f_{Y|11}$ as a kernel density of the post-treatment treated outcomes at
+$\hat q_{\tau|11}$.  The density denominator uses the \emph{unweighted} distribution of the
+treated post group, because no reweighting is needed there.
+
+IPW-DDiD-RIF estimate:
+\begin{equation}\label{eq:ipw_ddid_rif}
+  \widehat{\QTT}_\tau^{\mathrm{IPW}} = -\frac{\hat\gamma_\tau^{\mathrm{WLS}}}{\hat f_{Y|11}(\hat q_{\tau|11})}.
+\end{equation}
+
+\subsection{Asymptotic theory: open issue}\label{sec:ipw_asymp}
+
+\textcolor{red}{\textbf{Issue 6 (MAJOR) --- IPW first-stage correction [open; see also Exploration 001]:}
+The asymptotic theory in Exploration~001 (Theorem~3.1, Corollary~3.1) covers the
+\emph{unweighted} DDiD-RIF only.  When $\hat\omega_j(x)$ is estimated, two additional sources
+of variability enter:
+\begin{enumerate}
+  \item \textbf{Estimation error in $\hat p_j(x)$:} The multinomial logit estimator is
+    $\sqrt{n}$-consistent.  The WLS estimator $\hat\gamma^{\mathrm{WLS}}$ depends on the weights
+    $\hat\omega_j(x_i)$, so $\hat\gamma^{\mathrm{WLS}} - \gamma^{\mathrm{WLS}}_0$ (oracle
+    weights) involves a correction term analogous to the Newey (1994) generated-parameter
+    correction in Exploration~001, Steps 2a--2g.
+  \item \textbf{Score correction:} Following Kim--Wooldridge (2025, SA Appendix C.5--C.6),
+    the influence function of the IPW estimator has an additional term:
+    \[
+      \psi_i^{\mathrm{IPW}} = \psi_i^{\mathrm{OLS}} + \underbrace{E\!\left[\frac{\partial \hat\gamma}{\partial \hat p_j(x)}\right] \cdot (\ind[D_{ij}=1] - p_j(x_i))}_{\text{propensity score correction}}.
+    \]
+    Deriving this correction term for $\hat\gamma^{\mathrm{WLS}}$ is the main open task.
+\end{enumerate}
+\textbf{Implication:} Until this is resolved, confidence intervals from the analytical formula
+for IPW-DDiD-RIF lack formal asymptotic justification.  Bootstrap inference (already implemented
+in \texttt{04\_bootstrap.R}) provides a valid fallback.  The correction may be negligible if
+the propensity scores are estimated at the parametric rate ($\sqrt{n}$), as suggested by
+Kim--Wooldridge's Theorem~3 result that the nonparametric first stage does not change the
+overall $\sqrt{n}$ rate.  \textbf{Linked to Exploration~001.}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Simulation: IPW-DDiD-RIF on Kim--Wooldridge DGP}\label{sec:sim}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{DGP description}
+
+We implement the simulation design of Kim--Wooldridge (2025, Section 4.2):
+
+\begin{itemize}
+  \item \textbf{Outcome distribution:} Histogram density over three bins $[0,1)$, $[1,2)$,
+    $[2,3)$.  Group-specific bin probabilities are chosen so that Design~1 satisfies DDID exactly.
+  \item \textbf{Treatment assignment:} $P(D_i = 1 \given X_i) = 0.5 + 0.1 X_i$, where
+    $X_i \sim \mathrm{Uniform}(0,1)$.
+  \item \textbf{Design 1:} DDID assumption satisfied.
+  \item \textbf{Design 2:} DDID assumption violated (control group first-bin density contains
+    a group-time-specific term).
+  \item \textbf{Sample sizes:} $n \in \{250, 500, 1000\}$, $B = 1{,}000$ Monte Carlo
+    replications.
+\end{itemize}
+
+\subsection{Estimators}
+
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{IPW-DDiD-RIF} (primary): Multinomial logit first stage with $X$ as regressor,
+    WLS second stage with weights $\hat\omega_j(x_i)$, density denominator from kernel estimate
+    on the treated post subsample.
+  \item \textbf{Unweighted DDiD-RIF} (comparison): Same as (i) but with unit weights.
+    Tests performance when covariate imbalance is ignored.
+  \item \textbf{QDiD-RIF with reweighting} (comparison): Reweighted compound RIF regression.
+\end{enumerate}
+
+\subsection{Outputs}
+
+\begin{itemize}
+  \item Table: Bias, RMSE, 95\% coverage for $\tau \in \{0.25, 0.50, 0.75\}$ and each $n$,
+    mirroring Kim--Wooldridge Table~2 format.
+  \item Figure: QTT estimates vs.\ true QTT across quantiles, Design~1, $n = 500$.
+\end{itemize}
+
+Results will be added here when the simulation script (\texttt{R/sim\_kim\_wooldridge\_dgp.R})
+is run.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Positioning: How DDiD-RIF Complements Kim--Wooldridge}\label{sec:position}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Framing}
+
+The two papers are best positioned as \textbf{complementary approaches} to QTT estimation
+under the same DDID identification condition.
+
+\begin{description}
+  \item[Kim--Wooldridge (2025)] provides the exact nonparametric benchmark: semiparametrically
+    efficient, no approximation error, but computationally demanding (numerical CDF inversion,
+    sieve estimation).  Ideal when treatment effects are large or the distribution has
+    mass points.
+
+  \item[DDiD-RIF (this paper)] provides a computationally accessible first-order approximation:
+    one OLS/WLS regression, all quantiles simultaneously, interpretable regression output.
+    Approximation error is $O(\Delta F^2)$ --- negligible for moderate treatment effects.
+    Ideal for applied work where computational simplicity matters.
+\end{description}
+
+\subsection{Distinctive contributions of this paper beyond Kim--Wooldridge}
+
+\begin{enumerate}
+  \item \textbf{Misspecification diagnosis:} The paper identifies \emph{why} the standard
+    pooled RIF-DiD (Firpo et al.\ 2009) is misspecified in a DiD setting, providing a clear
+    diagnostic for existing empirical practice.  Kim--Wooldridge do not discuss this.
+  \item \textbf{QDiD-RIF:} A second corrected estimator under the QDiD (rank-preservation)
+    identifying assumption --- valid when DDID fails but rank preservation holds.
+  \item \textbf{Regression-based inference:} The distribution regression framework (DDiD-RIF)
+    connects to a large literature on regression-based distributional analysis
+    (Firpo et al.\ 2009, 2018; Fern\'andez-Val et al.\ 2024), enabling simple software
+    implementation.
+  \item \textbf{Approximation error bounds:} Proposition~\ref{prop:approx} and the paper's
+    Proposition~3.4 formally bound the approximation error, quantifying when DDiD-RIF is
+    a reliable substitute for the exact estimator.
+\end{enumerate}
+
+\subsection{Draft positioning paragraph (for P-01/P-02)}
+
+The following is a draft positioning paragraph for the paper's Introduction or Related Literature
+section.  \textcolor{red}{(Draft: refine after simulation results are available.)}
+
+\begin{quote}
+  Kim and Wooldridge (2025) independently develop an estimator for quantile treatment effects
+  on the treated under the same distributional parallel trends condition that underlies our
+  DDiD-RIF estimator.  Their approach estimates the counterfactual CDF nonparametrically via
+  an inverse probability weighted moment condition and recovers the QTT by left-inverting the
+  estimated CDF.  This estimator is semiparametrically efficient under their identifying
+  assumptions (Theorem~4 of their paper).  By contrast, DDiD-RIF applies a first-order
+  linearisation of the quantile map via the recentered influence function (RIF), reducing the
+  estimation problem to a single ordinary least squares regression.  The two approaches share
+  the same identification condition (Assumption~1 of Kim--Wooldridge equals equation (3.4) of
+  this paper), and DDiD-RIF can be understood as a computationally accessible first-order
+  approximation to the Kim--Wooldridge estimator, with approximation error of order
+  $O(\Delta F^2)$ where $\Delta F$ measures the sup-norm treatment effect on the counterfactual
+  CDF (Proposition~\ref{prop:approx}).  The two papers are therefore complementary: the
+  Kim--Wooldridge estimator is preferable when treatment effects are large or the outcome
+  distribution has mass points, while DDiD-RIF is preferable for applied researchers seeking
+  computational simplicity and a direct connection to the regression-based literature on
+  distributional decomposition.
+\end{quote}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Open Issues and Next Steps}\label{sec:open}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{enumerate}
+  \item \textcolor{red}{\textbf{Issue 6 (MAJOR):} Derive asymptotic theory for IPW-DDiD-RIF
+    including Newey (1994) correction for estimated propensity scores.  Template:
+    Kim--Wooldridge SA Appendix C.5--C.6.  Linked to Exploration~001.}
+
+  \item \textcolor{orange}{\textbf{DGP 3 verification (MEDIUM):} Verify numerically whether
+    DGP 3 (pure location shift) satisfies DDID for the marginal distribution.  The analytical
+    argument in Section~\ref{sec:roth} is inconclusive (see red annotation there).  Implement
+    in R: compute CDF shifts for $d=0$ and $d=1$ numerically for a grid of $y$ values.}
+
+  \item \textcolor{orange}{\textbf{Simulation results (MEDIUM):} Run
+    \texttt{R/sim\_kim\_wooldridge\_dgp.R} and add Table and Figure to Section~\ref{sec:sim}.}
+
+  \item \textcolor{orange}{\textbf{Positioning paragraph (MEDIUM):} Refine the draft in
+    Section~\ref{sec:position} once simulation results are available.  Decide on placement
+    in the main paper (Introduction vs.\ Related Literature).}
+
+  \item \textcolor{blue}{\textbf{Extension (LOW PRIORITY):} Explore whether the approximation
+    error $O(\Delta F^2)$ can be calibrated from the data as a sensitivity analysis, analogous
+    to Proposition~3.4 of the paper.}
+\end{enumerate}
+
+\newpage
+\bibliography{../../../literature}  % references from repo root literature.bib
+
+\end{document}
