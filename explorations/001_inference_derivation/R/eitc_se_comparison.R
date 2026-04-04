@@ -1,7 +1,9 @@
 ###############################################################################
 # eitc_se_comparison.R — EITC: Analytical vs. Bootstrap SEs
+# Status: Exploration 001 (inference) — graduates to paper with P-09/P-11
+# Location: explorations/001_inference_derivation/R/
 #
-# Produces: Fig 3.13
+# Produces: EITC analytical vs bootstrap SE comparison (v4: Fig 3.13)
 #
 # Loads CPS EITC data, applies sample restrictions following
 # 02_analysis_obra93_expansion.do, and compares analytical and bootstrap
@@ -9,6 +11,34 @@
 ###############################################################################
 
 cat("=== eitc_se_comparison.R: EITC SE comparison ===\n")
+
+# ---- Standalone setup (when not sourced from 00_run_all.R) ----
+if (!exists("base_dir")) {
+  this_dir <- tryCatch(
+    normalizePath(dirname(sys.frame(1)$ofile)),
+    error = function(e) getwd()
+  )
+  base_dir   <- normalizePath(file.path(this_dir, "..", "..", ".."), mustWork = FALSE)
+  output_dir <- file.path(base_dir, "scripts", "R", "output")
+  fig_dir    <- file.path(base_dir, "Figures")
+  tab_dir    <- file.path(base_dir, "Tables")
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(fig_dir,    recursive = TRUE, showWarnings = FALSE)
+  dir.create(tab_dir,    recursive = TRUE, showWarnings = FALSE)
+
+  suppressPackageStartupMessages(library(dplyr))
+  suppressPackageStartupMessages(library(ggplot2))
+  suppressPackageStartupMessages(library(haven))
+  set.seed(20240101)
+
+  r_dir <- file.path(base_dir, "scripts", "R", "R")
+  source(file.path(r_dir, "06_utils.R"))
+  source(file.path(r_dir, "01_dgp.R"))
+  source(file.path(r_dir, "02_estimators.R"))
+  source(file.path(r_dir, "03_analytical_se.R"))
+  source(file.path(r_dir, "04_bootstrap.R"))
+  source(file.path(r_dir, "05_specification_tests.R"))
+}
 
 # NOTE: Reads own_analysis.dta — committed pre-built input from Stata script
 # data/APPLICATION_EITC_poverty/own_dofiles/01_dataprep.do.
@@ -87,8 +117,8 @@ eitc_results <- merge(
 saveRDS(eitc_results, file.path(output_dir, "eitc_se_comparison_results.rds"))
 saveRDS(eitc_did,     file.path(output_dir, "eitc_se_comparison_did.rds"))
 
-# ---- Fig 3.13: Analytical vs. Bootstrap SEs ----
-cat("  Generating Fig 3.13...\n")
+# ---- Analytical vs. Bootstrap SEs (v4: Fig 3.13) ----
+cat("  Generating EITC analytical vs bootstrap SE plot...\n")
 
 plot_data <- data.frame(
   tau = rep(eitc_results$tau, 2),

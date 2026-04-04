@@ -5,23 +5,30 @@
 # Author:  Marian Rümmele, University of Tübingen
 # Purpose: Produces all simulation figures/tables and EITC application outputs
 # Inputs:  data/APPLICATION_EITC_poverty/dataverse_files/data_working/own_analysis.dta
-# Outputs: scripts/R/output/figures/*.{eps,pdf}
-#          scripts/R/output/tables/*.tex
+# Outputs: Figures/*.{eps,pdf}, Tables/*.tex, scripts/R/output/*.rds
 #
 # Usage:
-#   Rscript scripts/R/00_run_all.R              # full run (~45-60 min)
-#   Rscript scripts/R/00_run_all.R --quick      # quick test (~5-10 min)
+#   Rscript scripts/R/00_run_all.R                    # full run (~45-60 min)
+#   Rscript scripts/R/00_run_all.R --quick             # quick test (~5-10 min)
+#   Rscript scripts/R/00_run_all.R --sims-only         # simulations, no EITC
+#   Rscript scripts/R/00_run_all.R --dgp-plots-only   # just DGP plots
+#
+# Note: Exploration-only sims (sim_inference.R, sim_dgp_comparison.R) have
+#       their own runners in explorations/001_inference_derivation/R/ and
+#       explorations/002_dgp_comparison/R/.
 ###############################################################################
 
 message("--- RIF-DiD: Monte Carlo Simulations + EITC Application ---")
 
 # ---- Parse command-line arguments ----
 args <- commandArgs(trailingOnly = TRUE)
-QUICK_TEST <- ("--quick" %in% args)
+QUICK_TEST      <- ("--quick" %in% args)
+SIMS_ONLY       <- ("--sims-only" %in% args)
+DGP_PLOTS_ONLY  <- ("--dgp-plots-only" %in% args)
 
-if (QUICK_TEST) {
-  message("*** QUICK TEST MODE: reduced MC_reps and B_boot ***")
-}
+if (QUICK_TEST)     message("*** QUICK TEST MODE: reduced MC_reps and B_boot ***")
+if (SIMS_ONLY)      message("*** SIMS ONLY: skipping EITC application ***")
+if (DGP_PLOTS_ONLY) message("*** DGP PLOTS ONLY ***")
 
 # ---- Set up paths ----
 # this_dir = scripts/R/; base_dir = repository root (two levels up)
@@ -68,33 +75,26 @@ source(file.path(r_dir, "05_specification_tests.R"))
 # ---- Run simulations ----
 t_start <- Sys.time()
 
-message("--- Part 1: Monte Carlo Simulations ---")
+message("--- Part 1: Monte Carlo Simulations (production) ---")
 
 message("DGP distribution plots...")
 source(file.path(this_dir, "sims", "sim_dgp_plots.R"))
 
-message("Bias and RMSE MC...")
-source(file.path(this_dir, "sims", "sim_bias_rmse.R"))
+if (!DGP_PLOTS_ONLY) {
+  message("Bias and RMSE MC...")
+  source(file.path(this_dir, "sims", "sim_bias_rmse.R"))
 
-message("DGP descriptives table...")
-source(file.path(this_dir, "sims", "sim_descriptives.R"))
+  message("DGP descriptives table...")
+  source(file.path(this_dir, "sims", "sim_descriptives.R"))
+}
 
-message("Inference assessment...")
-source(file.path(this_dir, "sims", "sim_inference.R"))
+# ---- EITC Application ----
+if (!SIMS_ONLY && !DGP_PLOTS_ONLY) {
+  message("--- Part 2: EITC Application ---")
 
-message("DGP comparison...")
-source(file.path(this_dir, "sims", "sim_dgp_comparison.R"))
-
-message("--- Part 2: EITC Application ---")
-
-message("EITC main results...")
-source(file.path(this_dir, "application", "eitc_main_results.R"))
-
-message("EITC SE comparison...")
-source(file.path(this_dir, "application", "eitc_se_comparison.R"))
-
-message("EITC diagnostics...")
-source(file.path(this_dir, "application", "eitc_diagnostics.R"))
+  message("EITC main results...")
+  source(file.path(this_dir, "application", "eitc_main_results.R"))
+}
 
 # ---- Summary ----
 t_end <- Sys.time()

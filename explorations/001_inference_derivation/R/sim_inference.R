@@ -1,7 +1,10 @@
 ###############################################################################
 # sim_inference.R — MC Simulation for Inference Assessment
+# Status: Exploration 001 (inference) — graduates to paper with P-09/P-11
+# Location: explorations/001_inference_derivation/R/
 #
-# Produces: Fig 3.9 (coverage), Fig 3.10 (CI width ratio), Table 3.2
+# Produces: Coverage probabilities, CI width ratio, coverage/rejection table
+#           (v4: Fig 3.9, Fig 3.10, Table 3.2)
 # Uses DGP 1 only.
 #
 # Performance optimizations vs original:
@@ -14,6 +17,33 @@
 ###############################################################################
 
 cat("=== sim_inference.R: Monte Carlo for inference assessment ===\n")
+
+# ---- Standalone setup (when not sourced from 00_run_all.R) ----
+if (!exists("base_dir")) {
+  this_dir <- tryCatch(
+    normalizePath(dirname(sys.frame(1)$ofile)),
+    error = function(e) getwd()
+  )
+  base_dir   <- normalizePath(file.path(this_dir, "..", "..", ".."), mustWork = FALSE)
+  output_dir <- file.path(base_dir, "scripts", "R", "output")
+  fig_dir    <- file.path(base_dir, "Figures")
+  tab_dir    <- file.path(base_dir, "Tables")
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(fig_dir,    recursive = TRUE, showWarnings = FALSE)
+  dir.create(tab_dir,    recursive = TRUE, showWarnings = FALSE)
+
+  suppressPackageStartupMessages(library(dplyr))
+  suppressPackageStartupMessages(library(ggplot2))
+  set.seed(20240101)
+
+  r_dir <- file.path(base_dir, "scripts", "R", "R")
+  source(file.path(r_dir, "06_utils.R"))
+  source(file.path(r_dir, "01_dgp.R"))
+  source(file.path(r_dir, "02_estimators.R"))
+  source(file.path(r_dir, "03_analytical_se.R"))
+  source(file.path(r_dir, "04_bootstrap.R"))
+  source(file.path(r_dir, "05_specification_tests.R"))
+}
 
 # ---- Parameters ----
 N_vec    <- c(5000, 10000, 50000)
@@ -198,8 +228,8 @@ summary_df$width_ratio <- summary_df$ci_width_ana / summary_df$ci_width_boot
 saveRDS(results,    file.path(output_dir, "sim_inference_raw.rds"))
 saveRDS(summary_df, file.path(output_dir, "sim_inference_summary.rds"))
 
-# ---- Fig 3.9: Coverage probabilities ----
-cat("\nGenerating Fig 3.9 (coverage)...\n")
+# ---- Coverage probabilities (v4: Fig 3.9) ----
+cat("\nGenerating coverage probability plots...\n")
 plot_data <- reshape(summary_df[, c("N", "r", "tau", "cover_ana", "cover_boot")],
                       varying = c("cover_ana", "cover_boot"),
                       v.names = "coverage",
@@ -228,8 +258,8 @@ ggsave(file.path(fig_dir, "fig_3_9_coverage.eps"),
 ggsave(file.path(fig_dir, "fig_3_9_coverage.pdf"),
        p_coverage, width = 12, height = 8)
 
-# ---- Fig 3.10: CI width ratio ----
-cat("Generating Fig 3.10 (CI width ratio)...\n")
+# ---- CI width ratio (v4: Fig 3.10) ----
+cat("Generating CI width ratio plot...\n")
 p_width_ratio <- ggplot(summary_df,
                           aes(x = tau, y = width_ratio)) +
   geom_line(linewidth = 0.8, color = "#2166AC") +
@@ -248,8 +278,8 @@ ggsave(file.path(fig_dir, "fig_3_10_width_ratio.eps"),
 ggsave(file.path(fig_dir, "fig_3_10_width_ratio.pdf"),
        p_width_ratio, width = 12, height = 8)
 
-# ---- Table 3.2: Coverage and rejection rates ----
-cat("Generating Table 3.2...\n")
+# ---- Coverage and rejection rates table (v4: Table 3.2) ----
+cat("Generating coverage/rejection rates table...\n")
 tab_taus <- c(0.10, 0.25, 0.50, 0.75, 0.90)
 tab_data <- summary_df[summary_df$tau %in% tab_taus, ]
 tab_data <- tab_data[order(tab_data$N, tab_data$r, tab_data$tau), ]

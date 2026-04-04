@@ -1,7 +1,8 @@
 ###############################################################################
 # sim_bias_rmse.R — MC Simulation for Bias, RMSE, and QTT Comparison
 #
-# Produces: Fig 3.6 (Bias: 9 EPS), Fig 3.7 (RMSE: 9 EPS), Fig 3.8 (1 EPS)
+# Produces: Bias plots (9 EPS), RMSE plots (9 EPS), QTT comparison (1 EPS)
+#           (v4: Fig 3.6, 3.7, 3.8)
 # Uses DGP 1 only, all 3 estimators (pooled RIF, DDiD-RIF, QDiD-RIF).
 #
 # Uses a single N = 50000 for all paper figures. For inference results with
@@ -11,7 +12,7 @@
 # raw vector operations in inner loops.
 ###############################################################################
 
-cat("=== sim_bias_rmse.R: Bias/RMSE MC simulation (Fig 3.6, 3.7, 3.8) ===\n")
+cat("=== sim_bias_rmse.R: Bias/RMSE MC simulation ===\n")
 
 # ---- Parameters ----
 N         <- 50000                                 # sample size for paper figures
@@ -149,10 +150,10 @@ summary_df <- do.call(rbind, summary_list)
 saveRDS(summary_df, file.path(output_dir, "sim_bias_rmse_summary.rds"))
 
 ###############################################################################
-# Fig 3.6: Bias plots (9 EPS files, one per method × treatment intensity)
+# Bias plots (9 EPS files, one per method x treatment intensity; v4: Fig 3.6)
 ###############################################################################
 
-cat("\nGenerating Fig 3.6 (bias plots)...\n")
+cat("\nGenerating bias plots...\n")
 
 for (meth in c("pooled_rif", "ddid_rif", "qdid_rif")) {
   for (r_val in r_vec) {
@@ -214,10 +215,10 @@ for (meth in c("pooled_rif", "ddid_rif", "qdid_rif")) {
 }
 
 ###############################################################################
-# Fig 3.7: RMSE plots (9 EPS files, one per method × treatment intensity)
+# RMSE plots (9 EPS files, one per method x treatment intensity; v4: Fig 3.7)
 ###############################################################################
 
-cat("Generating Fig 3.7 (RMSE plots)...\n")
+cat("Generating RMSE plots...\n")
 
 for (meth in c("pooled_rif", "ddid_rif", "qdid_rif")) {
   for (r_val in r_vec) {
@@ -273,10 +274,10 @@ for (meth in c("pooled_rif", "ddid_rif", "qdid_rif")) {
 }
 
 ###############################################################################
-# Fig 3.8: QTT comparison (c = max(cc_vec), r = max(r_vec))
+# QTT comparison (c = max(cc_vec), r = max(r_vec); v4: Fig 3.8)
 ###############################################################################
 
-cat("Generating Fig 3.8 (QTT comparison, allcoeffs)...\n")
+cat("Generating QTT comparison plot...\n")
 
 # Use max available cc and r (may differ in --quick mode)
 cc_fig8 <- max(cc_vec)

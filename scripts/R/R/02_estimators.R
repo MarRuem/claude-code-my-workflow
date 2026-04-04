@@ -1,5 +1,6 @@
 ###############################################################################
 # 02_estimators.R — DDiD-RIF, QDiD-RIF, and Pooled RIF Estimators
+# Status: Production (in paper since v4)
 #
 # All estimators take a data.frame with (y_obs, treat, time) and a vector of
 # quantile levels taus in (0,1).

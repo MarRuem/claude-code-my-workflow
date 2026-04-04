@@ -1,7 +1,9 @@
 ###############################################################################
 # sim_dgp_comparison.R — MC Simulation across DGP Specifications
+# Status: Exploration 002 (DGP comparison) — graduates to paper with P-07
+# Location: explorations/002_dgp_comparison/R/
 #
-# Produces: Table 3.3 (Bias, RMSE, coverage across DGPs 1-4)
+# Produces: Cross-DGP comparison table (Bias, RMSE, coverage; v4: Table 3.3)
 #
 # Performance optimizations vs original:
 #   - Cell-mean DiD instead of lm()
@@ -11,6 +13,33 @@
 ###############################################################################
 
 cat("=== sim_dgp_comparison.R: Cross-DGP comparison ===\n")
+
+# ---- Standalone setup (when not sourced from 00_run_all.R) ----
+if (!exists("base_dir")) {
+  this_dir <- tryCatch(
+    normalizePath(dirname(sys.frame(1)$ofile)),
+    error = function(e) getwd()
+  )
+  base_dir   <- normalizePath(file.path(this_dir, "..", "..", ".."), mustWork = FALSE)
+  output_dir <- file.path(base_dir, "scripts", "R", "output")
+  fig_dir    <- file.path(base_dir, "Figures")
+  tab_dir    <- file.path(base_dir, "Tables")
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(fig_dir,    recursive = TRUE, showWarnings = FALSE)
+  dir.create(tab_dir,    recursive = TRUE, showWarnings = FALSE)
+
+  suppressPackageStartupMessages(library(dplyr))
+  suppressPackageStartupMessages(library(ggplot2))
+  set.seed(20240101)
+
+  r_dir <- file.path(base_dir, "scripts", "R", "R")
+  source(file.path(r_dir, "06_utils.R"))
+  source(file.path(r_dir, "01_dgp.R"))
+  source(file.path(r_dir, "02_estimators.R"))
+  source(file.path(r_dir, "03_analytical_se.R"))
+  source(file.path(r_dir, "04_bootstrap.R"))
+  source(file.path(r_dir, "05_specification_tests.R"))
+}
 
 # ---- Parameters ----
 N_dgp    <- 50000
@@ -175,8 +204,8 @@ summary_dgp <- merge(summary_dgp, rmse_df, by = c("dgp", "tau"))
 saveRDS(results,     file.path(output_dir, "sim_dgp_comparison_raw.rds"))
 saveRDS(summary_dgp, file.path(output_dir, "sim_dgp_comparison_summary.rds"))
 
-# ---- Table 3.3: LaTeX output ----
-cat("\nGenerating Table 3.3...\n")
+# ---- Cross-DGP comparison LaTeX table (v4: Table 3.3) ----
+cat("\nGenerating cross-DGP comparison table...\n")
 
 tex_lines <- c(
   "\\begin{table}[H]",

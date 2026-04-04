@@ -62,6 +62,7 @@ File: `master_supporting_docs/supporting_papers/Difference-in-Differences Estima
 
 ### IDEA-C: Full DGP comparison — four DGPs spanning the identifying assumption space
 
+**Exploration:** 002 — `explorations/002_dgp_comparison/`
 **Paper task:** P-07 in [`paper/PAPER_PLAN.md`](../paper/PAPER_PLAN.md)
 
 **What:** The current simulation only uses DGP 1, under which the DDiD parallel trends assumption holds by construction. A natural extension evaluates all three estimators (Pooled RIF, DDiD-RIF, QDiD-RIF) under four DGPs that span the space of identifying assumptions.

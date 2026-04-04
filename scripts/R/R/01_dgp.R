@@ -1,5 +1,6 @@
 ###############################################################################
 # 01_dgp.R — Data Generating Processes (DGP 1--4)
+# Status: Production (in paper since v4)
 #
 # Each DGP returns a data.frame in long format with columns:
 #   y_obs  — observed outcome (includes treatment for D=1,T=1)
@@ -8,7 +9,7 @@
 #   time   — time period indicator T_i
 #
 # Reuses mixture-distribution logic from sim_data_forstata.R for DGP 1.
-# DGPs 2-4 follow the chapter 3 text.
+# DGPs 2-4 follow the paper text (see IDEA-C in explorations/IDEAS_BACKLOG.md).
 ###############################################################################
 
 #' DGP 1: Baseline (DDiD holds)

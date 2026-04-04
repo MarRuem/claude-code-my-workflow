@@ -1,11 +1,13 @@
 ###############################################################################
 # 03_analytical_se.R — Analytical Variance Estimator (Corollary 1)
+# Status: Exploration 001 (inference) — graduates to paper with P-11
 #
-# Implements the variance formula from equations (3.16)-(3.20) in chapter 3:
+# Implements the variance formula from Corollary 1 (Theorem 3.1 in Exploration 001):
 #   V_hat = (1/f_hat_11^2) * (1/n) * sum(psi_i^2)
+# See: explorations/001_inference_derivation/tex/inference_derivation_detailed.tex
 # where psi_i = psi_i^{OLS} + psi_i^{adj}
 #
-# Also includes clustered variance (Lemma, eq. 3.31).
+# Also includes clustered variance (Lemma 3.1 in Exploration 001).
 #
 # Performance: analytical_variance_multi() pre-computes W, (W'W)^{-1},
 # cell bandwidths, and cell shares once, then loops over taus efficiently.

@@ -1,13 +1,13 @@
 ###############################################################################
 # sim_dgp_plots.R — DGP Distribution Plots
 #
-# Produces: Fig 3.4 (PDFs and temporal differences, c=0.5)
-#           Fig 3.5 (Pooled vs marginal (1,1) distributions)
+# Produces: DGP densities + CDF differences (v4: Fig 3.4)
+#           Pooled vs marginal (1,1) distributions (v4: Fig 3.5)
 #
 # MC-averaged: B draws per configuration, then averaged for smooth curves.
 ###############################################################################
 
-cat("=== sim_dgp_plots.R: DGP distribution plots (Fig 3.4, 3.5) ===\n")
+cat("=== sim_dgp_plots.R: DGP distribution plots ===\n")
 
 # ---- Color palette (Stata scheme, converted to hex) ----
 col_control_pre   <- "#6A75A0"   # "106 117 160" — Control pre (D=0,T=0)
@@ -25,10 +25,10 @@ if (exists("QUICK_TEST") && QUICK_TEST) {
 }
 
 ###############################################################################
-# Fig 3.4: PDFs and temporal differences (c = 0.5, r in {2.5, 7.5})
+# DGP densities + CDF differences (v4: Fig 3.4; c = 0.5, r in {2.5, 7.5})
 ###############################################################################
 
-cat("  Generating Fig 3.4 (PDFs and temporal differences)...\n")
+cat("  Generating DGP densities + CDF differences...\n")
 cat(sprintf("    MC averaging: B=%d draws, N=%d total (%d per cell)\n",
             B_plot, N_plot, N_plot %/% 4))
 
@@ -178,10 +178,10 @@ for (r_val in c(2.5, 7.5)) {
 }
 
 ###############################################################################
-# Fig 3.5: Pooled vs marginal (1,1) distributions
+# Pooled vs marginal (1,1) distributions (v4: Fig 3.5)
 ###############################################################################
 
-cat("  Generating Fig 3.5 (pooled vs marginal)...\n")
+cat("  Generating pooled vs marginal distributions...\n")
 
 fig5_configs <- list(
   c(0.10, 2.5), c(0.75, 2.5),

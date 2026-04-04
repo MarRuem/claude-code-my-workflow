@@ -1,7 +1,10 @@
 ###############################################################################
 # eitc_diagnostics.R — EITC Pre-trend Diagnostics
+# Status: Exploration 001 (inference) — graduates to paper with P-09/P-11
+# Location: explorations/001_inference_derivation/R/
 #
-# Produces: Fig 3.14 (pre-trend estimates), Table 3.4 (KS and Wald tests)
+# Produces: EITC pre-trend diagnostic plot (v4: Fig 3.14)
+#           EITC specification tests table (v4: Table 3.4)
 #
 # Uses pre-treatment sub-periods:
 #   T* = 0: years 1991-1992 (pre1)
@@ -9,6 +12,34 @@
 ###############################################################################
 
 cat("=== eitc_diagnostics.R: EITC pre-trend diagnostics ===\n")
+
+# ---- Standalone setup (when not sourced from 00_run_all.R) ----
+if (!exists("base_dir")) {
+  this_dir <- tryCatch(
+    normalizePath(dirname(sys.frame(1)$ofile)),
+    error = function(e) getwd()
+  )
+  base_dir   <- normalizePath(file.path(this_dir, "..", "..", ".."), mustWork = FALSE)
+  output_dir <- file.path(base_dir, "scripts", "R", "output")
+  fig_dir    <- file.path(base_dir, "Figures")
+  tab_dir    <- file.path(base_dir, "Tables")
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  dir.create(fig_dir,    recursive = TRUE, showWarnings = FALSE)
+  dir.create(tab_dir,    recursive = TRUE, showWarnings = FALSE)
+
+  suppressPackageStartupMessages(library(dplyr))
+  suppressPackageStartupMessages(library(ggplot2))
+  suppressPackageStartupMessages(library(haven))
+  set.seed(20240101)
+
+  r_dir <- file.path(base_dir, "scripts", "R", "R")
+  source(file.path(r_dir, "06_utils.R"))
+  source(file.path(r_dir, "01_dgp.R"))
+  source(file.path(r_dir, "02_estimators.R"))
+  source(file.path(r_dir, "03_analytical_se.R"))
+  source(file.path(r_dir, "04_bootstrap.R"))
+  source(file.path(r_dir, "05_specification_tests.R"))
+}
 
 # NOTE: Reads own_analysis.dta — committed pre-built input from Stata script
 # data/APPLICATION_EITC_poverty/own_dofiles/01_dataprep.do.
@@ -104,8 +135,8 @@ diagnostics_results <- list(
 )
 saveRDS(diagnostics_results, file.path(output_dir, "eitc_diagnostics_results.rds"))
 
-# ---- Fig 3.14: Pre-trend diagnostic plot ----
-cat("  Generating Fig 3.14...\n")
+# ---- Pre-trend diagnostic plot (v4: Fig 3.14) ----
+cat("  Generating EITC pre-trend diagnostic plot...\n")
 
 # Combine DDiD and QDiD pre-trend estimates
 pretrend_plot <- data.frame(
@@ -136,8 +167,8 @@ ggsave(file.path(fig_dir, "fig_3_14_eitc_pretrend.eps"),
 ggsave(file.path(fig_dir, "fig_3_14_eitc_pretrend.pdf"),
        p_pretrend, width = 8, height = 5)
 
-# ---- Table 3.4: KS and Wald specification tests ----
-cat("  Generating Table 3.4...\n")
+# ---- KS and Wald specification tests table (v4: Table 3.4) ----
+cat("  Generating EITC specification tests table...\n")
 
 tex_lines <- c(
   "\\begin{table}[H]",

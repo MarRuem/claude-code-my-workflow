@@ -20,7 +20,7 @@ Last updated: 2026-04-04
 | P-04 | Port Section 3 — Distributional DiD methods | Theory | Planned | |
 | P-05 | Port Section 4 — RIF and Distributional DiD | Theory | Planned | |
 | P-06 | Port Section 5 — Monte Carlo (DGP 1 baseline) | Simulations | Planned | |
-| P-07 | Extend MC: four-DGP comparison | Simulations | Planned | IDEA-C |
+| P-07 | Extend MC: four-DGP comparison | Simulations | Planned | IDEA-C / Exploration 002 |
 | P-08 | Extend MC: varying sample sizes | Simulations | Planned | IDEA-D |
 | P-09 | Add inference simulation (coverage, CI width) | Simulations | Planned | IDEA-A |
 | P-10 | Port Section 6 — EITC application | Application | Planned | |
@@ -75,7 +75,7 @@ Last updated: 2026-04-04
 - [ ] Check Vella et al. (2024) — `vella_etal2024_distr_DiD.pdf` — distributional DiD
 - [ ] Check Borgen et al. (2022, published) — confirm published version replaces WP
 - [ ] Scan for any new RIF-DiD empirical applications post-2022
-- [ ] Update `Bibliography_base.bib` with any new/corrected entries
+- [ ] Update `literature.bib` (repo root) with any new/corrected entries
 
 ---
 
@@ -150,9 +150,9 @@ Last updated: 2026-04-04
 
 **Category:** Simulations
 **Depends on:** P-06
-**Exploration link:** [IDEA-C in IDEAS_BACKLOG.md](../explorations/IDEAS_BACKLOG.md#idea-c-full-dgp-comparison--four-dgps-spanning-the-identifying-assumption-space)
+**Exploration link:** [IDEA-C in IDEAS_BACKLOG.md](../explorations/IDEAS_BACKLOG.md#idea-c-full-dgp-comparison--four-dgps-spanning-the-identifying-assumption-space) / [Exploration 002](../explorations/002_dgp_comparison/)
 
-**Context:** DGPs 2-4 are already coded in `scripts/R/R/01_dgp.R`. The simulation runner `scripts/R/sims/sim_dgp_comparison.R` may partially cover this. Need to produce a unified comparison across all four DGPs.
+**Context:** DGPs 2-4 are already coded in `scripts/R/R/01_dgp.R`. The simulation runner `explorations/002_dgp_comparison/R/sim_dgp_comparison.R` covers the cross-DGP comparison. Need to produce a unified comparison across all four DGPs.
 
 **Sub-tasks:**
 - [ ] Check what `sim_dgp_comparison.R` already produces

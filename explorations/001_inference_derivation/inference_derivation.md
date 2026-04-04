@@ -78,6 +78,22 @@ Before including this in the paper, the following need to be resolved:
 - What level of compression is appropriate for the journal audience?
 - Should approximation error results (Proposition 3.4) be in the main text or stay in appendix?
 
+### On the `(n-1)/(n-4)` HC1 cluster correction (verified 2026-04-04)
+
+The cluster-robust variance formula in Lemma 3.1 (eq. 3.31 in the .tex, line 233 in `03_analytical_se.R`) uses `C/(C-1) * (n-1)/(n-4)`. This was verified to match the **Stata-style HC1 convention** — the same correction applied by Stata's `cluster()` option and R's `sandwich::vcovCL(type="HC1")`. See Cameron & Miller (2015, "A Practitioner's Guide to Cluster-Robust Inference").
+
+**Points to address when writing this up for the paper:**
+
+1. **k=4 is a convention, not uniquely defined.** The distribution regression has 4 parameters (α, β, δ, γ), so k=4 is natural. But the full DDiD-RIF estimator also involves density estimation and a ratio — the IF-based approach accounts for these asymptotically, so the df correction is strictly a finite-sample heuristic applied on top. The paper should state this explicitly.
+
+2. **The correction is negligible for large n.** With n=50,000 (simulations) or n≈50,000 (EITC application), `(n-1)/(n-4) ≈ 1.00006`. The cluster correction `C/(C-1)` matters far more when C is small (e.g., C=51 states in EITC → factor of 1.02).
+
+3. **For few clusters, HC1 may not suffice.** Cameron & Miller (2015) recommend CR2 or wild cluster bootstrap when C < 50. The EITC application (C=51) is borderline. Consider:
+   - Adding a wild cluster bootstrap robustness check in the application (paper task P-10)
+   - Discussing the few-clusters caveat in the inference appendix (paper task P-11)
+
+4. **Alternative: drop the df correction entirely.** Since the IF-based variance is asymptotically valid without any finite-sample correction, one could argue for using just `C/(C-1) * (1/n) * sum(Psi_c^2) / f_11^2` and noting that the HC1 adjustment is optional. This is cleaner theoretically but less familiar to applied readers who expect Stata-matching SEs.
+
 ---
 
 ## Next Steps

@@ -5,6 +5,7 @@
 | ID  | Name                     | Brief description                                                    | Status         |
 |-----|--------------------------|----------------------------------------------------------------------|----------------|
 | 001 | Inference Derivation     | Add detailed asymptotic proof of DDiD-RIF as new appendix to paper   | First thoughts |
+| 002 | DGP Comparison           | Four-DGP MC comparison spanning the identifying assumption space     | First thoughts |
 
 **Status codes:** First thoughts · Thought through · Included
 
@@ -32,6 +33,15 @@
 - **Primary document:** `inference_derivation.md`
 - **Companion .tex:** `tex/inference_derivation_detailed.tex`
 - **Target:** New appendix in `Ruemmele2026_RIF_DiD.tex` (Appendix C or similar)
+- **Status:** First thoughts
+
+### 002 — DGP Comparison
+
+- **Location:** `explorations/002_dgp_comparison/`
+- **Primary document:** `README.md`
+- **R script:** `R/sim_dgp_comparison.R`
+- **Target:** Paper Section 5 extension (P-07 in `paper/PAPER_PLAN.md`)
+- **Ideas backlog:** IDEA-C in `explorations/IDEAS_BACKLOG.md`
 - **Status:** First thoughts
 
 ---

@@ -1,10 +1,12 @@
 ###############################################################################
 # 05_specification_tests.R — KS tests & Wald test
+# Status: Exploration 001 (inference) — graduates to paper with P-11
 #
 # Implements:
-# - KS test for DDiD pre-trends (Proposition 4, eq. 3.26-3.27)
-# - KS test for QDiD pre-trends (Proposition 5, eq. 3.28-3.29)
-# - Joint Wald test (eq. 3.30)
+# - KS test for DDiD pre-trends (Proposition 4 in paper)
+# - KS test for QDiD pre-trends (Proposition 5 in paper)
+# - Joint Wald test
+# See: explorations/001_inference_derivation/tex/inference_derivation_detailed.tex
 #
 # Requires pre-treatment data with two sub-periods T* in {0*, 1*}.
 ###############################################################################

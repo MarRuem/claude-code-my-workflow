@@ -1,14 +1,12 @@
 ###############################################################################
 # eitc_main_results.R — EITC Application: Main QTT Results
 #
-# Produces: Fig 3.11 (pooled vs (1,1) density)
-#           Fig 3.12 (DDiD vs pooled QTTs, QDiD vs pooled QTTs)
-#           Fig 3.15 (density diagnostics at estimated quantiles)
-#
-# Reuses data loading and sample restrictions from eitc_se_comparison.R.
+# Produces: EITC pooled vs marginal density (v4: Fig 3.11)
+#           EITC QTT comparison: DDiD vs pooled, QDiD vs pooled (v4: Fig 3.12)
+#           EITC density diagnostics at estimated quantiles (v4: Fig 3.15)
 ###############################################################################
 
-cat("=== eitc_main_results.R: EITC main results (Fig 3.11, 3.12, 3.15) ===\n")
+cat("=== eitc_main_results.R: EITC main results ===\n")
 
 # NOTE: This script reads own_analysis.dta, a pre-built data file produced by
 # the Stata script data/APPLICATION_EITC_poverty/own_dofiles/01_dataprep.do.
@@ -56,10 +54,10 @@ cat(sprintf("  Cells: (0,0)=%d, (0,1)=%d, (1,0)=%d, (1,1)=%d\n",
     sum(eitc_did$treat == 1 & eitc_did$time == 1)))
 
 ###############################################################################
-# Fig 3.11: Pooled vs (1,1) density
+# EITC: Pooled vs (1,1) density (v4: Fig 3.11)
 ###############################################################################
 
-cat("  Generating Fig 3.11 (pooled vs marginal density)...\n")
+cat("  Generating EITC pooled vs marginal density...\n")
 
 y_pooled <- eitc_did$y_obs
 y_11     <- eitc_did$y_obs[eitc_did$treat == 1 & eitc_did$time == 1]
@@ -97,7 +95,7 @@ ggsave(file.path(fig_dir, "comp_pooled_d1t1_application.pdf"),
        p_pooled11, width = 8, height = 5)
 
 ###############################################################################
-# Fig 3.12: DDiD vs pooled, QDiD vs pooled QTT comparison
+# EITC: DDiD vs pooled, QDiD vs pooled QTT comparison (v4: Fig 3.12)
 ###############################################################################
 
 cat("  Computing all 3 estimators...\n")
@@ -164,8 +162,8 @@ saveRDS(eitc_qtt, file.path(output_dir, "eitc_main_results_qtt.rds"))
 saveRDS(eitc_did, file.path(output_dir, "eitc_main_results_did.rds"))
 saveRDS(res_ddid, file.path(output_dir, "eitc_main_results_ddid.rds"))
 
-# --- Fig 3.12a: DDiD-RIF vs Pooled RIF ---
-cat("  Generating Fig 3.12a (DDiD vs pooled)...\n")
+# --- DDiD-RIF vs Pooled RIF (v4: Fig 3.12a) ---
+cat("  Generating EITC DDiD vs pooled QTT...\n")
 
 p_ddid_pool <- ggplot(eitc_qtt, aes(x = tau)) +
   geom_ribbon(aes(ymin = ci_lo_ddid, ymax = ci_hi_ddid),
@@ -193,8 +191,8 @@ ggsave(file.path(fig_dir, "comp_naive_ddid_control2_application.eps"),
 ggsave(file.path(fig_dir, "comp_naive_ddid_control2_application.pdf"),
        p_ddid_pool, width = 8, height = 5.5)
 
-# --- Fig 3.12b: QDiD-RIF vs Pooled RIF ---
-cat("  Generating Fig 3.12b (QDiD vs pooled)...\n")
+# --- QDiD-RIF vs Pooled RIF (v4: Fig 3.12b) ---
+cat("  Generating EITC QDiD vs pooled QTT...\n")
 
 p_qdid_pool <- ggplot(eitc_qtt, aes(x = tau)) +
   geom_ribbon(aes(ymin = ci_lo_qdid, ymax = ci_hi_qdid),
@@ -223,10 +221,10 @@ ggsave(file.path(fig_dir, "comp_naive_qdid_control2_application.pdf"),
        p_qdid_pool, width = 8, height = 5.5)
 
 ###############################################################################
-# Fig 3.15: Density diagnostics (f_hat at estimated quantiles vs threshold)
+# EITC: Density diagnostics (f_hat at estimated quantiles vs threshold; v4: Fig 3.15)
 ###############################################################################
 
-cat("  Generating Fig 3.15 (density diagnostics)...\n")
+cat("  Generating EITC density diagnostics...\n")
 
 # Extract f_hat from DDiD-RIF estimation (already computed)
 n_11 <- sum(eitc_did$treat == 1 & eitc_did$time == 1)

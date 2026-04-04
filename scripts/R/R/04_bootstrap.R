@@ -1,5 +1,6 @@
 ###############################################################################
 # 04_bootstrap.R — Bootstrap Inference
+# Status: Exploration 001 (inference) — also used by EITC production
 #
 # Nonparametric bootstrap for the DDiD-RIF and QDiD-RIF estimators.
 # Uses ddid_rif_fast() with raw vectors for non-clustered case to

@@ -1,5 +1,6 @@
 ###############################################################################
 # 06_utils.R — Helper Functions
+# Status: Production (in paper since v4)
 # Oracle QTT, density estimation, trimming
 ###############################################################################
 
