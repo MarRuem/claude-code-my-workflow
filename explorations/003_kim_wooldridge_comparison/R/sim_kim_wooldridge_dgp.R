@@ -42,7 +42,7 @@ dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 # ── Simulation parameters ──────────────────────────────────────────────────────
 ns        <- c(250, 500, 1000)
 B         <- 1000          # Monte Carlo replications
-taus      <- c(0.01, 0.05, 0.1, 0.2, 0.25, 0.3, 0.4, 0.50, 0.6, 0.7, 0.75, 0.8, 0.9, 0.95)
+taus      <- seq(0.1, 0.9, by = 0.1)  # deciles; matches K&W Table 2 oracle values
 designs   <- c(1, 2)
 conf_level <- 0.95
 z_crit    <- qnorm((1 + conf_level) / 2)
@@ -67,7 +67,7 @@ col_red  <- "#CE8F89"
 #' @param design  1 (DDID holds) or 2 (DDID violated)
 #' @param p_treat_fn  function(x) returning P(D=1|X=x). Default: K&W linear.
 #' @return data.frame with columns: y_obs, treat, time, x
-generate_kw_dgp <- function(n, design, p_treat_fn = NULL) {
+generate_kw_dgp <- function(n, design, p_treat_fn = NULL, s = 0.5) {
   x <- runif(n)
 
   # Treatment probability depends on x
@@ -82,43 +82,134 @@ generate_kw_dgp <- function(n, design, p_treat_fn = NULL) {
   # Period assignment: 50/50 split
   t <- rbinom(n, 1, 0.5)
 
-  # Bin probabilities for each (d, t, x) cell
-  # Design 1: no d*t interaction → DDID holds
-  # Design 2: control post gets violation term
-  p1 <- 0.4 + 0.05 * d + 0.05 * t
-  p2 <- 0.4 + 0.05 * d - 0.05 * t
+  # Bin probabilities f(y|x,d,t) from K&W Table 1 (p. 410)
+  # Bins: [0,1), [1,2), [2,3]. Each bin has unit length so density = probability.
+  # Initialize vectors
+  p_bin1 <- numeric(n)  # P(y in [0,1))
+  p_bin2 <- numeric(n)  # P(y in [1,2))
+  p_bin3 <- numeric(n)  # P(y in [2,3])
 
-  if (design == 2) {
-    p1 <- p1 - 0.10 * (1 - d) * t * x
+  # --- Treated group (d=1) — same for both designs ---
+  idx_10 <- which(d == 1 & t == 0)  # d=1, t=0
+  idx_11 <- which(d == 1 & t == 1)  # d=1, t=1
+
+  p_bin1[idx_10] <- 0.2 + 0.05 * x[idx_10]
+  p_bin2[idx_10] <- 0.55 - 0.1 * x[idx_10]
+  p_bin3[idx_10] <- 0.25 + 0.05 * x[idx_10]
+
+  # Treated post: no x-dependence (structural treatment effect)
+  p_bin1[idx_11] <- 0
+  p_bin2[idx_11] <- 0.2
+  p_bin3[idx_11] <- 0.8
+
+  # --- Control group (d=0) — differs by design ---
+  idx_00 <- which(d == 0 & t == 0)  # d=0, t=0
+  idx_01 <- which(d == 0 & t == 1)  # d=0, t=1
+
+  if (design == 1) {
+    # Design 1: DDID satisfied
+    p_bin1[idx_00] <- 0.3 + 0.05 * x[idx_00]
+    p_bin2[idx_00] <- 0.4 - 0.1 * x[idx_00]
+    p_bin3[idx_00] <- 0.3 + 0.05 * x[idx_00]
+
+    p_bin1[idx_01] <- 0.25
+    p_bin2[idx_01] <- 0.4 - 0.1 * x[idx_01]
+    p_bin3[idx_01] <- 0.35 + 0.1 * x[idx_01]
+  } else {
+    # Design 2: DDID violated (s controls violation magnitude, 0 < s <= 0.5)
+    p_bin1[idx_00] <- 0.2 + 0.05 * x[idx_00]
+    p_bin2[idx_00] <- 0.6 - 0.1 * x[idx_00]
+    p_bin3[idx_00] <- 0.2 + 0.05 * x[idx_00]
+
+    p_bin1[idx_01] <- 0.25 + 0.5 * s
+    p_bin2[idx_01] <- 0.5 - s
+    p_bin3[idx_01] <- 0.25 + 0.5 * s
   }
-
-  # Clip probabilities to valid simplex
-  p1 <- pmax(pmin(p1, 1), 0.01)
-  p2 <- pmax(pmin(p2, 1 - p1 - 0.01), 0.01)
-  p3 <- pmax(1 - p1 - p2, 0.01)
-
-  # Renormalize
-  total <- p1 + p2 + p3
-  p1 <- p1 / total
-  p2 <- p2 / total
-  p3 <- p3 / total
 
   # Draw bin membership and uniform within bin
   bin <- sapply(seq_len(n), function(i) {
-    sample(1:3, 1, prob = c(p1[i], p2[i], p3[i]))
+    sample(1:3, 1, prob = c(p_bin1[i], p_bin2[i], p_bin3[i]))
   })
   u <- runif(n)
   y <- bin - 1 + u   # uniform within [bin-1, bin)
 
-  # Treatment effect: location shift of 0.3 for treated post
-  y[d == 1 & t == 1] <- y[d == 1 & t == 1] + 0.3
-
   data.frame(y_obs = y, treat = d, time = t, x = x)
 }
 
-#' Oracle QTT for the Kim & Wooldridge DGP
-#' Under the location shift treatment, QTT(tau) = 0.3 for all tau
-oracle_qtt_kw <- function(tau) rep(0.3, length(tau))
+#' Oracle QTT for the Kim & Wooldridge DGP (Design 1)
+#'
+#' The true QTT is NOT constant — it varies by quantile because the treatment
+#' is a structural change in distribution, not a location shift.
+#' Computed by inverting the counterfactual and status quo CDFs for d=1,t=1.
+#'
+#' K&W report true QTTs at 10th–90th percentiles:
+#' 0.83333, 0.9, 0.825, 0.75, 0.675, 0.6, 0.48214, 0.32143, 0.16071
+#'
+#' Status quo CDF for (d=1,t=1): F(y) = 0*I(0<=y<1) + 0.2*min(y-1,1)*I(1<=y<2) + ...
+#'   i.e., F(y) = 0 for y in [0,1), 0.2*(y-1) for y in [1,2), 0.2+0.8*(y-2) for y in [2,3]
+#'
+#' Counterfactual CDF: must integrate the (d=1,t=1) counterfactual density over x.
+#' Under DDID, F_{Y^0|11}(y) = E_x[p11(x)/p11 * {F_{y|x,10}(y) + F_{y|x,01}(y) - F_{y|x,00}(y)}]
+#' For the unconditional case (integrating over x ~ U[0,1] conditional on d=1):
+#' p11(x) = 0.5 + 0.1x, p11 = E[p11(x)] = 0.55
+oracle_qtt_kw <- function(tau, design = 1) {
+  if (design != 1) {
+    warning("Oracle QTT only defined for Design 1 (DDID satisfied)")
+    return(rep(NA, length(tau)))
+  }
+
+  # Status quo quantile function for (d=1, t=1): F(y) is piecewise linear
+  # F(y) = 0 for y in [0,1), 0.2*(y-1) for y in [1,2), 0.2 + 0.8*(y-2) for y in [2,3]
+  # Inverse: Q(tau) = 1 + tau/0.2 for tau in [0, 0.2), 2 + (tau-0.2)/0.8 for tau in [0.2, 1]
+  q_status_quo <- function(tau) {
+    ifelse(tau < 0.2, 1 + tau / 0.2, 2 + (tau - 0.2) / 0.8)
+  }
+
+  # Counterfactual CDF for (d=1, t=1) under DDID (Design 1)
+  # F_{Y^0|11}(y) = E_x[ (p11(x)/p11) * {F_{10}(y|x) + F_{01}(y|x) - F_{00}(y|x)} ]
+  # where p11(x) = 0.5 + 0.1x, p11 = 0.55, x ~ U[0,1] | d=1
+  #
+  # Conditional CDFs (piecewise linear in y for each (d,t,x)):
+  # F_{10}(y|x) for d=1,t=0: bins (0.2+0.05x, 0.55-0.1x, 0.25+0.05x)
+  # F_{01}(y|x) for d=0,t=1: bins (0.25, 0.4-0.1x, 0.35+0.1x)
+  # F_{00}(y|x) for d=0,t=0: bins (0.3+0.05x, 0.4-0.1x, 0.3+0.05x)
+  #
+  # Numerically integrate over x to get counterfactual CDF
+  cf_cdf <- function(y) {
+    # Integrate over x ~ U[0,1] weighted by p11(x)/p11
+    # Note: we need E_x[w(x) * g(y,x)] where w(x) = p11(x)/p11 and
+    # the expectation is over x|d=1, i.e., f(x|d=1) prop to p11(x)
+    # So E_{x|d=1}[g(y,x)] = E_x[p11(x)/p11 * g(y,x)] when x ~ U[0,1]
+    # This simplifies to: (1/p11) * integral_0^1 p11(x) * g(y,x) dx
+    # where g(y,x) = F_{10}(y|x) + F_{01}(y|x) - F_{00}(y|x)
+
+    integrand <- function(x) {
+      # CDF for each cell (piecewise linear, bins have unit width)
+      cdf_cell <- function(y_val, p1, p2, p3) {
+        ifelse(y_val < 0, 0,
+        ifelse(y_val < 1, p1 * y_val,
+        ifelse(y_val < 2, p1 + p2 * (y_val - 1),
+        ifelse(y_val < 3, p1 + p2 + p3 * (y_val - 2), 1))))
+      }
+      F10 <- cdf_cell(y, 0.2 + 0.05*x, 0.55 - 0.1*x, 0.25 + 0.05*x)
+      F01 <- cdf_cell(y, 0.25, 0.4 - 0.1*x, 0.35 + 0.1*x)
+      F00 <- cdf_cell(y, 0.3 + 0.05*x, 0.4 - 0.1*x, 0.3 + 0.05*x)
+
+      w <- (0.5 + 0.1*x) / 0.55
+      w * (F10 + F01 - F00)
+    }
+    integrate(integrand, 0, 1)$value
+  }
+
+  # Invert counterfactual CDF numerically to get counterfactual quantile
+  q_cf <- function(tau) {
+    # Search for y such that cf_cdf(y) = tau
+    uniroot(function(y) cf_cdf(y) - tau, interval = c(0, 3), tol = 1e-8)$root
+  }
+
+  # QTT(tau) = Q_{status_quo}(tau) - Q_{counterfactual}(tau)
+  sapply(tau, function(t) q_status_quo(t) - q_cf(t))
+}
 
 #==============================================================================
 # SHARED: MULTINOMIAL LOGIT + OMEGA COMPUTATION
@@ -126,10 +217,14 @@ oracle_qtt_kw <- function(tau) rep(0.3, length(tau))
 
 #' Estimate propensity scores and compute omega weights
 #'
-#' Shared by ipw_ddid_rif() and qdid_rif_ipw() to avoid duplicated code.
+#' Implements the estimator from v4 Appendix B (p. 63):
+#'   ω̂_0(x) = 1/p̂_0
+#'   ω̂_j(x) = p̂_0(x)/p̂_j(x) · 1/p̂_0   for j = 1, 2, 3
+#'
+#' where p̂_j(x) are from multinomial logit with cell 0 (treated post) as base.
 #'
 #' @param data  data.frame with columns: y_obs, treat, time, x, cell, cell_f
-#' @return list(omega, probs, p_marg, converged, min_cell_size)
+#' @return list(omega, probs, p0_hat, converged, min_cell_size, n_clipped)
 estimate_omega <- function(data) {
   n <- nrow(data)
 
@@ -137,41 +232,44 @@ estimate_omega <- function(data) {
   cell_sizes <- table(data$cell)
   min_cell <- min(cell_sizes)
 
-  # Multinomial logit with increased maxit for robustness
+  # Multinomial logit with cell 0 as base (reference = treated post)
   mnl_fit <- nnet::multinom(cell_f ~ x, data = data, trace = FALSE,
                             maxit = 300)
 
   # Check convergence
   converged <- mnl_fit$convergence == 0
 
-  # Predicted probabilities
+  # Predicted probabilities p̂_j(x) for each observation
   probs <- predict(mnl_fit, type = "probs")
   colnames(probs) <- paste0("p", 0:3)
 
-  # Marginal cell probabilities
-  p_marg <- colMeans(probs)
+  # Marginal probability of cell 0: p̂_0 = mean(p̂_0(x))
+  p0_hat <- mean(probs[, "p0"])
 
-  # Reweighting factors: omega_j(x) = [p_0(x) / p_j(x)] * [p_j / p_0]
-  p0_x    <- probs[, "p0"]
-  p_marg0 <- p_marg["p0"]
-
+  # Omega weights per v4 p. 63:
+  #   ω̂_0(x) = 1/p̂_0
+  #   ω̂_j(x) = p̂_0(x)/p̂_j(x) · 1/p̂_0   for j = 1,2,3
+  p0_x  <- probs[, "p0"]
   omega <- numeric(n)
+
+  # Cell 0 (treated post): ω̂_0 = 1/p̂_0
+  omega[data$cell == 0] <- 1 / p0_hat
+
+  # Cells 1–3: ω̂_j(x) = p̂_0(x) / p̂_j(x) · 1/p̂_0
   for (j in 1:3) {
-    idx_j   <- which(data$cell == j)
-    pj_x    <- probs[idx_j, paste0("p", j)]
-    pj_marg <- p_marg[paste0("p", j)]
-    omega[idx_j] <- (p0_x[idx_j] / pj_x) * (pj_marg / p_marg0)
+    idx_j <- which(data$cell == j)
+    pj_x  <- probs[idx_j, paste0("p", j)]
+    omega[idx_j] <- (p0_x[idx_j] / pj_x) / p0_hat
   }
-  omega[data$cell == 0] <- 1
 
   # Clip extreme weights (numerical stability)
   omega_raw <- omega
-  omega[is.na(omega) | is.infinite(omega)] <- 1
+  omega[is.na(omega) | is.infinite(omega)] <- 1 / p0_hat
   omega <- pmin(omega, 50)
   omega <- pmax(omega, 1 / 50)
   n_clipped <- sum(omega != omega_raw)
 
-  list(omega = omega, probs = probs, p_marg = p_marg,
+  list(omega = omega, probs = probs, p0_hat = p0_hat,
        converged = converged, min_cell_size = min_cell,
        n_clipped = n_clipped)
 }
@@ -197,6 +295,15 @@ add_cell_columns <- function(data) {
 
 #' IPW-DDiD-RIF estimator with multinomial logit first stage
 #'
+#' Procedure per v4 Appendix B (p. 63):
+#'   1. Estimate ω̂_j(x) via multinomial logit (see estimate_omega)
+#'   2. For each τ:
+#'      a. q̂ = quantile(Y | D=1, T=1, τ)       [unweighted, per p. 63 fn]
+#'      b. f̂ = kernel density of Y|D=1,T=1 at q̂ [unweighted, per p. 63]
+#'      c. Run WLS: I(Y ≤ q̂) ~ D * T with weights ω̂_j(x_i)
+#'         → interaction coefficient = γ̂_τ^DR
+#'      d. QTT̂_τ = -γ̂_τ^DR / f̂
+#'
 #' @param data  data.frame with columns: y_obs, treat, time, x
 #' @param taus  quantile levels in (0,1)
 #' @return data.frame: tau, qtt_hat, gamma_hat, f_hat, q_hat
@@ -216,6 +323,9 @@ ipw_ddid_rif <- function(data, taus) {
   D     <- data$treat
   Tt    <- data$time
 
+  # Quantile and density from unweighted (D=1, T=1) subsample
+  # (v4 p. 63: "does not need to be adjusted since it exclusively concerns
+  #  the distribution of the treated in the post-treatment period")
   idx_11 <- which(D == 1 & Tt == 1)
   d11    <- y[idx_11]
   bw_11  <- compute_bw(d11)
@@ -231,38 +341,16 @@ ipw_ddid_rif <- function(data, taus) {
     f <- estimate_density(d11, q, bw = bw_11)
     if (f < 1e-8) f <- 1e-8
 
+    # WLS: I(Y ≤ q̂) ~ D * T, weights = ω̂_j(x_i)
+    # In the saturated 2×2 model, the D:T interaction = γ̂_τ^DR
     ind_leq <- as.numeric(y <= q)
+    wls_fit <- lm(ind_leq ~ D * Tt, weights = omega)
+    gamma   <- coef(wls_fit)["D:Tt"]
 
-    # Weighted cell means: sum(omega * I) / sum(omega) per cell
-    cells    <- data$cell
-    wt_means <- numeric(4)
-    for (cc in 0:3) {
-      idx_cc <- which(cells == cc)
-      if (length(idx_cc) == 0) {
-        wt_means[cc + 1] <- NA_real_
-      } else if (cc == 0) {
-        wt_means[cc + 1] <- mean(ind_leq[idx_cc])
-      } else {
-        wt_means[cc + 1] <- sum(omega[idx_cc] * ind_leq[idx_cc]) /
-                            sum(omega[idx_cc])
-      }
-    }
-
-    if (any(is.na(wt_means))) {
-      qtt_hat[j] <- NA_real_
-      gamma_hat[j] <- NA_real_
-    } else {
-      mu_11 <- wt_means[1]
-      mu_00 <- wt_means[2]
-      mu_01 <- wt_means[3]
-      mu_10 <- wt_means[4]
-      gamma <- (mu_11 - mu_10) - (mu_01 - mu_00)
-      gamma_hat[j] <- gamma
-      qtt_hat[j]   <- -gamma / f
-    }
-
-    q_hat[j] <- q
-    f_hat[j] <- f
+    gamma_hat[j] <- gamma
+    qtt_hat[j]   <- -gamma / f
+    q_hat[j]     <- q
+    f_hat[j]     <- f
   }
 
   data.frame(tau = taus, qtt_hat = qtt_hat, gamma_hat = gamma_hat,
@@ -274,6 +362,11 @@ ipw_ddid_rif <- function(data, taus) {
 #==============================================================================
 
 #' QDiD-RIF with IPW reweighting
+#'
+#' Per v4 Appendix B: compute weighted quantiles in each cell using ω̂_j(x),
+#' then take DiD of those quantiles.
+#' Cell 0 (treated post) uses unweighted quantile (no reweighting needed,
+#' since ω̂_0 = 1/p̂_0 is constant and does not change the quantile).
 #'
 #' @param data  data.frame with columns: y_obs, treat, time, x
 #' @param taus  quantile levels in (0,1)
@@ -294,24 +387,21 @@ qdid_rif_ipw <- function(data, taus) {
   qtt_hat <- numeric(n_tau)
 
   for (j in seq_len(n_tau)) {
+    # Weighted quantile function
     wq <- function(cell_id) {
       idx <- which(cells == cell_id)
       if (length(idx) < 2) return(NA_real_)
-      if (cell_id == 0) {
-        as.numeric(quantile(y[idx], probs = taus[j]))
-      } else {
-        w   <- omega[idx]
-        yi  <- y[idx]
-        ord <- order(yi)
-        yi_s <- yi[ord]
-        w_s  <- w[ord]
-        sw   <- sum(w_s)
-        if (sw < 1e-10) return(NA_real_)
-        cum_w <- cumsum(w_s) / sw
-        k <- which(cum_w >= taus[j])[1]
-        if (is.na(k)) k <- length(yi_s)
-        yi_s[k]
-      }
+      w   <- omega[idx]
+      yi  <- y[idx]
+      ord <- order(yi)
+      yi_s <- yi[ord]
+      w_s  <- w[ord]
+      sw   <- sum(w_s)
+      if (sw < 1e-10) return(NA_real_)
+      cum_w <- cumsum(w_s) / sw
+      k <- which(cum_w >= taus[j])[1]
+      if (is.na(k)) k <- length(yi_s)
+      yi_s[k]
     }
 
     q11 <- wq(0); q10 <- wq(3); q01 <- wq(2); q00 <- wq(1)
@@ -423,7 +513,7 @@ diagnose_weights <- function() {
 #==============================================================================
 
 run_mc <- function(n, design, B, taus) {
-  true_qtt <- oracle_qtt_kw(taus)
+  true_qtt <- oracle_qtt_kw(taus, design = design)
   results  <- vector("list", B)
   na_log   <- list()
 
@@ -613,26 +703,27 @@ fig <- ggplot(plot_dat, aes(x = tau)) +
   geom_line(aes(y = mean_qd, color = "QDiD-RIF (IPW)", linetype = "QDiD-RIF (IPW)"),
             linewidth = 0.8) +
   geom_point(aes(y = mean_qd), color = col_dark, size = 1.5, shape = 4) +
-  geom_hline(yintercept = 0.3, color = col_red, linewidth = 0.8) +
+  geom_line(aes(y = true_qtt, color = "True QTT", linetype = "True QTT"),
+            linewidth = 0.8) +
+  geom_point(aes(y = true_qtt), color = col_red, size = 1.5, shape = 17) +
   scale_color_manual(
     values = c("IPW-DDiD-RIF" = col_dark,
                "DDiD-RIF (unweighted)" = col_dark,
-               "QDiD-RIF (IPW)" = col_dark),
+               "QDiD-RIF (IPW)" = col_dark,
+               "True QTT" = col_red),
     name = NULL
   ) +
   scale_linetype_manual(
     values = c("IPW-DDiD-RIF" = "solid",
                "DDiD-RIF (unweighted)" = "dashed",
-               "QDiD-RIF (IPW)" = "dotdash"),
+               "QDiD-RIF (IPW)" = "dotdash",
+               "True QTT" = "solid"),
     name = NULL
   ) +
-  scale_x_continuous(breaks = c(0.25, 0.50, 0.75)) +
-  annotate("text", x = 0.25, y = max(plot_dat$hi_ipw) + 0.05,
+  scale_x_continuous(breaks = taus[taus %in% c(0.1, 0.25, 0.5, 0.75, 0.9)]) +
+  annotate("text", x = min(plot_dat$tau), y = max(plot_dat$hi_ipw, na.rm = TRUE) + 0.05,
            label = "Design 1 (DDID satisfied), n = 500",
            hjust = 0, size = 5.5) +
-  annotate("text", x = 0.75, y = 0.3 + 0.03,
-           label = "True QTT = 0.3", color = col_red,
-           hjust = 1, size = 4) +
   labs(x = "", y = "", color = NULL, linetype = NULL) +
   theme_diss() +
   theme(
