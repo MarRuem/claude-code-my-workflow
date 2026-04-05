@@ -55,7 +55,7 @@
 - **Target:** Paper Introduction + Related Literature (P-01, P-02 in `paper/PAPER_PLAN.md`)
 - **Ideas backlog:** IDEA-B in `explorations/IDEAS_BACKLOG.md`
 - **Cross-reference:** Exploration 001 — Issue 6 (IPW asymptotic theory) added there
-- **Status:** First thoughts (2026-04-04)
+- **Status:** First thoughts (simulation Phase 1 complete 2026-04-05; Phases 2–3 pending)
 
 ---
 

@@ -3,6 +3,8 @@
 Corrections and learned facts that persist across sessions.
 When a mistake is corrected, append a `[LEARN:category]` entry below.
 
+**Session handoff:** [`quality_reports/project_session_handoff.md`](quality_reports/project_session_handoff.md) — Open bugs, TODOs, and decisions to resume next session
+
 ---
 
 <!-- Append new entries below. Most recent at bottom. -->
