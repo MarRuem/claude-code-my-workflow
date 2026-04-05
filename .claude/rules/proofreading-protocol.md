@@ -2,6 +2,7 @@
 paths:
   - "Slides/**/*.tex"
   - "Quarto/**/*.qmd"
+  - "paper/**/*.tex"
   - "quality_reports/**"
 ---
 
