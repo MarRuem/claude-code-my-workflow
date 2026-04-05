@@ -4,7 +4,7 @@
 
 1. Check whether the session handoff file exists:
    ```
-   C:\Users\Marian\.claude\projects\G--Meine-Ablage-0-Dissertation-projekte-backup-3-NEW-PROJECTS-2-RIF-DiD\memory\project_session_handoff.md
+   quality_reports/project_session_handoff.md
    ```
 
 2. If it exists and has content (not just "No open items"):
