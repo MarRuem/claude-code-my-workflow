@@ -233,7 +233,7 @@ estimate_omega <- function(data) {
   min_cell <- min(cell_sizes)
 
   # Multinomial logit with cell 0 as base (reference = treated post)
-  mnl_fit <- nnet::multinom(cell_f ~ x, data = data, trace = FALSE,
+  mnl_fit <- nnet::multinom(cell_f ~ 1 + x, data = data, trace = FALSE,
                             maxit = 300)
 
   # Check convergence
@@ -300,7 +300,7 @@ add_cell_columns <- function(data) {
 #'   2. For each τ:
 #'      a. q̂ = quantile(Y | D=1, T=1, τ)       [unweighted, per p. 63 fn]
 #'      b. f̂ = kernel density of Y|D=1,T=1 at q̂ [unweighted, per p. 63]
-#'      c. Run WLS: I(Y ≤ q̂) ~ D * T with weights ω̂_j(x_i)
+#'      c. Run WLS: I(Y ≤ q̂) ~ 1 + D + Tt + D:Tt with weights ω̂_j(x_i)
 #'         → interaction coefficient = γ̂_τ^DR
 #'      d. QTT̂_τ = -γ̂_τ^DR / f̂
 #'
@@ -341,10 +341,10 @@ ipw_ddid_rif <- function(data, taus) {
     f <- estimate_density(d11, q, bw = bw_11)
     if (f < 1e-8) f <- 1e-8
 
-    # WLS: I(Y ≤ q̂) ~ D * T, weights = ω̂_j(x_i)
-    # In the saturated 2×2 model, the D:T interaction = γ̂_τ^DR
+    # WLS: I(Y ≤ q̂) ~ 1 + D + Tt + D:Tt, weights = ω̂_j(x_i)
+    # The D:Tt coefficient is γ̂_τ^DR
     ind_leq <- as.numeric(y <= q)
-    wls_fit <- lm(ind_leq ~ D * Tt, weights = omega)
+    wls_fit <- lm(ind_leq ~ 1 + D + Tt + D:Tt, weights = omega)
     gamma   <- coef(wls_fit)["D:Tt"]
 
     gamma_hat[j] <- gamma
